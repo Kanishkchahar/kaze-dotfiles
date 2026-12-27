@@ -104,6 +104,9 @@ class TabBar(unittest.TestCase):
             self.assertIn(" 2 ", row)
             self.assertIn(" 3 ", row)
 
+        obj.get_cwd_of_active_window.return_value = "/work/kde-rounded-setup"
+        self.assertIn("codex · kde-rounded-setup", render(inactive, inactive, active))
+
         obj.name = "Release"
         self.assertIn("Release", render(active))
         obj.name = "開発" * 30
