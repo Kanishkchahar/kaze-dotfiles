@@ -4,7 +4,7 @@
 
 [Install](#install) · [Gallery](#project-workspaces) · [Icons](#kaze-nocturne) · [Shortcuts](#shortcuts) · [Restore](#restore-or-uninstall) · [User guide](USER_GUIDE.md)
 
-![A Kaze workspace with Neovim editing a Python palette on the left, Zsh showing color swatches and passing tests on the right, and a Monitor tab above](docs/images/workspace.png)
+![A rounded rose frame surrounds two numbered Kitty tabs. The active Aurora tab shows Neovim beside a Zsh pane with color swatches and passing tests. The second tab is Monitor.](docs/images/workspace.png)
 
 Kaze brings the same charcoal background and Rosé Pine colors to your prompt, editors, file previews, and Git diffs. Kitty and tmux both use H/J/K/L for pane navigation. On KDE Plasma, you can carry the look onto the desktop with Kaze Nocturne icons.
 
@@ -49,7 +49,9 @@ Use `./install.sh --yes` only to accept all installer prompts automatically. For
 
 ## Project workspaces
 
-**Alt+P** searches Git checkouts and worktrees. Preview the files, press Enter to launch the [two-tab session](kitty/sessions/dev.session), or press Esc to keep your current command line. **Alt+2** opens btop. **Alt+1** brings you back to the editor and shell.
+**Alt+P** searches Git checkouts and worktrees. Preview the files, press Enter to launch the [two-tab session](kitty/sessions/dev.session), or press Esc to keep your current command line.
+
+The centered tab bar shows the current folder even with one tab. When you open more tabs, the numbers match the **Alt+1** through **Alt+9** shortcuts. In the workspace above, **Alt+2** switches to btop and **Alt+1** brings you back to the editor and shell.
 
 | Choose a project · `Alt+P` | Find a file · `Ctrl+Shift+F` |
 | --- | --- |
@@ -95,8 +97,8 @@ Run `yazi` to move between directories and preview files without opening an edit
 
 | Startup dashboard · `ff` | Live monitoring · `btop` |
 | --- | --- |
-| ![Fastfetch on Arch and KDE Plasma with a gradient Arch logo and system, hardware and workspace panels](terminal_screenshot_20261227.png) | ![btop CPU, GPU, memory and disk graphs with the Rosé Pine Glass theme](docs/images/monitor.png) |
-| Bash and Zsh show the dashboard once per interactive shell outside tmux. Run `ff` again after resizing. | Watch resource usage from the Monitor tab while a build runs. The preview shows the CPU and memory panels. |
+| ![Fastfetch in Kitty with a gradient Arch logo and System, Hardware and Workspace panels](docs/images/fastfetch.png) | ![btop showing CPU and GPU activity, memory usage and disk space in the Rosé Pine Glass theme](docs/images/monitor.png) |
+| Bash and Zsh show the dashboard once per interactive shell outside tmux. Run `ff` again after resizing. | Watch CPU, GPU, memory and disk usage from the Monitor tab while a build runs. |
 
 Fastfetch switches from the full dashboard at **110 columns** to a compact layout at **60–109**. Below **60**, it shows OS, uptime and memory. To skip the startup display, add `export KITTY_SETUP_FASTFETCH=0` near the top of your shell config.
 
@@ -125,7 +127,7 @@ Already use an AI coding tool? Kaze supplies [Codex syntax colors](bat/themes/ro
 <details>
 <summary>About the screenshots</summary>
 
-The terminal previews use a sample project called Aurora, larger type and a solid background. The pickers use expanded layouts, and the project list shows folder names only. The Fastfetch screenshot shows an Arch desktop with the network address hidden. The icon grid uses artwork from [Kaze Nocturne](icons/Kaze-dark/64x64/).
+The terminal screenshots use Kitty with the Aurora sample project, 15 pt type and a solid background for readability. The installed defaults are 13 pt and 92% opacity. The pickers use expanded layouts, and the project list shows folder names only. The Fastfetch preview hides the network address. The icon grid uses artwork from [Kaze Nocturne](icons/Kaze-dark/64x64/).
 
 </details>
 
