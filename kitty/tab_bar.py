@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""
-Custom Kitty tab bar: Floating Rounded Pills
-Provides concise, context-aware tab names with Nerd Font icons and status badges.
-"""
+"""Rosé Pine Powerline tabs with folder labels, shortcut numbers and status badges."""
 import os
 import re
-from kitty.fast_data_types import Screen, get_boss, wcswidth
-from kitty.tab_bar import DrawData, TabBarData, ExtraData, as_rgb, truncate_line
+from kitty.fast_data_types import get_boss, wcswidth
+from kitty.tab_bar import as_rgb, truncate_line
 
 ICON_MAP = {
     'zsh': '󰉋', 'bash': '󰉋', 'fish': '󰉋', 'sh': '󰉋',
@@ -42,6 +39,8 @@ EXE_ALIASES = {
 
 def normalize_exe(name):
     exe = os.path.basename((name or '').strip()).lower()
+    if exe.startswith('-') and exe[1:] in SHELLS:
+        return exe[1:]  # Login shells use argv[0] such as -zsh.
     if not exe:
         return ''
     if exe in EXE_ALIASES:
@@ -138,22 +137,6 @@ def resolve_app_and_label(exe_lower, cmdline, raw_title, cwd):
     cmd_exe = normalize_exe(unwrapped[0]) if unwrapped else ''
     app = cmd_exe or exe_lower
 
-    if app in RUNNERS and len(unwrapped) > 1:
-        tool = detect_runner_tool(app, unwrapped[1:])
-        if tool != app:
-            icon = ICON_MAP.get(tool, ICON_MAP.get(app, '󰆍'))
-            return icon, tool
-
-    if app in AGENT_TOOLS:
-        return ICON_MAP[app], app
-
-    title_lower = raw_title.lower()
-    for agent in AGENT_TOOLS:
-        if agent in exe_lower or re.search(rf'\b{agent}\b', title_lower):
-            return ICON_MAP[agent], agent
-    if 'dangerously-skip-permissions' in title_lower:
-        return ICON_MAP['codex'], 'codex'
-
     if app in ('ssh', 'mosh'):
         target = extract_ssh_target(unwrapped[1:])
         return ICON_MAP[app], target or app
@@ -164,6 +147,24 @@ def resolve_app_and_label(exe_lower, cmdline, raw_title, cwd):
     if app in EDITORS:
         folder = folder_name(cwd)
         return ICON_MAP[app], (folder if folder not in ('~', '/') else app)
+
+    if app in RUNNERS and len(unwrapped) > 1:
+        tool = detect_runner_tool(app, unwrapped[1:])
+        if tool != app and tool not in AGENT_TOOLS:
+            return ICON_MAP.get(tool, ICON_MAP.get(app, '󰆍')), tool
+        app = tool
+
+    # Prefer the foreground command over a title containing another tool's name.
+    if app not in ICON_MAP or app in RUNNERS:
+        for agent in AGENT_TOOLS:
+            if agent in exe_lower or re.search(rf'\b{agent}\b', raw_title, re.I):
+                app = agent
+                break
+
+    if app in AGENT_TOOLS:
+        folder = folder_name(cwd)
+        label = f'{app} · {folder}' if cwd and folder != app else app
+        return ICON_MAP[app], label
 
     if app in ICON_MAP:
         return ICON_MAP[app], app
@@ -179,13 +180,11 @@ def resolve_app_and_label(exe_lower, cmdline, raw_title, cwd):
 def get_tab_title(tab):
     boss = get_boss()
     tab_obj = boss.tab_for_id(tab.tab_id) if boss else None
-    badges = build_badges(tab)
 
     if tab_obj and tab_obj.name:
         name = tab_obj.name.strip()
         icon = ICON_MAP.get(name.lower())
-        base = f'{icon} {name}' if icon else name
-        return f'{base}{badges}'
+        return f'{icon} {name}' if icon else name
 
     cwd = ''
     exe = ''
@@ -203,7 +202,24 @@ def get_tab_title(tab):
 
     raw_title = (tab.title or '').strip()
     icon, label = resolve_app_and_label(normalize_exe(exe), cmdline, raw_title, cwd)
-    return f'{icon} {label}{badges}'
+    return f'{icon} {label}'
+
+
+def fit_title(tab, number, available):
+    # Keep the shortcut visible even when several tabs share a working directory.
+    if number and available <= len(number) + 2:
+        return number[:available]
+
+    prefix = f'{number} ' if number else ''
+    title = prefix + get_tab_title(tab)
+    badges = build_badges(tab)
+    # Reserve space for badges only if there is still room for the icon and text.
+    if available - wcswidth(badges) < len(prefix) + 3:
+        badges = ''
+    limit = available - wcswidth(badges)
+    if wcswidth(title) > limit:
+        title = truncate_line(title, limit)
+    return title + badges
 
 
 def tab_background(tab):
@@ -215,14 +231,17 @@ def tab_background(tab):
 def draw_tab(draw_data, screen, tab, before, max_tab_length, index, is_last, extra_data):
     bg = tab_background(tab)
     fg = as_rgb(0x191724 if tab.is_active else 0xc4a7e7)
-    content = get_tab_title(tab)
     width = max(1, max_tab_length)
     arrow = width >= 3
     leading_notch = index == 1 and width >= 8
     inner_pad = 1 if width >= 6 else 0
     available = width - int(arrow) - int(leading_notch) - 2 * inner_pad
-    if wcswidth(content) > available:
-        content = truncate_line(content, available)
+    if draw_data.max_tab_title_length:
+        available = min(available, draw_data.max_tab_title_length)
+
+    number = str(index) if index > 1 or not is_last else ''
+    content = fit_title(tab, number, available)
+
     if leading_notch:
         # Draw the colored part of the notch over the transparent bar.
         screen.cursor.bg = 0
@@ -236,6 +255,10 @@ def draw_tab(draw_data, screen, tab, before, max_tab_length, index, is_last, ext
         next_tab = extra_data.next_tab
         # An unset background inherits the tab bar's transparency.
         screen.cursor.bg = 0 if next_tab is None else tab_background(next_tab)
-        screen.cursor.fg = bg
-        screen.draw('')
+        # A filled arrow would disappear between two inactive tabs.
+        if screen.cursor.bg != bg:
+            screen.cursor.fg = bg
+            screen.draw('')
+        else:
+            screen.draw('')
     return screen.cursor.x

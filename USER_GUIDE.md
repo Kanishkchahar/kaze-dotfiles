@@ -6,7 +6,9 @@
 
 Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. Blur is off to keep rounded corners clean on KDE Wayland. Press `Ctrl+Shift+A`, release it, then press `M` or `L` to adjust opacity, `D` to restore 92%, or `1` for a solid background.
 
-New Kitty windows start at 150 columns × 37 rows with a centered tab bar and rounded tabs. The Arch and Fedora installers provide **JetBrainsMono Nerd Font Mono**, configured at 13 pt with normal line spacing and a slashed zero. Starship uses a warm rose/gold prompt.
+New Kitty windows start at 150 columns × 37 rows. The Arch and Fedora installers provide **JetBrainsMono Nerd Font Mono**, configured at 13 pt with normal line spacing and a slashed zero. Starship uses a warm rose/gold prompt.
+
+The centered tab bar stays visible even with one tab. Shell tabs show the current folder, and tools like Codex show the app and folder together (`codex · aurora`). Open a second tab to see tab numbers. The active tab is rose, and lavender chevrons separate adjacent inactive tabs. Press `Ctrl+Shift+Alt+T` to set a custom name or clear it to restore automatic naming.
 
 | Shortcut | Action |
 | --- | --- |
