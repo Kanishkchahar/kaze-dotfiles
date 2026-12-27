@@ -4,7 +4,7 @@ Install the complete setup by running `./install.sh` from this directory. It che
 
 ## Kitty
 
-Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. On KDE Wayland, KWin controls the blur strength. Press `Ctrl+Shift+A`, release it, then press `M` or `L` to adjust opacity, `D` to restore 92%, or `1` for a solid background.
+Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. Blur is off to keep rounded corners clean on KDE Wayland. Press `Ctrl+Shift+A`, release it, then press `M` or `L` to adjust opacity, `D` to restore 92%, or `1` for a solid background.
 
 New Kitty windows start at 150 columns × 37 rows with a centered tab bar and rounded tabs. The Arch and Fedora installers provide **JetBrainsMono Nerd Font Mono**, configured at 13 pt with normal line spacing and a slashed zero. Starship uses a warm rose/gold prompt.
 
@@ -81,7 +81,7 @@ The installer preserves existing Codex and Claude preferences. These custom pale
 * **Interactive Tab Completion (`fzf-tab`)**: Press `Tab` on `cd`, `git`, or flags to open floating fuzzy search popups with live directory and syntax previews.
 * **Neovim Scrollback Pager**: Press `Ctrl+Shift+S` to dump terminal history directly into Neovim with full colors, search (`/`), and visual selection (`q` exits).
 * **Smart Tab Bar**: Rosé Pine tabs use short app/folder names; editor tabs show the current project folder. The bar hides with one tab and appears when you open a second tab.
-* **KDE window frame**: Kitty's title-bar buttons and outer corner shape come from KDE/KWin; Kitty can match the Wayland title-bar color to its terminal background, but KDE controls the outer corner radius.
+* **Borderless Kitty** — Kitty hides the title bar and outer borders. On KDE, hold `Meta` (the Windows key) and drag with the left mouse button to move the window or the right button to resize it. To restore the frame, set `hide_window_decorations no` in `~/.config/kitty/kitty.conf` and restart Kitty.
 * **Seamless Remote SSH (`kssh`)**: Use `kssh user@host` (or `kitten ssh`) to automatically sync Kitty terminfo and enable clipboard forwarding on remote machines.
 * **Smart Fastfetch Dashboard (`ff` / `ffw`)**: Shell launch and `ff` adapt to terminal width (full dashboard from 110 columns, compact from 60, minimal below 60) with semantic usage bars, CPU/GPU temperatures, Wi-Fi, and MPRIS media info. In Zsh, `ffw` opens a live-updating Fastfetch split while keeping keyboard focus in your current shell; Bash uses Fastfetch's live watch mode.
 * **Command search** — Press `Alt+S` and choose `tree` or `tree -a` to paste it at the prompt. Press Enter to run it.

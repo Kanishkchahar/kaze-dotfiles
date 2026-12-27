@@ -54,7 +54,7 @@ The [CI workflow](.github/workflows/checks.yml) runs on Arch and Fedora containe
 
 ## Appearance
 
-Kitty uses **JetBrainsMono Nerd Font Mono** at 13 pt, bright text (`#f5f5f5`), and a neutral background (`#121212`). The background is **92% opaque** so only a little of the desktop shows through. On KDE Wayland, Kitty requests native blur and KWin controls its strength.
+Kitty uses **JetBrainsMono Nerd Font Mono** at 13 pt, bright text (`#f5f5f5`), and a neutral background (`#121212`). The background is **92% opaque** so only a little of the desktop shows through. Blur is off because KWin can leave visible squares behind rounded corners.
 
 To adjust the current window, press **Ctrl+Shift+A**, release the keys, then press one of the following.
 
@@ -65,7 +65,7 @@ To adjust the current window, press **Ctrl+Shift+A**, release the keys, then pre
 | `D` | Restore the configured default of 92% |
 | `1` | Make the background solid |
 
-For a permanent change, edit `background_opacity` in `~/.config/kitty/kitty.conf` and press `Ctrl+Shift+F5`. Set `background_blur 0` to turn off blur in Kitty. If the background is translucent but sharp, check that your desktop supports blur and that the effect is enabled.
+For a permanent change, edit `background_opacity` in `~/.config/kitty/kitty.conf` and press `Ctrl+Shift+F5`. To enable blur on KDE Wayland, set `background_blur 1` and open a new Kitty instance. KWin controls the blur strength.
 
 The installer copies files from the repository. To keep your changes across reinstalls, update the corresponding source files too.
 
