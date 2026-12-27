@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 142" width="1500" height="142" role="img" aria-labelledby="title">
+  <title id="title">Kaze Nocturne colors from the Claude Code theme</title>
+  <g font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#191724" text-anchor="middle">
+    <path fill="#121212" d="M20 0H250V142H20Q0 142 0 122V20Q0 0 20 0"/>
+    <path fill="#ebbcba" d="M250 0h250v142H250z"/>
+    <path fill="#c4a7e7" d="M500 0h250v142H500z"/>
+    <path fill="#9ccfd8" d="M750 0h250v142H750z"/>
+    <path fill="#f6c177" d="M1000 0h250v142h-250z"/>
+    <path fill="#eb6f92" d="M1250 0H1480Q1500 0 1500 20V122Q1500 142 1480 142H1250Z"/>
+    <g font-weight="bold">
+      <text x="125" y="62" fill="#f5f5f5">Charcoal</text>
+      <text x="375" y="62">Rose</text>
+      <text x="625" y="62">Iris</text>
+      <text x="875" y="62">Foam</text>
+      <text x="1125" y="62">Gold</text>
+      <text x="1375" y="62">Love</text>
+    </g>
+    <g font-size="24">
+      <text x="125" y="101" fill="#e0def4">#121212</text>
+      <text x="375" y="101">#ebbcba</text>
+      <text x="625" y="101">#c4a7e7</text>
+      <text x="875" y="101">#9ccfd8</text>
+      <text x="1125" y="101">#f6c177</text>
+      <text x="1375" y="101">#eb6f92</text>
+    </g>
+  </g>
+</svg>

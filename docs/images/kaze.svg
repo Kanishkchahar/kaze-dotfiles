@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 390" width="1600" height="390" role="img" aria-labelledby="title desc">
+  <title id="title">Kaze Dotfiles</title>
+  <desc id="desc">A terminal prompt beside a rose moon above windswept violet hills. Linux workspaces for Arch and Fedora.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".2">
+      <stop stop-color="#14131e"/><stop offset=".5" stop-color="#211c35"/><stop offset="1" stop-color="#493259"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffb47a" stop-opacity=".52"/><stop offset="1" stop-color="#ed7597" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moon" x2="0" y2="1">
+      <stop stop-color="#ffe3b6"/><stop offset=".6" stop-color="#f6b5aa"/><stop offset="1" stop-color="#ed85a0"/>
+    </linearGradient>
+    <linearGradient id="ridge">
+      <stop stop-color="#292141"/><stop offset=".73" stop-color="#82618e"/><stop offset="1" stop-color="#cb8299"/>
+    </linearGradient>
+    <linearGradient id="breeze">
+      <stop stop-color="#c4a7e7" stop-opacity="0"/><stop offset=".55" stop-color="#f6c9bd"/><stop offset="1" stop-color="#ebbcba" stop-opacity=".12"/>
+    </linearGradient>
+    <path id="star" d="M0-10 Q1-1 9 0 Q1 1 0 10 Q-1 1-9 0 Q-1-1 0-10" fill="#ffe0bb"/>
+    <path id="wind" d="M770 238 C1010 234 1050 30 1334 89 S1568 59 1690 -22" stroke="url(#breeze)" stroke-width="1.6" fill="none"/>
+    <path id="pine" d="M0 -106 L-9 -79 -4 -81 -16 -59 -8 -62 -22 -36 -11 -40 -31 -10 -4 -15 -4 0 4 0 4 -15 29 -10 11 -40 22 -36 8 -62 16 -59 4 -81 9 -79Z"/>
+    <g id="grove" fill="#161322">
+      <use xlink:href="#pine" transform="translate(0 9) scale(.57)"/>
+      <use xlink:href="#pine" transform="translate(27 3) scale(.84)"/>
+      <use xlink:href="#pine" transform="translate(57 0) scale(.43)"/>
+      <use xlink:href="#pine" transform="translate(82 -7) scale(1.15)"/>
+      <use xlink:href="#pine" transform="translate(116 -10) scale(.69)"/>
+    </g>
+    <clipPath id="frame"><rect width="1600" height="390" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1600" height="390" fill="url(#sky)"/>
+    <circle cx="1285" cy="200" r="390" fill="url(#glow)"/>
+    <g fill="#eedaf7" opacity=".76">
+      <circle cx="98" cy="57" r="2"/><circle cx="365" cy="50" r="1.6"/><circle cx="706" cy="67" r="2"/>
+      <circle cx="748" cy="318" r="2"/><circle cx="855" cy="83" r="2.5"/><circle cx="961" cy="142" r="1.5"/>
+      <circle cx="1025" cy="29" r="2"/><circle cx="1119" cy="64" r="1.8"/><circle cx="1405" cy="56" r="2"/>
+      <circle cx="1530" cy="91" r="1.8"/><circle cx="1450" cy="150" r="2.2"/><circle cx="1345" cy="30" r="1.5"/>
+    </g>
+    <use xlink:href="#star" x="782" y="112"/><use xlink:href="#star" x="996" y="80"/>
+    <use xlink:href="#star" x="1480" y="42"/><use xlink:href="#star" x="1136" y="183"/>
+    <g opacity=".55">
+      <use xlink:href="#wind"/><use xlink:href="#wind" y="7"/><use xlink:href="#wind" y="15"/>
+      <use xlink:href="#wind" y="25"/><use xlink:href="#wind" y="39"/><use xlink:href="#wind" y="58"/>
+    </g>
+    <circle cx="1285" cy="199" r="112" fill="url(#moon)"/>
+    <circle cx="1285" cy="199" r="124" stroke="#ffd1b6" stroke-opacity=".48" fill="none"/>
+    <path fill="#ffe1ca" opacity=".7" d="M1070 214l120-4 72 4zm226-37 105-4 81 4zm-65 55 205-5 85 5z"/>
+    <path fill="url(#ridge)" d="M480 390Q721 355 928 272T1240 255T1600 161V390Z"/>
+    <path fill="#47365d" d="M600 390Q795 386 1060 296T1340 277T1600 217V390Z"/>
+    <path fill="#302746" d="M420 390Q740 313 952 329T1320 317T1600 195V390Z"/>
+    <path fill="#211c35" d="M670 390Q965 298 1147 350T1600 292V390Z"/>
+    <path fill="#161322" d="M900 390Q1176 384 1371 325T1600 252V390Z"/>
+    <use xlink:href="#grove" transform="translate(1212 376) scale(.42)"/>
+    <use xlink:href="#grove" transform="translate(1285 357) scale(.59)"/>
+    <use xlink:href="#grove" transform="translate(1372 334) scale(.8)"/>
+    <use xlink:href="#grove" transform="translate(1480 294) scale(1.35)"/>
+    <g font-family="Inter, DejaVu Sans, sans-serif">
+      <path d="M102 144L146 179 102 214M158 215H201" stroke="#ebbcba" stroke-width="16" fill="none" stroke-linejoin="round"/>
+      <text x="233" y="218" font-size="120" letter-spacing="-6" font-weight="800" fill="#fff7f4">Kaze<tspan dx="30" font-size="112" letter-spacing="-5" font-weight="400" fill="#d5bee9">Dotfiles</tspan></text>
+      <text x="104" y="285" font-family="DejaVu Sans Mono, monospace" font-size="26" letter-spacing="4" fill="#e9c6c8">ARCH LINUX  /  FEDORA</text>
+    </g>
+  </g>
+</svg>

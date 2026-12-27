@@ -1,149 +1,163 @@
-# Kaze Dotfiles
+# ![Kaze Dotfiles for Arch Linux and Fedora](docs/images/kaze.svg)
 
-Linux dotfiles for **Arch Linux and Fedora**. Open a project in a split Kitty workspace, search commands from Bash or Zsh, and monitor your system with Fastfetch and btop. **Kaze Nocturne** brings charcoal backgrounds and Rosé Pine accents to the terminal, editors and KDE desktop icons.
+**A Linux development workspace for Arch and Fedora.** Press **Alt+P** in Bash or Zsh, pick a Git project, and start editing. Neovim and a shell open side by side in the project directory, with btop running in a second tab.
 
-[Install](#install) · [Workspaces](#project-workspaces) · [Health checks](#health-checks) · [Appearance](#appearance) · [Shortcuts](#shortcuts) · [Restore or uninstall](#restore-or-uninstall) · [User guide](USER_GUIDE.md)
+[Install](#install) · [Gallery](#project-workspaces) · [Icons](#kaze-nocturne) · [Shortcuts](#shortcuts) · [Restore](#restore-or-uninstall) · [User guide](USER_GUIDE.md)
 
-![Kitty with a charcoal background, a Rosé Pine Arch logo, and Fastfetch panels for system, hardware, and workspace details](terminal_screenshot_20261227.png)
+![A Kaze workspace with Neovim editing a Python palette on the left, Zsh showing color swatches and passing tests on the right, and a Monitor tab above](docs/images/workspace.png)
 
-*Fastfetch on Arch Linux and KDE Plasma with Kitty at 92% opacity. The network address is hidden in this preview.*
+Kaze brings the same charcoal background and Rosé Pine colors to your prompt, editors, file previews, and Git diffs. Kitty and tmux both use H/J/K/L for pane navigation. On KDE Plasma, you can carry the look onto the desktop with Kaze Nocturne icons.
 
 ## Install
 
-Run these commands as your normal user with Git installed.
+With Git installed, run the preview as your regular user.
 
 ```sh
 git clone https://github.com/Kanishkchahar/kaze-dotfiles.git
 cd kaze-dotfiles
 ./install.sh --dry-run
-./install.sh
 ```
 
-**Before you install**, review [install.sh](install.sh). It copies configuration files into your home directory, including `.bashrc` and `.zshrc`. It backs up files it replaces under `~/.config/kitty-setup-backups/` and skips existing symlinks.
+> [!IMPORTANT]
+> The [installer](install.sh) copies files into your home directory, including `.bashrc`, `.bash_profile` and `.zshrc`. It backs up replaced files under `~/.config/kitty-setup-backups/` and skips existing symlinks. Review the preview before continuing.
 
-The installer detects `pacman` or `dnf`, asks before installing packages with `sudo`, and offers to make Zsh your login shell. Use `./install.sh --yes` only if you want to accept those prompts automatically.
+```sh
+./install.sh
+./doctor.sh
+```
 
-Open a new Kitty window after installation. Press **Alt+S** to search for commands, or run `ff` to display the dashboard.
+The installer asks before using `sudo` for packages and before changing your login shell to Zsh. Open a new Kitty window and press **Alt+S** to explore commands, or run `dev .` from the checkout to try the workspace.
 
-**Existing installs** can keep their current configuration. The project was previously named `kitty`. The installer still uses the original `kitty-setup` paths so shell integrations, backups and uninstall records keep working.
+Both distributions get Kitty, Bash and Zsh configs, Starship, tmux, Neovim, Helix, Fastfetch, btop, bat and delta. A few tools differ by distribution.
+
+| Tool | Arch Linux | Fedora |
+| --- | --- | --- |
+| Lazygit | Package | Optional COPR install |
+| Yazi | Package and theme | Theme only |
+| `nvtop`, `amdgpu_top` and the `update` menu | Included | Skipped |
+
+<details>
+<summary>Existing installations and personal settings</summary>
+
+Kaze was previously called `kitty`. The original `kitty-setup` directories still hold shell helpers, backup files and install records. Keep those paths in place when updating.
+
+The installer adds Git settings through a separate include. It preserves existing Lazygit configs and Codex and Claude preferences. It deploys the [OpenCode CLI config](opencode/cli.json) through the regular backup and replacement process.
+
+Use `./install.sh --yes` only to accept all installer prompts automatically. For personal changes that should survive a reinstall, edit the source files in your clone as well.
+
+</details>
 
 ## Project workspaces
 
-Press **Alt+P** at a Bash or Zsh prompt to search Git projects. Press Enter to open a new Kitty window with Neovim and Zsh side by side. Switch to the **Monitor** tab with `Alt+2` for btop and back with `Alt+1`. Escape cancels the picker and leaves your command line intact.
+**Alt+P** searches Git checkouts and worktrees. Preview the files, press Enter to launch the [two-tab session](kitty/sessions/dev.session), or press Esc to keep your current command line. **Alt+2** opens btop. **Alt+1** brings you back to the editor and shell.
 
-| Command | Action |
+| Choose a project · `Alt+P` | Find a file · `Ctrl+Shift+F` |
 | --- | --- |
-| `kitty-project` | Open the same picker as Alt+P |
-| `dev` | Open the current directory in a new workspace |
-| `dev ~/Projects/example` | Open a directory directly, even outside Git |
+| ![Project picker with the Aurora repository selected and its files listed](docs/images/projects.png) | ![File finder showing two palette matches and a syntax-highlighted Python preview](docs/images/finder.png) |
+| Run `kitty-project` for the same picker, or `dev ~/Projects/aurora` to open any directory directly. | Open a file in Neovim or a directory in a new Kitty tab. |
 
-The [picker](bin/kitty-project) finds Git repositories and worktrees up to three directories below your home directory. It skips hidden directories, `node_modules`, `vendor`, and `target`. To search specific folders, set `export KITTY_PROJECT_ROOTS="$HOME/Projects:$HOME/Setup"` in your shell configuration. The search runs only when you open the picker.
+By default, the [project picker](bin/kitty-project) searches three directory levels below home when you invoke it. To limit the search, add this line to `~/.bashrc` or `~/.zshrc`.
 
-## Health checks
-
-Run these commands from the cloned repository as your regular user.
-
-| Command | What it checks |
-| --- | --- |
-| `./install.sh --dry-run` | Preview package prompts, file changes, and icon themes without installing anything |
-| `./doctor.sh` | Check the repository, installed files, workspace tools, and font. Local edits are reported separately. |
-| `./doctor.sh --repo` | Check shell syntax and parse the configuration and session files with Bash, Zsh, Kitty, and Python 3.11+ |
-| `python3 -m unittest discover -s tests -v` | Test installation, restore, uninstall, project selection and simulated updates in temporary directories |
-
-The [CI workflow](.github/workflows/checks.yml) runs on Arch and Fedora containers. The installer tests substitute local commands for package transactions and network downloads.
-
-## Appearance
-
-Kitty uses **JetBrainsMono Nerd Font Mono** at 13 pt, bright text (`#f5f5f5`), and a neutral background (`#121212`). The background is **92% opaque** so only a little of the desktop shows through. Blur is off because KWin can leave visible squares behind rounded corners.
-
-To adjust the current window, press **Ctrl+Shift+A**, release the keys, then press one of the following.
-
-| Key | Effect |
-| --- | --- |
-| `M` | Increase opacity by 5 percentage points |
-| `L` | Decrease opacity by 5 percentage points |
-| `D` | Restore the configured default of 92% |
-| `1` | Make the background solid |
-
-For a permanent change, edit `background_opacity` in `~/.config/kitty/kitty.conf` and press `Ctrl+Shift+F5`. To enable blur on KDE Wayland, set `background_blur 1` and open a new Kitty instance. KWin controls the blur strength.
-
-The installer copies files from the repository. To keep your changes across reinstalls, update the corresponding source files too.
-
-| Source | What it controls |
-| --- | --- |
-| [kitty.conf](kitty/kitty.conf) | Font, window size, opacity, and blur |
-| [theme.conf](kitty/theme.conf) | Text, background, cursor, and ANSI colors |
-| [keybindings.conf](kitty/keybindings.conf) | Keyboard shortcuts |
-| [tab_bar.py](kitty/tab_bar.py) | Rounded tabs, labels, and status badges |
-| [starship.toml](starship.toml) | Shell prompt, Git status, and language versions |
-| [common.sh](shell/common.sh) | Shared Bash and Zsh commands and Fastfetch layout selection |
-| [colors.sh](shell/colors.sh) | Shared eza, bat, fzf, and pager colors |
-
-## Shortcuts
-
-| Shortcut | Action |
-| --- | --- |
-| `Alt+S` | Search commands and aliases in Bash or Zsh |
-| `Alt+P` | Choose a project and launch a workspace |
-| `Ctrl+Shift+F` | Find a file or directory with a preview |
-| `Ctrl+Shift+Enter` / `Ctrl+Shift+-` | Split horizontally / vertically in the current directory |
-| `Ctrl+Shift+H/J/K/L` | Move left, down, up, or right between panes |
-| `Ctrl+Shift+Z` | Zoom the current pane or restore the previous layout |
-| `Ctrl+Shift+T` | Open a tab in the current directory |
-| `Ctrl+Shift+Alt+T` | Rename the current tab |
-| `Alt+1` through `Alt+9` | Switch tabs by number |
-| `Ctrl+Shift+S` | Search scrollback in Neovim with `/` and quit with `q` |
-| `Ctrl+Shift+F10` | Open the theme switcher |
-| `Ctrl+Shift+F5` | Reload the Kitty configuration |
-
-In command search, press Enter to place a command at the prompt. You can edit it before pressing Enter again to run it. Selecting a keyboard shortcut displays a reminder and leaves your input intact.
-
-## Fastfetch
-
-Interactive Bash and Zsh sessions show the dashboard once at startup outside tmux. Run `ff` after resizing the window to choose a layout for the new width.
-
-| Terminal width | Layout | Command to force the layout |
-| --- | --- | --- |
-| 110 columns or more | Full dashboard with the gradient Arch logo | `ff --config ~/.config/fastfetch/config.jsonc` |
-| 60–109 columns | Compact dashboard | `ff --config ~/.config/fastfetch/config-compact.jsonc` |
-| Below 60 columns | OS, uptime, and memory | `ff --config ~/.config/fastfetch/config-minimal.jsonc` |
-
-To skip the startup dashboard, set `export KITTY_SETUP_FASTFETCH=0` near the top of `~/.bashrc` or `~/.zshrc`. You can still run `ff` manually or pass it any Fastfetch options.
+```sh
+export KITTY_PROJECT_ROOTS="$HOME/Projects:$HOME/Setup"
+```
 
 ## Everyday commands
 
-| Command | What it does |
+Forgot an alias? Press **Alt+S** and type a task such as `tree`. Enter puts the selected command at your prompt so you can edit it before running it. Selecting a keyboard shortcut shows a reminder.
+
+![Command search with tree and tree -a results beside usage help](docs/images/commands.png)
+
+| Bash and Zsh · Starship | tmux · bat |
 | --- | --- |
-| `tree` | Show two directory levels with icons using eza |
-| `tree -a Downloads` | Show three levels in Downloads, including hidden files |
-| `catp README.md` | View a file with syntax highlighting in bat |
-| `zed .` | Open the current folder in Zed if installed, including as `zeditor` |
-| `dev .` | Open the [development session](kitty/sessions/dev.session) in the current directory |
-| `btop` | Monitor system activity |
+| ![Starship shows a Git branch, working tree changes and Python version above a tree of project files](docs/images/shell.png) | ![A tmux session with a directory tree and syntax-highlighted Python tests in adjacent panes](docs/images/tmux.png) |
+| Run `tree` for two levels of files with icons. Use `tree -a` for three levels including hidden files. | Start `tmux`, press `Ctrl+A` then `Enter` to split, and run `catp README.md` to preview a file. |
+
+## Editors
+
+| [Neovim](nvim/) · LazyVim | [Helix](helix/) · Rosé Pine Glass |
+| --- | --- |
+| ![Neovim showing inline color swatches for hex values in a Python file](docs/images/nvim.png) | ![Helix showing the same Python file with relative line numbers and two buffer tabs](docs/images/helix.png) |
+| Inspect hex colors inline, jump between files and search terminal scrollback with `Ctrl+Shift+S` in Kitty. | Press `Space` then `f` to find a file, `Space /` to search across the project, or `Ctrl+S` to save. |
+
+## Git and files
+
+| [Lazygit](lazygit/config.yml) · Review changes | [delta](.gitconfig) · Read a diff |
+| --- | --- |
+| ![Lazygit with changed files, branches and a preview of the selected change](docs/images/lazygit.png) | ![A delta diff with line numbers showing two new colors in the palette](docs/images/delta.png) |
+| Run `lazygit` to inspect changes and stage files. If the diff stays blank, try `DELTA_PAGER=cat lazygit`. | Run `git diff` to see syntax highlighting and before-and-after line numbers in your pager. |
+
+Run `yazi` to move between directories and preview files without opening an editor. The [Yazi theme](yazi/theme.toml) uses the terminal background and the same syntax colors as bat.
+
+![Yazi showing adjacent projects, the Aurora directory and a Markdown preview](docs/images/files.png)
+
+## Fastfetch
+
+| Startup dashboard · `ff` | Live monitoring · `btop` |
+| --- | --- |
+| ![Fastfetch on Arch and KDE Plasma with a gradient Arch logo and system, hardware and workspace panels](terminal_screenshot_20261227.png) | ![btop CPU, GPU, memory and disk graphs with the Rosé Pine Glass theme](docs/images/monitor.png) |
+| Bash and Zsh show the dashboard once per interactive shell outside tmux. Run `ff` again after resizing. | Watch resource usage from the Monitor tab while a build runs. The preview shows the CPU and memory panels. |
+
+Fastfetch switches from the full dashboard at **110 columns** to a compact layout at **60–109**. Below **60**, it shows OS, uptime and memory. To skip the startup display, add `export KITTY_SETUP_FASTFETCH=0` near the top of your shell config.
 
 ### Arch Linux tools
 
-The Arch installer also includes `yazi` for browsing files, `nvtop` for monitoring GPU processes, and `amdgpu_top` for AMD GPU activity, memory, and sensors.
+Run `update` to open the maintenance menu. Use `update --list` to check Arch, AUR and Flatpak updates, or `update --full --dry-run --yes` to preview maintenance without applying it.
 
-**AMD monitoring.** Run `amdgpu_top` for the full interface or `amdgpu_top --smi` for a compact view. The [launcher](bin/amdgpu_top) in `~/.local/bin` defaults to dark mode and respects explicit `--light` or `--dark` options. Version 0.11.5 uses its own gray and teal palette. Press `T` in the full interface to switch modes. The launcher prefers `/usr/bin/amdgpu_top` and also accepts a user-local binary at `~/.local/lib/kitty-setup/amdgpu_top`. User-local binaries need separate updates.
+![Arch update menu with full and selective updates, package checks, cleanup, mirrors and logs](docs/images/update.png)
 
-**System updates.** Run `update` for the menu or `update --full --dry-run --yes` for a preview. Use `update --list` to check Arch, AUR and Flatpak in parallel. Package changes still run in sequence. The menu responds immediately, and Kitty’s progress bar tracks completed steps. Use `update --no-animation` for one run or set `ANIMATIONS=false` in `~/.config/update-system.conf`. Use `NO_COLOR=1 update` to disable colors. See `update --help` for all actions.
+Use `nvtop` to see GPU processes and `amdgpu_top --smi` for a compact AMD view. See the [Arch guide](USER_GUIDE.md#arch-updates) for controls and update options.
 
 ## Kaze Nocturne
 
-**Kaze Nocturne** is the only desktop icon pack bundled with this setup. It keeps the existing [Kaze-dark](icons/Kaze-dark/index.theme) identifier and artwork, with Breeze and Hicolor as fallbacks. Select it under **KDE System Settings → Colors & Themes → Icons**. The installer leaves the desktop selection and other installed themes alone.
+![Twenty Kaze Nocturne icons including a terminal, Dolphin, creative apps, folders, headphones and a gamepad](docs/images/nocturne.png)
 
-The terminal tools share Rosé Pine accents. Yazi and btop inherit the terminal background, and Lazygit uses the same code colors as bat through delta. The installer supplies a Lazygit configuration on a fresh install and preserves existing personal configurations.
+The installer copies the [icon theme](icons/Kaze-dark/index.theme) to `~/.local/share/icons/Kaze-dark`. To use it, choose **Kaze Nocturne** under **KDE System Settings → Colors & Themes → Icons**. Your current selection stays in place until you switch.
 
-For AI tools, see the [theme settings](USER_GUIDE.md#matching-other-terminal-tools). OpenCode uses the system palette. The installer adds theme files for Claude Code and Codex CLI without editing their settings.
+## Appearance
+
+![Kaze palette with charcoal, rose, iris, foam, gold and love swatches and their hex values](docs/images/palette.svg)
+
+[Kitty](kitty/kitty.conf) uses JetBrainsMono Nerd Font Mono at 13 pt, a **92% opaque** charcoal background and no title bar. Blur is off to keep rounded corners clean on KDE. See [window controls](USER_GUIDE.md#window-controls) for opacity and movement. Edit the [terminal colors](kitty/theme.conf), [tab labels](kitty/tab_bar.py), [Starship prompt](starship.toml) or [shell colors](shell/colors.sh) independently.
+
+Already use an AI coding tool? Kaze supplies [Codex syntax colors](bat/themes/rose-pine.tmTheme), a [Claude Code theme](claude/themes/kaze-nocturne.json) and [OpenCode system colors](opencode/cli.json). Install the clients separately and follow the [theme selection guide](USER_GUIDE.md#matching-other-terminal-tools).
+
+<details>
+<summary>About the screenshots</summary>
+
+The terminal previews use a sample project called Aurora, larger type and a solid background. The pickers use expanded layouts, and the project list shows folder names only. The Fastfetch screenshot shows an Arch desktop with the network address hidden. The icon grid uses artwork from [Kaze Nocturne](icons/Kaze-dark/64x64/).
+
+</details>
+
+## Shortcuts
+
+| Action | Keys |
+| --- | --- |
+| Search projects or commands | `Alt+P` or `Alt+S` |
+| Find a file or directory | `Ctrl+Shift+F` |
+| Split the current pane | `Ctrl+Shift+Enter` or `Ctrl+Shift+-` |
+| Move between panes | `Ctrl+Shift+H/J/K/L` |
+| Zoom a pane or restore the layout | `Ctrl+Shift+Z` |
+| Open a tab or switch tabs | `Ctrl+Shift+T` or `Alt+1` through `Alt+9` |
+| Reload Kitty or switch themes | `Ctrl+Shift+F5` or `Ctrl+Shift+F10` |
+
+[Full keyboard guide](USER_GUIDE.md#kitty) · [Kitty bindings](kitty/keybindings.conf) · [tmux bindings](.tmux.conf) · [Helix bindings](helix/config.toml)
+
+## Health checks
+
+From the clone, run `./doctor.sh` to compare the checkout with installed files and check the font and workspace tools. Local edits appear separately.
+
+```sh
+./doctor.sh --repo
+python3 -m unittest discover -s tests -v
+```
+
+The [CI workflow](.github/workflows/checks.yml) runs checks on Arch and Fedora. The tests use temporary directories and stand-ins for network downloads and package transactions.
 
 ## Restore or uninstall
 
-Run either command from the cloned repository.
+Run either command from your clone. Both leave packages and your login shell in place.
 
-| Goal | Command | Result |
-| --- | --- | --- |
-| Restore the latest backup | `./uninstall.sh --restore-latest` | Copies back the files in the newest backup and saves any files it replaces under `~/.config/kitty-setup-restore-snapshots/`. |
-| Remove managed files | `./uninstall.sh` | Asks for confirmation and removes files that still match the installer’s records. Modified files, symlinks, and files without records are preserved. |
+**Restore the latest backup** with `./uninstall.sh --restore-latest`. The script saves any files it replaces under `~/.config/kitty-setup-restore-snapshots/`.
 
-Neither command removes installed packages or changes your login shell.
+**Remove managed files** with `./uninstall.sh`. It asks for confirmation and removes files matching install records. Local edits, symlinks and unrecorded files stay in place.

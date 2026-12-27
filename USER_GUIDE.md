@@ -1,6 +1,6 @@
 # Kaze Dotfiles · Quick reference
 
-Install the complete setup by running `./install.sh` from this directory. It checks whether Arch Linux (`pacman`) or Fedora (`dnf`) is present, prompts for confirmation before executing actions, installs packages, fonts, shell plugins, and configuration files, and sets Zsh as the login shell (use `-y` or `--yes` to auto-confirm). Existing files replaced by the installer are backed up in `~/.config/kitty-setup-backups/`.
+[Preview the workspace and install Kaze](README.md#install) on Arch Linux or Fedora. Run `./install.sh --dry-run` from the checkout to see what would change. The installer offers to change your login shell to Zsh. Use `--yes` only if you want to accept all prompts. Backups live in `~/.config/kitty-setup-backups/`.
 
 ## Kitty
 
@@ -32,6 +32,22 @@ New Kitty windows start at 150 columns × 37 rows with a centered tab bar and ro
 | `Ctrl+Shift+E` | Pick a path and open it in Neovim |
 | `Ctrl+Shift+A > M/L` | Increase / decrease background opacity |
 
+### Window controls
+
+On KDE, hold `Meta` (the Windows key) and drag with the left mouse button to move the borderless window or the right button to resize it. To restore the frame, set `hide_window_decorations no` in `~/.config/kitty/kitty.conf` and restart Kitty.
+
+For a permanent opacity change, edit `background_opacity` and press `Ctrl+Shift+F5`. Set `background_blur 1` and open a new Kitty instance to try native blur. KWin controls its strength and may draw a rectangular blur behind rounded corners.
+
+## Fastfetch layouts
+
+Run `ff` to let [the shell helper](shell/common.sh) choose a layout. To force a layout, pass its config file directly.
+
+| Columns | Layout | Command |
+| --- | --- | --- |
+| 110 or more | Full | `ff --config ~/.config/fastfetch/config.jsonc` |
+| 60–109 | Compact | `ff --config ~/.config/fastfetch/config-compact.jsonc` |
+| Below 60 | Minimal | `ff --config ~/.config/fastfetch/config-minimal.jsonc` |
+
 ## Terminal motion
 
 The rose cursor trail fades within 320 ms. The cursor fades in and out while idle and stops blinking after 12 seconds. The silent bell fades over 180 ms. For an optional pane highlight and smoother cursor trail, install `shader-slang` on Arch, uncomment `custom_shaders kaze-motion` in `~/.config/kitty/kitty.conf` and press `Ctrl+Shift+F5`.
@@ -46,6 +62,12 @@ The rose cursor trail fades within 320 ms. The cursor fades in and out while idl
 | `update --no-animation` | Turn off updater motion for this run |
 
 The menu wave rests after three seconds. During background checks and maintenance, a wave and timer show activity. Kitty’s progress bar counts completed steps. Set `ANIMATIONS=false` in `~/.config/update-system.conf` to keep the updater static.
+
+Use `NO_COLOR=1 update` for plain output and `update --help` for available actions. The [updater](bin/update) checks sources in parallel and applies package changes in sequence.
+
+### AMD monitoring
+
+Run `amdgpu_top` for the full interface or `amdgpu_top --smi` for a compact view. The [launcher](bin/amdgpu_top) defaults to dark mode and respects `--light` and `--dark`. Press `T` in the full interface to switch modes. The launcher prefers `/usr/bin/amdgpu_top` and also accepts `~/.local/lib/kitty-setup/amdgpu_top`. Update a user-local binary separately.
 
 ## KDE Icon Theme
 
@@ -81,9 +103,8 @@ The installer preserves existing Codex and Claude preferences. These custom pale
 * **Interactive Tab Completion (`fzf-tab`)**: Press `Tab` on `cd`, `git`, or flags to open floating fuzzy search popups with live directory and syntax previews.
 * **Neovim Scrollback Pager**: Press `Ctrl+Shift+S` to dump terminal history directly into Neovim with full colors, search (`/`), and visual selection (`q` exits).
 * **Smart Tab Bar**: Rosé Pine tabs use short app/folder names; editor tabs show the current project folder. The bar hides with one tab and appears when you open a second tab.
-* **Borderless Kitty** — Kitty hides the title bar and outer borders. On KDE, hold `Meta` (the Windows key) and drag with the left mouse button to move the window or the right button to resize it. To restore the frame, set `hide_window_decorations no` in `~/.config/kitty/kitty.conf` and restart Kitty.
 * **Seamless Remote SSH (`kssh`)**: Use `kssh user@host` (or `kitten ssh`) to automatically sync Kitty terminfo and enable clipboard forwarding on remote machines.
-* **Smart Fastfetch Dashboard (`ff` / `ffw`)**: Shell launch and `ff` adapt to terminal width (full dashboard from 110 columns, compact from 60, minimal below 60) with semantic usage bars, CPU/GPU temperatures, Wi-Fi, and MPRIS media info. In Zsh, `ffw` opens a live-updating Fastfetch split while keeping keyboard focus in your current shell; Bash uses Fastfetch's live watch mode.
+* **Smart Fastfetch Dashboard (`ff` / `ffw`)**: Shell launch and `ff` adapt to [terminal width](#fastfetch-layouts). In Zsh, `ffw` opens a live-updating Fastfetch split while keeping keyboard focus in your current shell; Bash uses Fastfetch's live watch mode.
 * **Command search** — Press `Alt+S` and choose `tree` or `tree -a` to paste it at the prompt. Press Enter to run it.
 * **Files and editors** — Run `yazi` to browse files in the terminal. If Zed is installed, `zed .` opens the current folder and `zed notes.txt` opens a file. The terminal editor remains Neovim.
 * **Monitoring** — Use `btop` to see system activity and `nvtop` to check which processes use the GPUs.
@@ -95,7 +116,7 @@ The installer preserves existing Codex and Claude preferences. These custom pale
 
 ## Helix Editor (`hx`)
 
-Helix is pre-configured with native **background inheritance** matching Kitty's background, relative line numbers, git gutter diffs, and enhanced ergonomics:
+Launch `helix` or `hx`, depending on your distribution. The editor inherits Kitty’s background and shows relative line numbers and Git changes in the gutter.
 
 | Shortcut | Action |
 | --- | --- |
