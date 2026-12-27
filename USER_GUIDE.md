@@ -4,7 +4,7 @@ Install the complete setup by running `./install.sh` from this directory. It che
 
 ## Kitty
 
-The terminal uses a translucent **Rosé Pine** background (0.92 opacity, no blur) in `#191724`, a centered arrow tab bar, and **JetBrainsMono Nerd Font Mono** at `13 pt` with normal line spacing and a slashed zero. Arch and Fedora installers install the selected font from their package repositories. Starship uses a warm rose/gold prompt. `Ctrl+Shift+A` then `M` or `L` changes opacity; `D` restores the 0.92 default and `1` makes it solid. New Kitty windows start at 150 columns × 37 rows.
+The terminal uses a translucent **Rosé Pine** background (0.98 opacity, no blur) in `#191724`, a centered tab bar with rounded tabs, and **JetBrainsMono Nerd Font Mono** at `13 pt` with normal line spacing and a slashed zero. Arch and Fedora installers install the selected font from their package repositories. Starship uses a warm rose/gold prompt. `Ctrl+Shift+A` then `M` or `L` changes opacity; `D` restores the 0.98 default and `1` makes it solid. New Kitty windows start at 150 columns × 37 rows.
 
 | Shortcut | Action |
 | --- | --- |
@@ -14,13 +14,14 @@ The terminal uses a translucent **Rosé Pine** background (0.92 opacity, no blur
 | `Ctrl+Shift+Z` | Toggle stacked layout for the current pane |
 | `Ctrl+Shift+Alt+Z` | Cycle layouts |
 | `Ctrl+Shift+T` | New tab |
+| `Ctrl+Shift+Alt+T` | Rename the current tab |
 | `Ctrl+Shift+W` | Close tab |
 | `Alt+1..9` | Switch to tab |
 | `Ctrl+=` | Increase font size |
 | `Ctrl+-` | Decrease font size |
 | `Ctrl+Shift+F5` | Reload Kitty config |
-| `Ctrl+Shift+S` / `F8` | Open terminal scrollback in Neovim (press `q` to exit) |
-| `Ctrl+Shift+Alt+T` | Interactive live theme switcher overlay |
+| `Ctrl+Shift+S` / `Ctrl+Shift+F8` | Open terminal scrollback in Neovim (press `q` to exit) |
+| `Ctrl+Shift+F10` | Open the theme switcher |
 | `Ctrl+Shift+F` | Aesthetic floating FZF file finder overlay |
 | `Ctrl+Shift+Alt+G` | Show last command output in a pager |
 | `Ctrl+Shift+U` | Pick a URL from terminal output |
@@ -50,8 +51,12 @@ The same Rosé Pine palette is applied across Kitty, Starship, Zsh/Bash, fzf, Ne
 * **Smart Tab Bar**: Rosé Pine tabs use short app/folder names; editor tabs show the current project folder. The bar hides with one tab and appears when you open a second tab.
 * **KDE window frame**: Kitty's title-bar buttons and outer corner shape come from KDE/KWin; Kitty can match the Wayland title-bar color to its terminal background, but KDE controls the outer corner radius.
 * **Seamless Remote SSH (`kssh`)**: Use `kssh user@host` (or `kitten ssh`) to automatically sync Kitty terminfo and enable clipboard forwarding on remote machines.
-* **Smart Fastfetch Dashboard (`ff` / `ffw`)**: Shell launch and `ff` adapt to terminal width (full dashboard with Arch logo at 136 columns, no-logo dashboard from 89 columns, compact cards from 68 columns, or logo-only below that) with semantic usage bars, CPU/GPU temperatures, Wi-Fi, and MPRIS media info. In Zsh, `ffw` opens a live-updating Fastfetch split while keeping keyboard focus in your current shell; Bash uses Fastfetch's live watch mode.
-* **Colorful CLI & Repo Tools**: `cat` (`bat -pp`) and `catp` (`bat`) syntax-highlight files, `ls`/`ll`/`la`/`lt` use `eza --icons --git`, `grep`/`diff`/`ip` enable color by default, `grc` colorizes system commands (`df`, `free`, `ps`, `ping`, etc.), `of` runs `onefetch` for git repo summaries, and `lolcat` adds rainbow output.
+* **Smart Fastfetch Dashboard (`ff` / `ffw`)**: Shell launch and `ff` adapt to terminal width (full dashboard from 110 columns, compact from 60, minimal below 60) with semantic usage bars, CPU/GPU temperatures, Wi-Fi, and MPRIS media info. In Zsh, `ffw` opens a live-updating Fastfetch split while keeping keyboard focus in your current shell; Bash uses Fastfetch's live watch mode.
+* **Command search** — Press `Alt+S` and choose `tree` or `tree -a` to paste it at the prompt. Press Enter to run it.
+* **Files and editors** — Run `yazi` to browse files in the terminal. If Zed is installed, `zed .` opens the current folder and `zed notes.txt` opens a file. The terminal editor remains Neovim.
+* **Monitoring** — Use `btop` to see system activity and `nvtop` to check which processes use the GPUs.
+* **Directory trees** — `tree` shows two levels with icons. `tree -a` shows three levels, including hidden files. To view another folder, use `tree Downloads` or `tree -a Downloads`. Both Bash and Zsh use `eza` for these commands.
+* **Colorful CLI & Repo Tools** — `cat` (`bat -pp`) and `catp` (`bat`) syntax-highlight files, `ls`/`ll`/`la` use `eza` with icons, `grep`/`diff`/`ip` enable color by default, `grc` colorizes system commands (`df`, `free`, `ps`, `ping`, etc.), `of` runs `onefetch` for git repo summaries, and `lolcat` adds rainbow output.
 * **Inline Image & Media Rendering**: Use `icat <image>` or `img <image>` to render high-res images directly in the terminal, or click any image link to preview in an overlay.
 * **Workspace Session (`dev`)**: Run `dev` to open a Kitty window from `~/.config/kitty/sessions/dev.session`; edit that file to define your standard tabs, splits, and programs.
 * **Extra Kittens**: `kgrep <pattern>` runs ripgrep with clickable links (`kitten hyperlinked_grep`), and `kclip <file>` copies text or images to the system clipboard (`kitten clipboard`).

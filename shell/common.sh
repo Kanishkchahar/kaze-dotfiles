@@ -10,11 +10,29 @@ if command -v eza >/dev/null 2>&1; then
     alias ls='eza --icons --group-directories-first'
     alias ll='eza -lh --icons --group-directories-first --git'
     alias la='eza -lah --icons --group-directories-first --git'
-    alias lt='eza --tree --level=2 --icons'
-    alias lta='eza --tree --level=3 --icons -a'
+    # Clear the old shortcuts when reloading an existing terminal.
+    unalias lt lta 2>/dev/null || :
+    tree() {
+        local depth=2 arg
+        for arg in "$@"; do
+            case "$arg" in
+                -a|--all) depth=3 ;;
+                --) break ;;
+            esac
+        done
+        if [ "$#" -eq 0 ] || { [ "$#" -eq 1 ] && [ "$depth" -eq 3 ]; }; then
+            set -- "$@" .
+        fi
+        command eza --tree --level="$depth" --icons=always "$@"
+    }
 else
     alias ll='ls -lah --color=auto'
     alias la='ls -A --color=auto'
+fi
+
+# Arch ships the Zed launcher as zeditor.
+if ! command -v zed >/dev/null 2>&1 && command -v zeditor >/dev/null 2>&1; then
+    alias zed='zeditor'
 fi
 
 alias ..='cd ..'

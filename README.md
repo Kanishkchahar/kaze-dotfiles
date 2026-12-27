@@ -28,6 +28,12 @@ ff --config ~/.config/fastfetch/config-compact.jsonc  # compact view
 ff --config ~/.config/fastfetch/config-minimal.jsonc  # minimal view
 ```
 
+## Everyday commands
+
+Press `Alt+S` in Bash or Zsh to search commands. Choose `tree` for two levels or `tree -a` for three levels including hidden files. Add a folder name to inspect another directory, for example `tree -a Downloads`.
+
+On Arch, the installer includes `yazi` for browsing files and `nvtop` for monitoring GPU usage across AMD and NVIDIA cards. If Zed is installed as `zeditor`, the shell also accepts `zed`. Desktop file associations are left unchanged.
+
 ## AMD GPU monitor
 
 On Arch, the installer includes `amdgpu_top`. Run `amdgpu_top` to monitor AMD

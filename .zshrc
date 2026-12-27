@@ -175,8 +175,8 @@ export FZF_DEFAULT_OPTS="\
   --color=info:#9ccfd8,prompt:#9ccfd8,pointer:#c4a7e7 \
   --color=marker:#9ccfd8,spinner:#ebbcba,header:#c4a7e7,border:#c4a7e7 \
   --color=query:#e0def4"
-export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always --line-range :300 {} 2>/dev/null || eza --tree --level=2 --icons {}'"
-export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --icons {}'"
+export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always --line-range :300 -- {} 2>/dev/null || eza --tree --level=2 --icons=always --color=always -- {}'"
+export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --icons=always --color=always -- {}'"
 
 # zoxide initialization
 if command -v zoxide >/dev/null 2>&1; then
@@ -220,7 +220,7 @@ for _p in ~/.zsh/fzf-tab/fzf-tab.plugin.zsh \
         zstyle ':completion:*:descriptions' format '%F{#c4a7e7}[%d]%f'
         zstyle ':completion:*:messages' format '%F{#ebbcba}%d%f'
         zstyle ':completion:*:warnings' format '%F{#eb6f92}No matches for: %d%f'
-        zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --icons --color=always $realpath 2>/dev/null'
+        zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --icons=always --color=always -- "$realpath" 2>/dev/null'
         zstyle ':fzf-tab:*' switch-group '<' '>'
         zstyle ':fzf-tab:*' fzf-flags --color=fg:#e0def4,bg:-1,hl:#f6c177,fg+:#e0def4,bg+:#403d52,hl+:#9ccfd8,pointer:#c4a7e7,prompt:#9ccfd8,border:#c4a7e7
         break
@@ -336,7 +336,10 @@ search-cmds() {
 
             # File & Navigation category
             printf "%-12s | %-16s | %s\n" "Files" "ls / ll / la" "eza / ls — Modern file listing with icons & permissions"
-            printf "%-12s | %-16s | %s\n" "Files" "lt / lta" "eza --tree — Show directory hierarchy tree view"
+            printf "%-12s | %-16s | %s\n" "Files" "tree" "Show two levels of a folder with icons"
+            printf "%-12s | %-16s | %s\n" "Files" "tree -a" "Show three levels, including hidden files"
+            command -v yazi >/dev/null && printf "%-12s | %-16s | %s\n" "Files" "yazi" "Browse files in the terminal"
+            command -v zed >/dev/null && printf "%-12s | %-16s | %s\n" "Files" "zed <file>" "Open a file or project in Zed"
             printf "%-12s | %-16s | %s\n" "Files" "catp <file>" "bat — View file contents with syntax highlighting"
             printf "%-12s | %-16s | %s\n" "Files" "z <folder>" "zoxide — Jump instantly to any directory by frecency"
             printf "%-12s | %-16s | %s\n" "Files" ".." "cd .. — Move up one directory level"
@@ -368,6 +371,7 @@ search-cmds() {
             printf "%-12s | %-16s | %s\n" "Kubernetes" "kl <pod>" "kubectl logs -f — Stream pod logs"
 
             # System category
+            command -v nvtop >/dev/null && printf "%-12s | %-16s | %s\n" "System" "nvtop" "Monitor AMD and NVIDIA GPU usage"
             printf "%-12s | %-16s | %s\n" "System" "btop" "btop — Interactive CPU, GPU, memory, disk & process monitor"
             printf "%-12s | %-16s | %s\n" "System" "sc <svc>" "sudo systemctl — Manage systemd system services"
             printf "%-12s | %-16s | %s\n" "System" "scs <svc>" "systemctl status — Check service status"
@@ -381,15 +385,17 @@ search-cmds() {
             printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+H/J/K/L" "Kitty: Navigate window panes (vim-style)"
             printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+Z" "Kitty: Zoom/Maximize current pane (toggle stack)"
             printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+T" "Kitty: Open new tab in current working directory"
+            printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+Alt+T" "Kitty: Rename the current tab"
+            printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+F10" "Kitty: Open the theme switcher"
             printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+W" "Kitty: Close active tab"
             printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+P > F" "Kitty: Hint picker to select and copy file paths"
             printf "%-12s | %-16s | %s\n" "Kitty UI" "Alt+S" "Shell: Open interactive Command Search & Cheat Sheet"
 
             # Other custom user aliases
-            alias | while read -r line; do
-                local aname="${line%%=*}"
-                local aval="${line#*=}"
-                printf "%-12s | %-16s | alias %s\n" "Custom Alias" "$aname" "$aval"
+            local aname aval
+            for aname in "${(@k)aliases}"; do
+                aval=${aliases[$aname]}
+                printf "%-12s | %-16s | alias %s\n" "Custom Alias" "$aname" "${aval//$'\n'/ }"
             done
         } | sort -u | fzf \
             --query="$query" \
@@ -397,19 +403,29 @@ search-cmds() {
             --with-nth=1,2,3 \
             --header="📂 [CATEGORY]       COMMAND / SHORTCUT | DESCRIPTION (Enter to Paste, Esc to Exit)" \
             --prompt="🔎 Search > " \
-            --preview='echo -e "\033[1;36mCategory:\033[0m {1}\n\033[1;32mCommand:\033[0m  {2}\n\033[1;33mDetail:\033[0m   {3}\n\n\033[1;35mQuick Example / Help:\033[0m\n$(tldr {2} 2>/dev/null || which {2} 2>/dev/null || echo "Shell builtin / alias: {2}")"' \
+            --preview='printf "\033[1;36mCategory:\033[0m %s\n\033[1;32mCommand:\033[0m  %s\n\033[1;33mDetail:\033[0m   %s\n\n\033[1;35mQuick Example / Help:\033[0m\n" {1} {2} {3}
+                tldr {2} 2>/dev/null || which {2} 2>/dev/null || printf "Shell builtin / alias: %s\n" {2}' \
             --preview-window=right:48%:wrap
     )
 
-    if [[ -n "$selected" ]]; then
-        local cmd
-        cmd=$(echo "$selected" | awk -F ' \\| ' '{print $2}' | awk '{print $1}')
-        # If it is a shortcut like Ctrl+Shift, do not execute
-        if [[ "$cmd" =~ "Ctrl\+" || "$cmd" =~ "Alt\+" ]]; then
-            echo -e "\n\033[1;36mKitty Shortcut:\033[0m $selected"
-        else
-            print -z "$cmd"
-        fi
+    [[ -n "$selected" ]] || return 0
+    if [[ "$selected" == "Kitty UI "* ]]; then
+        printf '\n\033[1;36mKitty Shortcut:\033[0m %s\n' "$selected"
+        return 0
+    fi
+
+    # Keep flags such as -a, but omit placeholders and alternative commands.
+    local cmd=${selected#* | }
+    cmd=${cmd%% | *}
+    cmd=${cmd%%  *}
+    cmd=${cmd%% / *}
+    cmd=${cmd%% <*}
+    if zle; then
+        BUFFER="$cmd"
+        CURSOR=${#BUFFER}
+    else
+        # Direct calls from the prompt (scmd) populate the next input line.
+        print -rz -- "$cmd"
     fi
 }
 search-cmds-widget() {
@@ -450,6 +466,11 @@ install-tools() {
         ["onefetch"]="onefetch (Git repository summary)"
         ["lolcat"]="lolcat (Rainbow text output)"
     )
+
+    if command -v pacman >/dev/null 2>&1; then
+        tool_packages[yazi]="yazi (Terminal file manager)"
+        tool_packages[nvtop]="nvtop (GPU monitor)"
+    fi
 
     echo -e "\033[1;36m━━ Modern CLI Tools Status ━━\033[0m"
     local -a missing=()
