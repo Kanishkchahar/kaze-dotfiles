@@ -4,7 +4,7 @@
 
 ## Kitty
 
-Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. Each pane has 20 pt of padding on the left and right. Kitty draws dividers only between split panes, leaving the outer corners and outline to the desktop compositor.
+Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. Each pane has 20 pt of padding on the left and right. A single 1 px rose outline with 24 px corners surrounds the tab bar and all panes. Splits share a thin divider.
 
 Press `Ctrl+Shift+A`, release it, then press `M` or `L` to adjust opacity, `D` to restore 92%, or `1` for a solid background.
 
@@ -37,6 +37,8 @@ The centered tab bar stays visible even with one tab. Shell tabs show the curren
 | `Ctrl+Shift+A > M/L` | Increase / decrease background opacity |
 
 ### Window controls
+
+The [custom tab bar](kitty/tab_bar.py) draws the outline using Kitty’s rounded border renderer. Change `active_border_color` in `~/.config/kitty/theme.conf` to recolor the outline and active split divider. Older Kitty versions without rounded border support still show the tabs.
 
 On KDE, hold `Meta` (the Windows key) and drag with the left mouse button to move the window or the right button to resize it. To restore the title bar, set `hide_window_decorations no` in `~/.config/kitty/kitty.conf` and restart Kitty.
 
@@ -106,7 +108,7 @@ The installer preserves existing Codex and Claude preferences. These custom pale
 
 * **Interactive Tab Completion (`fzf-tab`)**: Press `Tab` on `cd`, `git`, or flags to open floating fuzzy search popups with live directory and syntax previews.
 * **Neovim Scrollback Pager**: Press `Ctrl+Shift+S` to dump terminal history directly into Neovim with full colors, search (`/`), and visual selection (`q` exits).
-* **Smart Tab Bar**: Rosé Pine tabs use short app/folder names; editor tabs show the current project folder. The bar hides with one tab and appears when you open a second tab.
+* **Smart Tab Bar**: Rosé Pine tabs use short app/folder names; editor tabs show the current project folder. The bar stays visible with one tab and shows numbers when you open a second tab.
 * **Seamless Remote SSH (`kssh`)**: Use `kssh user@host` (or `kitten ssh`) to automatically sync Kitty terminfo and enable clipboard forwarding on remote machines.
 * **Smart Fastfetch Dashboard (`ff` / `ffw`)**: Shell launch and `ff` adapt to [terminal width](#fastfetch-layouts). In Zsh, `ffw` opens a live-updating Fastfetch split while keeping keyboard focus in your current shell; Bash uses Fastfetch's live watch mode.
 * **Command search** — Press `Alt+S` and choose `tree` or `tree -a` to paste it at the prompt. Press Enter to run it.

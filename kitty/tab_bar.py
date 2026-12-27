@@ -2,8 +2,39 @@
 """Rosé Pine Powerline tabs with folder labels, shortcut numbers and status badges."""
 import os
 import re
+from kitty import borders, tab_bar
 from kitty.fast_data_types import get_boss, wcswidth
 from kitty.tab_bar import as_rgb, truncate_line
+
+
+def install_window_frame():
+    # Kitty shares the tab bar's margin rectangles with every tab's border
+    # renderer. Add one rounded rectangle here, outside the pane layout.
+    update = getattr(tab_bar.TabBar, 'update_blank_rects', None)
+    border = getattr(borders, 'Border', None)
+    if update is None or not hasattr(border, 'radius') or not hasattr(border, 'thickness'):
+        return  # Older Kitty versions can still draw the tabs.
+
+    # A config reload executes this module again in the same interpreter.
+    original = getattr(update, '_kaze_original', update)
+
+    def update_with_frame(self, central, tab_bar, vw, vh):
+        original(self, central, tab_bar, vw, vh)
+        if not getattr(self, 'draw_func_is_custom', False):
+            return
+        radius = min(24, vw // 2, vh // 2)
+        if radius > 0:
+            # render=False skips the solid fill and keeps the rounded stroke.
+            frame = border(0, 0, vw, vh, borders.BorderColor.active,
+                           render=False, radius=radius, thickness=1)
+            self.blank_rects += (frame,)
+
+    update_with_frame._kaze_original = original
+    tab_bar.TabBar.update_blank_rects = update_with_frame
+
+
+install_window_frame()
+
 
 ICON_MAP = {
     'zsh': '󰉋', 'bash': '󰉋', 'fish': '󰉋', 'sh': '󰉋',
