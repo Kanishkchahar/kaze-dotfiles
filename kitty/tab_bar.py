@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Rosé Pine Powerline tabs with folder labels, shortcut numbers and status badges."""
+import configparser
+import json
 import os
 import re
 from kitty import borders, tab_bar
-from kitty.fast_data_types import get_boss, wcswidth
+from kitty.fast_data_types import get_boss, pt_to_px, wcswidth
 from kitty.tab_bar import as_rgb
 
 try:
@@ -17,6 +19,28 @@ except ImportError:
         return title[:end] + '…'
 
 
+def kde_frame_radius():
+    """Read Rounded Setup's logical window radius once per config load."""
+    if 'KDE' not in os.environ.get('XDG_CURRENT_DESKTOP', '').split(':'):
+        return None
+    directory = os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config')
+    config = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        config.read(os.path.join(directory, 'kwinrc'), encoding='utf-8')
+        section = config['Round-Corners']
+        radius = section.getint('Size', fallback=20)
+    except (configparser.Error, KeyError, ValueError):
+        return None
+    try:
+        rule = json.loads(section.get('AppRules', '{}')).get('kitty', {})
+        override = rule.get('radius')
+        if type(override) is int and override >= 0:
+            radius = override
+    except (ValueError, AttributeError):
+        pass
+    return min(radius, 100) if radius >= 0 else None
+
+
 def install_window_frame():
     # Kitty shares the tab bar's margin rectangles with every tab's border
     # renderer. Add one rounded rectangle here, outside the pane layout.
@@ -27,12 +51,15 @@ def install_window_frame():
 
     # A config reload executes this module again in the same interpreter.
     original = getattr(update, '_kaze_original', update)
+    kde_radius = kde_frame_radius()
 
     def update_with_frame(self, central, tab_bar, vw, vh):
         original(self, central, tab_bar, vw, vh)
         if not getattr(self, 'draw_func_is_custom', False):
             return
-        radius = min(24, vw // 2, vh // 2)
+        # KWin uses logical pixels (96 per inch), Kitty's frame uses device pixels.
+        radius = 24 if kde_radius is None else pt_to_px(kde_radius * 72 / 96, self.os_window_id)
+        radius = min(radius, vw // 2, vh // 2)
         if radius > 0:
             # render=False skips the solid fill and keeps the rounded stroke.
             frame = border(0, 0, vw, vh, borders.BorderColor.active,
