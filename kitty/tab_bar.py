@@ -4,7 +4,17 @@ import os
 import re
 from kitty import borders, tab_bar
 from kitty.fast_data_types import get_boss, wcswidth
-from kitty.tab_bar import as_rgb, truncate_line
+from kitty.tab_bar import as_rgb
+
+try:
+    from kitty.tab_bar import truncate_line
+except ImportError:
+    # Kitty 0.48 ships the cell-width helper but lacks truncate_line.
+    from kitty.fast_data_types import truncate_point_for_length
+
+    def truncate_line(title, width):
+        end = truncate_point_for_length(title, width - 1)
+        return title[:end] + '…'
 
 
 def install_window_frame():

@@ -56,6 +56,7 @@ class TabBar(unittest.TestCase):
         from types import SimpleNamespace
         from unittest.mock import Mock, patch
 
+        from kitty import tab_bar
         from kitty.config import load_config
         from kitty.fast_data_types import Screen
         from kitty.tab_bar import TabBarData
@@ -72,9 +73,15 @@ class TabBar(unittest.TestCase):
         with patch("kitty.fast_data_types.get_boss") as boss:
             boss.return_value.tab_for_id.return_value = obj
             draw = runpy.run_path("kitty/tab_bar.py")["draw_tab"]
+            renderers = [draw]
+            # Exercise the Fedora 0.48 import path even on newer Kitty builds.
+            if hasattr(tab_bar, "truncate_line"):
+                with patch.dict(vars(tab_bar)):
+                    del tab_bar.truncate_line
+                    renderers.append(runpy.run_path("kitty/tab_bar.py")["draw_tab"])
 
         def render(*tabs, width=40):
-            screen = Screen(None, 1, 150, 0, 10, 22, 1)
+            screen = Screen(None, 1, 150, 0, 10, 22)
             for i, tab in enumerate(tabs):
                 last = i == len(tabs) - 1
                 extra = SimpleNamespace(next_tab=None if last else tabs[i + 1])
@@ -111,6 +118,7 @@ class TabBar(unittest.TestCase):
         self.assertIn("Release", render(active))
         obj.name = "開発" * 30
         alert = active._replace(needs_attention=True)
-        self.assertIn("… ", render(alert))
-        for width in range(1, 32):
-            render(inactive, alert, width=width)
+        for draw in renderers:
+            self.assertIn("開発開… ", render(alert, width=14))
+            for width in range(1, 32):
+                render(inactive, alert, width=width)
