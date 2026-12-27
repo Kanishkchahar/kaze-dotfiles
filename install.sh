@@ -302,12 +302,23 @@ deploy "$SCRIPT_DIR/starship.toml" "$TARGET_HOME/.config/starship.toml"
 deploy "$SCRIPT_DIR/terminal.conf" "$TARGET_HOME/.config/environment.d/terminal.conf"
 deploy "$SCRIPT_DIR/opencode/cli.json" "$TARGET_HOME/.config/opencode/cli.json"
 deploy "$SCRIPT_DIR/yazi/theme.toml" "$TARGET_HOME/.config/yazi/theme.toml"
-# Leave existing personal Lazygit settings and AI preferences intact.
-if [[ ! -e "$TARGET_HOME/.config/lazygit/config.yml" && ! -e "$TARGET_HOME/.config/lazygit/config.yaml" ]]; then
-    deploy "$SCRIPT_DIR/lazygit/config.yml" "$TARGET_HOME/.config/lazygit/config.yml"
+# Only upgrade Lazygit when the previous installed copy is still untouched.
+lazygit_config="$TARGET_HOME/.config/lazygit/config.yml"
+lazygit_record="$STATE_ROOT/files/.config/lazygit/config.yml"
+if [[ ! -e "$TARGET_HOME/.config/lazygit/config.yaml" ]] &&
+    { [[ ! -e "$lazygit_config" ]] ||
+      [[ -f "$lazygit_config" && ! -L "$lazygit_config" && -f "$lazygit_record" &&
+         "$(sha256sum < "$lazygit_config")" == "$(cat "$lazygit_record")" ]]; }; then
+    deploy "$SCRIPT_DIR/lazygit/config.yml" "$lazygit_config"
 fi
 deploy "$SCRIPT_DIR/claude/themes/kaze-nocturne.json" "$TARGET_HOME/.claude/themes/kaze-nocturne.json"
 deploy "$SCRIPT_DIR/bat/themes/rose-pine.tmTheme" "$TARGET_HOME/.codex/themes/kaze-nocturne.tmTheme"
+if command -v codex >/dev/null || [[ -f "$TARGET_HOME/.codex/config.toml" ]]; then
+    action=install
+    if "$DRY_RUN"; then action=preview; fi
+    python3 "$SCRIPT_DIR/codex/scroll.py" "$action" "$TARGET_HOME" "$STATE_ROOT" "$BACKUP_DIR" ||
+        warn "Keeping existing Codex preferences."
+fi
 if [[ -d "$SCRIPT_DIR/bat" ]]; then
     while IFS= read -r -d '' file; do
         rel="${file#"$SCRIPT_DIR/bat/"}"

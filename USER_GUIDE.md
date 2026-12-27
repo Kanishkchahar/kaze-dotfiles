@@ -36,6 +36,20 @@ The centered tab bar stays visible even with one tab. Shell tabs show the curren
 | `Ctrl+Shift+E` | Pick a path and open it in Neovim |
 | `Ctrl+Shift+A > M/L` | Increase / decrease background opacity |
 
+### Scrolling
+
+Kitty scrolls six lines per wheel tick and doubles touchpad movement. Reload Kitty with `Ctrl+Shift+F5` after editing `wheel_scroll_multiplier` or `touch_scroll_multiplier` in `~/.config/kitty/kitty.conf`.
+
+Apps that handle mouse input have their own settings. Restart an open app to pick up changes.
+
+| App | Default |
+| --- | --- |
+| tmux | Six lines in both copy modes. Apps inside a pane still receive their own mouse events. |
+| Neovim, Helix and Lazygit | Six lines vertically via `mousescroll`, `scroll-lines` and `scrollHeight`, respectively. |
+| Codex | `mouse_scroll_speed = 3.0` under `[tui]` in `~/.codex/config.toml`. The installer checks for the CLI or an existing config and keeps any explicit speed. If you install Codex later, add the setting or rerun the installer. |
+| Claude Code | Bash and Zsh default `CLAUDE_CODE_SCROLL_SPEED` to `3` unless already set. Open a new shell to load it. |
+| OpenCode | `scroll.speed` is `3` with acceleration disabled in `~/.config/opencode/cli.json`. |
+
 ### Window controls
 
 On KDE, drag the title bar above the tabs to move Kitty. Right-click the title bar to open the window menu, or drag an edge or corner to resize. Right-clicking in the terminal still pastes from the clipboard when the running app isn't handling mouse input.

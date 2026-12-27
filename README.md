@@ -41,7 +41,7 @@ Both distributions get Kitty, Bash and Zsh configs, Starship, tmux, Neovim, Heli
 
 Kaze was previously called `kitty`. The original `kitty-setup` directories still hold shell helpers, backup files and install records. Keep those paths in place when updating.
 
-The installer adds Git settings through a separate include. It preserves existing Lazygit configs and Codex and Claude preferences. It deploys the [OpenCode CLI config](opencode/cli.json) through the regular backup and replacement process.
+The installer adds Git settings through a separate include. It keeps personal Lazygit configs and upgrades unmodified copies installed by Kaze. If it finds Codex, it adds a [scroll speed](USER_GUIDE.md#scrolling) only when none is set. It leaves Claude’s settings file alone and deploys the [OpenCode CLI config](opencode/cli.json) through the regular backup and replacement process.
 
 Use `./install.sh --yes` only to accept all installer prompts automatically. For personal changes that should survive a reinstall, edit the source files in your clone as well.
 

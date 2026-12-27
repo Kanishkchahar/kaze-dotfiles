@@ -1,6 +1,9 @@
 # Shared interactive aliases and Fastfetch layout selection for Bash and Zsh.
 # This file is installed at ~/.config/kitty-setup/shell/common.sh.
 
+# Claude Code handles wheel events itself in fullscreen mode.
+export CLAUDE_CODE_SCROLL_SPEED="${CLAUDE_CODE_SCROLL_SPEED:-3}"
+
 # Fedora calls this executable fdfind.
 if ! command -v fd >/dev/null 2>&1 && command -v fdfind >/dev/null 2>&1; then
     alias fd='fdfind'

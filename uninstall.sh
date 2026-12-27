@@ -126,6 +126,13 @@ main() {
     fi
     lock_install_state
     local record rel dst checksum
+    if [[ -f "$STATE_ROOT/codex-scroll" ]]; then
+        if python3 "$SCRIPT_DIR/codex/scroll.py" remove "$TARGET_HOME" "$STATE_ROOT"; then
+            rm -- "$STATE_ROOT/codex-scroll"
+        else
+            warn "Could not remove the Codex scroll setting."
+        fi
+    fi
     if [[ -d "$STATE_ROOT/files" ]]; then
         while IFS= read -r -d '' record; do
             rel=${record#"$STATE_ROOT/files/"}

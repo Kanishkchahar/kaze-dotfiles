@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -19,7 +20,7 @@ class Setup(unittest.TestCase):
         self.bin = base / "commands"
         self.bin.mkdir()
         # Only allow local file utilities and explicit stand-ins for external tools.
-        for cmd in ("bash zsh mkdir date id dirname install cmp cp mv rm find sort "
+        for cmd in ("bash zsh python3 mkdir date id dirname install cmp cp mv rm find sort "
                     "tail grep touch realpath cat sha256sum cut flock head").split():
             executable = shutil.which(cmd)
             self.assertIsNotNone(executable, f"Missing test dependency: {cmd}")
@@ -38,7 +39,7 @@ class Setup(unittest.TestCase):
         self.repo.mkdir()
         for name in ("install.sh", "uninstall.sh", ".gitconfig", ".bashrc", ".zshrc"):
             shutil.copy(ROOT / name, self.repo)
-        for name in ("bin", "shell", "kitty", "bat", "claude", "lazygit", "yazi"):
+        for name in ("bin", "shell", "kitty", "bat", "claude", "codex", "lazygit", "yazi"):
             shutil.copytree(ROOT / name, self.repo / name)
         relative = Path("icons/Kaze-dark/index.theme")
         (self.repo / relative).parent.mkdir(parents=True)
@@ -66,6 +67,72 @@ class Setup(unittest.TestCase):
     def test_arch(self):
         self.stub("pacman", "exit 1")
         self.lifecycle("pacman")
+
+    def test_codex_scroll_default(self):
+        self.stub("pacman", "exit 1")
+        self.stub("codex", "exit 1")
+        path = self.home / ".codex/config.toml"
+        self.assertIn("mouse_scroll_speed", self.invoke("install.sh", "--dry-run"))
+        self.assertFalse(path.exists())
+        self.invoke("install.sh", "--yes")
+        self.assertEqual(tomllib.loads(path.read_text()), {"tui": {"mouse_scroll_speed": 3.0}})
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.invoke("uninstall.sh", "--yes")
+        self.assertFalse(path.exists())
+
+    def test_codex_merge_and_uninstall(self):
+        self.stub("pacman", "exit 1")
+        path = self.home / ".codex/config.toml"
+        path.parent.mkdir()
+        original = b'# preferences\r\n[tui] # colors\r\ntheme = "user"\r\n[other]\r\nx = 1\r\n'
+        path.write_bytes(original)
+        self.invoke("install.sh", "--yes")
+        installed = path.read_bytes()
+        self.assertEqual(tomllib.loads(installed.decode())["tui"],
+                         {"theme": "user", "mouse_scroll_speed": 3.0})
+        self.invoke("install.sh", "--yes")
+        self.assertEqual(path.read_bytes(), installed)
+        backups = list(self.home.glob(".config/kitty-setup-backups/*/.codex/config.toml"))
+        self.assertEqual([p.read_bytes() for p in backups], [original])
+        path.write_bytes(installed.replace(b'"user"', b'"edited"'))
+        self.invoke("uninstall.sh", "--yes")
+        self.assertEqual(path.read_bytes(), original.replace(b'"user"', b'"edited"'))
+
+    def test_codex_keep_personal_settings(self):
+        self.stub("pacman", "exit 1")
+        path = self.home / ".codex/config.toml"
+        path.parent.mkdir()
+        for text in ("tui.mouse_scroll_speed = 1.5\n", "[bad syntax", 'tui = { theme = "custom" }'):
+            path.write_text(text)
+            self.invoke("install.sh", "--yes")
+            self.assertEqual(path.read_text(), text)
+        path.write_text('model = "example"\n')
+        self.invoke("install.sh", "--yes")
+        self.assertIn("mouse_scroll_speed", path.read_text())
+        edited = path.read_text().replace("3.0", "4.0")
+        path.write_text(edited)
+        self.invoke("uninstall.sh", "--yes")
+        self.assertEqual(path.read_text(), edited)
+        path.unlink()
+        target = self.home / "personal.toml"
+        target.write_text("[tui]\n")
+        path.symlink_to(target)
+        self.invoke("install.sh", "--yes")
+        self.assertTrue(path.is_symlink())
+        self.assertEqual(target.read_text(), "[tui]\n")
+
+    def test_lazygit_only_upgrades_managed_config(self):
+        self.stub("pacman", "exit 1")
+        config = self.home / ".config/lazygit/config.yml"
+        source = self.repo / "lazygit/config.yml"
+        source.write_text("gui: {}\n")
+        self.invoke("install.sh", "--yes")
+        shutil.copy(ROOT / "lazygit/config.yml", source)
+        self.invoke("install.sh", "--yes")
+        self.assertIn("scrollHeight: 6", config.read_text())
+        config.write_text("gui: {scrollHeight: 2}\n")
+        self.invoke("install.sh", "--yes")
+        self.assertEqual(config.read_text(), "gui: {scrollHeight: 2}\n")
 
     def test_fedora(self):
         self.stub("dnf", "exit 1")

@@ -43,6 +43,7 @@ opt.timeoutlen = 300
 opt.splitbelow = true
 opt.splitright = true
 opt.mouse = "a"
+opt.mousescroll = "ver:6,hor:6"
 opt.fillchars = { eob = " " }
 opt.pumblend = 0
 opt.pumheight = 10

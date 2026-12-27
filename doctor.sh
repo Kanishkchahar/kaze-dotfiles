@@ -38,7 +38,7 @@ for file in [root / 'starship.toml', root / 'yazi/theme.toml', *root.glob('helix
         if any(key.startswith('ui.') for key in config.get('palette', {})):
             raise ValueError(f'{file}: move UI styles above [palette]')
 plistlib.loads((root / 'bat/themes/rose-pine.tmTheme').read_bytes())
-for file in [root / 'kitty/tab_bar.py', root / 'fastfetch/media.py']:
+for file in [root / 'kitty/tab_bar.py', root / 'fastfetch/media.py', root / 'codex/scroll.py']:
     compile(file.read_bytes(), str(file), 'exec')
 PY
 
