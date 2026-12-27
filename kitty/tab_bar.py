@@ -233,15 +233,27 @@ def fit_title(tab, number, available):
     return title + badges
 
 
-def tab_background(tab):
+INACTIVE_BACKGROUNDS = (
+    0x2a273f,  # Iris-tinted slate
+    0x233442,  # Pine-tinted slate
+    0x3b2a36,  # Love-tinted plum
+    0x383028,  # Gold-tinted umber
+    0x28363b,  # Foam-tinted slate
+    0x393552,  # Rosé Pine Moon overlay
+)
+
+
+def tab_background(tab, index=1):
     # Keep tab fills outside transparent_background_colors. Kitty composites
     # cell backgrounds from that list, while it draws arrow glyphs as foreground.
-    return as_rgb(0xebbcba if tab.is_active else 0x2a273f)
+    if tab.is_active:
+        return as_rgb(0xebbcba)
+    return as_rgb(INACTIVE_BACKGROUNDS[(index - 1) % len(INACTIVE_BACKGROUNDS)])
 
 
 def draw_tab(draw_data, screen, tab, before, max_tab_length, index, is_last, extra_data):
-    bg = tab_background(tab)
-    fg = as_rgb(0x191724 if tab.is_active else 0xc4a7e7)
+    bg = tab_background(tab, index)
+    fg = as_rgb(0x191724 if tab.is_active else 0xe0def4)
     width = max(1, max_tab_length)
     arrow = width >= 3
     leading_notch = index == 1 and width >= 8
@@ -265,8 +277,8 @@ def draw_tab(draw_data, screen, tab, before, max_tab_length, index, is_last, ext
     if arrow:
         next_tab = extra_data.next_tab
         # An unset background inherits the tab bar's transparency.
-        screen.cursor.bg = 0 if next_tab is None else tab_background(next_tab)
-        # A filled arrow would disappear between two inactive tabs.
+        screen.cursor.bg = 0 if next_tab is None else tab_background(next_tab, index + 1)
+        # A filled arrow would disappear between two tabs of the same color.
         if screen.cursor.bg != bg:
             screen.cursor.fg = bg
             screen.draw('')

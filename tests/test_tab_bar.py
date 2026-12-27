@@ -72,7 +72,7 @@ class TabBar(unittest.TestCase):
             row = render(inactive, inactive, active)
             self.assertEqual(row.count("codex · aurora"), 3)
             self.assertIn("1 ", row)
-            self.assertIn(" 2 ", row)
+            self.assertIn(" 2 ", row)
             self.assertIn(" 3 ", row)
 
         obj.get_cwd_of_active_window.return_value = "/work/kde-rounded-setup"
