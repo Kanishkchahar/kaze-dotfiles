@@ -4,7 +4,9 @@ Install the complete setup by running `./install.sh` from this directory. It che
 
 ## Kitty
 
-The terminal uses a translucent **Rosé Pine** background (0.98 opacity, no blur) in `#191724`, a centered tab bar with rounded tabs, and **JetBrainsMono Nerd Font Mono** at `13 pt` with normal line spacing and a slashed zero. Arch and Fedora installers install the selected font from their package repositories. Starship uses a warm rose/gold prompt. `Ctrl+Shift+A` then `M` or `L` changes opacity; `D` restores the 0.98 default and `1` makes it solid. New Kitty windows start at 150 columns × 37 rows.
+Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. On KDE Wayland, KWin controls the blur strength. Press `Ctrl+Shift+A`, release it, then press `M` or `L` to adjust opacity, `D` to restore 92%, or `1` for a solid background.
+
+New Kitty windows start at 150 columns × 37 rows with a centered tab bar and rounded tabs. The Arch and Fedora installers provide **JetBrainsMono Nerd Font Mono**, configured at 13 pt with normal line spacing and a slashed zero. Starship uses a warm rose/gold prompt.
 
 | Shortcut | Action |
 | --- | --- |

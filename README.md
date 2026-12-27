@@ -1,6 +1,6 @@
 # Kitty Setup
 
-A Rosé Pine terminal and CLI setup for Arch Linux and Fedora. It configures Kitty, Zsh, Starship, Neovim, Helix, btop, bat, and Fastfetch with a matching Rosé Pine palette. Kitty uses JetBrainsMono Nerd Font Mono at 13 pt, 0.98 background opacity, and no blur.
+A Rosé Pine terminal and CLI setup for Arch Linux and Fedora. It configures Kitty, Zsh, Starship, Neovim, Helix, btop, bat, and Fastfetch with a matching Rosé Pine palette. Kitty uses JetBrainsMono Nerd Font Mono at 13 pt and a charcoal background at 92% opacity with native blur on supported desktops.
 
 ## Preview
 
