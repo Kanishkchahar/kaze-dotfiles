@@ -1287,13 +1287,23 @@ do_audit() {
     fi
 
     # Check for failed systemd services (system & user)
-    local failed_services
-    if ! failed_services=$(systemctl --failed --no-legend 2>/dev/null); then
+    local failed_services line drkonqi_count=0
+    if ! failed_services=$(systemctl --failed --no-legend --plain --full --no-pager 2>/dev/null); then
         warn "Could not check system-level systemd units."
         audit_warn=true
     elif [ -n "$failed_services" ]; then
-        warn "Some system-level systemd services are in a failed state:"
-        echo "$failed_services" | sed 's/^/    /'
+        warn "Failed systemd units detected."
+        while IFS= read -r line; do
+            log_line "FAILED UNIT: $line"
+            if [[ $line == drkonqi-coredump-processor@*.service[[:space:]]* ]]; then
+                ((drkonqi_count += 1))
+            else
+                printf '    %s\n' "$line"
+            fi
+        done <<< "$failed_services"
+        if (( drkonqi_count )); then
+            info "Failed KDE crash reporters (DrKonqi) · $drkonqi_count"
+        fi
         info "Inspect with: systemctl --failed"
         audit_warn=true
     else

@@ -67,6 +67,29 @@ class Updater(unittest.TestCase):
         self.assertLess(out.index(b"checkupdates-pkg"), out.index(b"yay-pkg"))
         self.assertLess(out.index(b"yay-pkg"), out.index(b"flatpak-pkg"))
 
+    def test_yay_silent_exit_one_means_no_eligible_upgrades(self):
+        self.stub("checkupdates", "exit 2")
+        self.stub("flatpak", "exit 0")
+        self.stub("yay", "exit 1")
+        self.assertEqual(self.invoke("check-updates", "--counts"), (b"0 0 0\n", b""))
+        out, err = self.invoke("update", "--list")
+        self.assertIn(b"No pending updates", out)
+        self.assertEqual(err, b"")
+
+    def test_exit_one_with_output_or_another_helper_is_a_failure(self):
+        self.stub("checkupdates", "exit 2")
+        self.stub("flatpak", "exit 0")
+        for helper, body in [("yay", "echo partial; exit 1"),
+                             ("yay", "echo offline >&2; exit 1"),
+                             ("paru", "exit 1")]:
+            with self.subTest(helper=helper, body=body):
+                if helper == "paru":
+                    (self.tools / "yay").unlink(missing_ok=True)
+                self.stub(helper, body)
+                out, err = self.invoke("check-updates", "--counts", status=1)
+                self.assertEqual(out, b"0 unknown 0\n")
+                self.assertIn(b"AUR update check failed (exit 1)", err)
+
     def test_partial_results_and_exit_status(self):
         self.stub("checkupdates", "exit 2")
         self.stub("yay", "echo partial; exit 7")
@@ -92,6 +115,22 @@ class Updater(unittest.TestCase):
             out, _ = self.invoke("update", "--list", *opts, tty=True, **env)
             self.assertNotIn(b"Checking Arch", out)
             self.assertIn(b"Arch 0", out)
+
+    def test_health_audit_groups_crash_reporters_and_logs_each_unit(self):
+        self.stub("systemctl", """
+            [[ $1 == --user ]] && exit 0
+            for id in 32 33; do
+                echo "drkonqi-coredump-processor@$id-123.service loaded failed failed KDE"
+            done
+            echo "example.service loaded failed failed Example"
+        """)
+        out, _ = self.invoke("update", "--full", "--dry-run", "--yes")
+        self.assertIn("DrKonqi) · 2".encode(), out)
+        self.assertNotIn(b"drkonqi-coredump-processor@", out)
+        self.assertIn(b"example.service", out)
+        self.assertRegex(out, rb"Health audit +\S+ +WARN")
+        log, = (self.home / ".local/state/update-system").glob("update-*.log")
+        self.assertEqual(log.read_text().count("FAILED UNIT: drkonqi-coredump-processor@"), 2)
 
     def test_full_dry_run(self):
         args = ("update", "--full", "--dry-run", "--yes")

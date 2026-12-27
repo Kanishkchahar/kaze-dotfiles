@@ -42,10 +42,14 @@ else
 fi
 
 counts[AUR]=unavailable
+aur_helper=
 if command -v yay >/dev/null; then
-    query AUR yay -Qua
+    aur_helper=yay
 elif command -v paru >/dev/null; then
-    query AUR paru -Qua
+    aur_helper=paru
+fi
+if [[ -n $aur_helper ]]; then
+    query AUR "$aur_helper" -Qua
 fi
 counts[Flatpak]=unavailable
 if command -v flatpak >/dev/null; then
@@ -65,6 +69,10 @@ for source in Arch AUR Flatpak; do
         fi
     elif [[ $source == Arch && $status == 2 ]]; then
         counts[$source]=0
+    elif [[ $source == AUR && $aur_helper == yay && $status == 1 &&
+            ! -s "$work/AUR" && ! -s "$work/AUR.err" ]]; then
+        # yay -Qua exits silently with 1 when no eligible upgrades remain.
+        counts[AUR]=0
     else
         counts[$source]=unknown
         incomplete=1
