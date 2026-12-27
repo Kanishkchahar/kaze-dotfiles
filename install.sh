@@ -5,16 +5,19 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 TIMESTAMP="$(date +%Y%m%d_%H%M%S_%N)"
 
 AUTO_YES=false
+DRY_RUN=false
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) AUTO_YES=true ;;
+        -n|--dry-run) DRY_RUN=true ;;
         -h|--help)
             cat <<EOF
-Kitty & Modern CLI Setup Installer
+Kaze Dotfiles Installer
 
 Usage: ./install.sh [options]
 
 Options:
+  -n, --dry-run  Preview changes without installing or modifying files
   -y, --yes    Proceed without interactive confirmation prompts
   -h, --help   Show this help message
 EOF
@@ -22,7 +25,7 @@ EOF
             ;;
         *)
             echo "Unknown option: $arg" >&2
-            echo "Usage: ./install.sh [-y|--yes]" >&2
+            echo "Usage: ./install.sh [-n|--dry-run] [-y|--yes]" >&2
             exit 2
             ;;
     esac
@@ -47,6 +50,10 @@ fail() { printf '\033[1;31m✗\033[0m %s\n' "$*" >&2; exit 1; }
 confirm_action() {
     local prompt_msg="$1"
     local default_yes="${2:-true}"
+    if "$DRY_RUN"; then
+        info "Would ask: $prompt_msg"
+        return 1
+    fi
     if "$AUTO_YES"; then
         return 0
     fi
@@ -72,17 +79,26 @@ deploy() {
     local src="$1" dst="$2" mode="${3:-0644}"
     [[ -f "$src" ]] || return 0
 
-    mkdir -p "$(dirname "$dst")"
     if [[ -L "$dst" ]]; then
         warn "Keeping existing symlink: $dst"
         return 0
     fi
     if [[ -f "$dst" ]] && cmp -s "$src" "$dst"; then
         if [[ "$mode" == 0755 && ! -x "$dst" ]]; then
+            if "$DRY_RUN"; then info "Would make executable: $dst"; return 0; fi
             chmod 0755 -- "$dst"
         fi
         return 0
     fi
+    if "$DRY_RUN"; then
+        if [[ -e "$dst" ]]; then
+            info "Would back up and replace: $dst"
+        else
+            info "Would install: $dst"
+        fi
+        return 0
+    fi
+    mkdir -p -- "${dst%/*}"
     if [[ -e "$dst" ]]; then
         local backup="$BACKUP_DIR/${dst#"$TARGET_HOME"/}"
         mkdir -p "$(dirname "$backup")"
@@ -136,15 +152,18 @@ else
     fail "Unsupported system. This installer supports Arch (pacman) and Fedora (dnf)."
 fi
 
-printf '\nKitty and CLI setup for %s (%s via %s)\n\n' "$TARGET_USER" "$DISTRO" "$PM"
+printf '\nKaze Dotfiles for %s (%s via %s)\n\n' "$TARGET_USER" "$DISTRO" "$PM"
 
-if ! confirm_action "Proceed with setup for user '$TARGET_USER' using $PM?" true; then
+if "$DRY_RUN"; then
+    info "Dry run. No changes will be made."
+elif ! confirm_action "Proceed with setup for user '$TARGET_USER' using $PM?" true; then
     info "Installation aborted by user."
     exit 0
+else
+    lock_install_state
+    mkdir -p "$USER_BIN"
 fi
 
-lock_install_state
-mkdir -p "$USER_BIN"
 export PATH="$USER_BIN:$PATH"
 
 info "Checking packages via $PM package manager"
@@ -152,6 +171,10 @@ if [[ "$PM" == "pacman" ]]; then
     packages=(kitty zsh fzf zoxide fontconfig curl git bat eza ripgrep fd yazi btop nvtop amdgpu_top tealdeer git-delta cmatrix neovim helix gcc make tar unzip fastfetch tmux lazygit starship ttf-jetbrains-mono-nerd pacman-contrib grc onefetch lolcat python)
     missing_packages=()
     for pkg in "${packages[@]}"; do
+        if [[ "$pkg" == amdgpu_top && -x "$TARGET_HOME/.local/lib/kitty-setup/amdgpu_top" ]]; then
+            info "Using the user-local amdgpu_top binary."
+            continue
+        fi
         if ! pacman -Q "$pkg" >/dev/null 2>&1; then
             missing_packages+=("$pkg")
         fi
@@ -166,7 +189,7 @@ if [[ "$PM" == "pacman" ]]; then
             warn "Skipping pacman package installation."
         fi
     else
-        success "All required pacman packages are already installed."
+        success "All required Arch tools are available."
     fi
 
     # cbonsai is only available in the AUR
@@ -239,6 +262,7 @@ for plugin in "${plugins[@]}"; do
     url="${plugin#* }"
     plugin_dir="$TARGET_HOME/.zsh/$name"
     if [[ ! -d "$plugin_dir" ]]; then
+        if "$DRY_RUN"; then info "Would clone: $name"; continue; fi
         mkdir -p "$(dirname "$plugin_dir")"
         git clone --depth 1 "$url" "$plugin_dir" || warn "Could not download $name."
     fi
@@ -250,14 +274,17 @@ while IFS= read -r -d '' file; do
     deploy "$file" "$TARGET_HOME/.config/kitty/$rel"
 done < <(find "$SCRIPT_DIR/kitty" -type f ! -path '*/backup-*' ! -path '*/__pycache__/*' -print0)
 
-for icon_theme in Kaze-dark Kaze-WhiteSur; do
-    [[ -d "$SCRIPT_DIR/icons/$icon_theme" ]] || continue
+# Keep the existing theme ID so KDE and GTK retain the selection.
+icon_theme=Kaze-dark
+if "$DRY_RUN"; then
+    info "Would sync icon theme: Kaze Nocturne ($icon_theme)"
+else
     while IFS= read -r -d '' file; do
         rel="${file#"$SCRIPT_DIR/icons/$icon_theme/"}"
         deploy "$file" "$TARGET_HOME/.local/share/icons/$icon_theme/$rel"
     done < <(find "$SCRIPT_DIR/icons/$icon_theme" -type f -print0)
-done
-if command -v kbuildsycoca6 >/dev/null 2>&1; then
+fi
+if ! "$DRY_RUN" && command -v kbuildsycoca6 >/dev/null 2>&1; then
     kbuildsycoca6 --noincremental >/dev/null 2>&1 || warn "Could not refresh KDE's icon cache."
 fi
 
@@ -274,19 +301,28 @@ done
 deploy "$SCRIPT_DIR/starship.toml" "$TARGET_HOME/.config/starship.toml"
 deploy "$SCRIPT_DIR/terminal.conf" "$TARGET_HOME/.config/environment.d/terminal.conf"
 deploy "$SCRIPT_DIR/opencode/cli.json" "$TARGET_HOME/.config/opencode/cli.json"
+deploy "$SCRIPT_DIR/yazi/theme.toml" "$TARGET_HOME/.config/yazi/theme.toml"
+# Leave existing personal Lazygit settings and AI preferences intact.
+if [[ ! -e "$TARGET_HOME/.config/lazygit/config.yml" && ! -e "$TARGET_HOME/.config/lazygit/config.yaml" ]]; then
+    deploy "$SCRIPT_DIR/lazygit/config.yml" "$TARGET_HOME/.config/lazygit/config.yml"
+fi
+deploy "$SCRIPT_DIR/claude/themes/kaze-nocturne.json" "$TARGET_HOME/.claude/themes/kaze-nocturne.json"
+deploy "$SCRIPT_DIR/bat/themes/rose-pine.tmTheme" "$TARGET_HOME/.codex/themes/kaze-nocturne.tmTheme"
 if [[ -d "$SCRIPT_DIR/bat" ]]; then
     while IFS= read -r -d '' file; do
         rel="${file#"$SCRIPT_DIR/bat/"}"
         deploy "$file" "$TARGET_HOME/.config/bat/$rel"
     done < <(find "$SCRIPT_DIR/bat" -type f -print0)
-    if command -v bat >/dev/null 2>&1; then
+    if ! "$DRY_RUN" && command -v bat >/dev/null 2>&1; then
         bat cache --build >/dev/null 2>&1 || warn "Could not rebuild bat theme cache."
     fi
 fi
+for file in colors.sh common.sh install-tools.bash; do
+    deploy "$SCRIPT_DIR/shell/$file" "$TARGET_HOME/.config/kitty-setup/shell/$file"
+done
 deploy "$SCRIPT_DIR/.zshrc" "$TARGET_HOME/.zshrc"
 deploy "$SCRIPT_DIR/.bashrc" "$TARGET_HOME/.bashrc"
 deploy "$SCRIPT_DIR/.bash_profile" "$TARGET_HOME/.bash_profile"
-deploy "$SCRIPT_DIR/shell/common.sh" "$TARGET_HOME/.config/kitty-setup/shell/common.sh"
 deploy "$SCRIPT_DIR/grc/conf.dockerps" "$TARGET_HOME/.config/grc/conf.dockerps"
 
 # Deploy git/delta settings to a separate file and include it so ~/.gitconfig
@@ -299,9 +335,13 @@ if [[ -f "$SCRIPT_DIR/.gitconfig" ]]; then
     if [[ -L "$user_gitconfig" ]]; then
         warn "Keeping existing symlink: $user_gitconfig (add [include] path = $git_include_path manually if needed)"
     elif ! git config --file "$user_gitconfig" --get-all include.path 2>/dev/null | grep -qxF "$git_include_path"; then
-        git config --file "$user_gitconfig" --add include.path "$git_include_path"
-        touch "$STATE_ROOT/git-include"
-        info "Linked delta config in $user_gitconfig"
+        if "$DRY_RUN"; then
+            info "Would link delta config in $user_gitconfig"
+        else
+            git config --file "$user_gitconfig" --add include.path "$git_include_path"
+            touch "$STATE_ROOT/git-include"
+            info "Linked delta config in $user_gitconfig"
+        fi
     fi
 fi
 
@@ -343,5 +383,9 @@ if [[ -n "$zsh_path" && "$login_shell" != "$zsh_path" ]]; then
     fi
 fi
 
-success "Setup complete. Open Kitty or start a new shell to load the configs."
+if "$DRY_RUN"; then
+    success "Dry run complete. No changes made."
+    exit 0
+fi
+success "Kaze Dotfiles installed. Open Kitty or start a new shell to load the configs."
 info "Backups of replaced config files are in $BACKUP_DIR (if any were needed)."

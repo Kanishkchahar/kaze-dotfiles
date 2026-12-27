@@ -10,25 +10,27 @@ esac
 declare -A counts=() details=()
 incomplete=0
 
+# Only the independent, read-only queries overlap. Reap in display order.
+work=$(mktemp -d) || exit 1
+declare -A jobs=()
+cleanup() {
+    local pid
+    for pid in "${jobs[@]}"; do
+        kill "$pid" 2>/dev/null || true
+        wait "$pid" 2>/dev/null || true
+    done
+    rm -rf -- "$work"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
 query() {
-    local source=$1 output status
+    local source=$1
     shift
-    if output=$("$@"); then
-        counts[$source]=0
-        if [[ -n "$output" ]]; then
-            counts[$source]=$(awk 'NF {n++} END {print n+0}' <<< "$output")
-            details[$source]=$output
-        fi
-    else
-        status=$?
-        if [[ "$source" == Arch && $status == 2 ]]; then
-            counts[$source]=0
-        else
-            counts[$source]=unknown
-            incomplete=1
-            printf '%s update check failed (exit %d).\n' "$source" "$status" >&2
-        fi
-    fi
+    "$@" >"$work/$source" 2>"$work/$source.err" &
+    jobs[$source]=$!
 }
 
 if command -v pacman >/dev/null && command -v checkupdates >/dev/null; then
@@ -49,6 +51,26 @@ counts[Flatpak]=unavailable
 if command -v flatpak >/dev/null; then
     query Flatpak flatpak remote-ls --updates --columns=application
 fi
+
+for source in Arch AUR Flatpak; do
+    [[ -n ${jobs[$source]:-} ]] || continue
+    status=0
+    wait "${jobs[$source]}" || status=$?
+    unset 'jobs[$source]'
+    [[ ! -s "$work/$source.err" ]] || cat "$work/$source.err" >&2
+    if (( status == 0 )); then
+        counts[$source]=$(awk 'NF {n++} END {print n+0}' "$work/$source")
+        if [[ ${counts[$source]} != 0 ]] && ! "$counts_only"; then
+            details[$source]=$(<"$work/$source")
+        fi
+    elif [[ $source == Arch && $status == 2 ]]; then
+        counts[$source]=0
+    else
+        counts[$source]=unknown
+        incomplete=1
+        printf '%s update check failed (exit %d).\n' "$source" "$status" >&2
+    fi
+done
 
 if "$counts_only"; then
     printf '%s %s %s\n' "${counts[Arch]}" "${counts[AUR]}" "${counts[Flatpak]}"

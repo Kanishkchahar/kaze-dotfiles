@@ -1,0 +1,150 @@
+"""Offline installer and project-launch tests. No network or system package changes."""
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Setup(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        self.home = base / "user home"
+        self.home.mkdir()
+        self.bin = base / "commands"
+        self.bin.mkdir()
+        # Only allow local file utilities and explicit stand-ins for external tools.
+        for cmd in ("bash zsh mkdir date id dirname install cmp cp mv rm find sort "
+                    "tail grep touch realpath cat sha256sum cut flock head").split():
+            (self.bin / cmd).symlink_to(shutil.which(cmd))
+        self.env = dict(HOME=str(self.home), PATH=str(self.bin), LC_ALL="C",
+                        GIT_CONFIG_NOSYSTEM="1", LOG=str(base / "calls"))
+        self.stub("git", f'if [[ $1 == config ]]; then exec {shutil.which("git")} "$@"; fi\n'
+                         '[[ $1 == clone ]] || exit 1\nmkdir -p "${!#}"')
+        self.stub("getent", 'echo "tester:x:1000:1000::/tmp:wrong-shell"')
+        for cmd in "sudo chsh bat kbuildsycoca6 yay curl".split():
+            self.stub(cmd, 'echo "$0 $*" >> "$LOG"')
+        for cmd in "starship lazygit btop nvim".split():
+            self.stub(cmd, "exit 0")
+        self.stub("kitty", 'printf "%s\\0" "$KITTY_PROJECT_DIR" "$@" > "$LOG"')
+        self.repo = base / "checkout"
+        self.repo.mkdir()
+        for name in ("install.sh", "uninstall.sh", ".gitconfig", ".bashrc", ".zshrc"):
+            shutil.copy(ROOT / name, self.repo)
+        for name in ("bin", "shell", "kitty", "bat", "claude", "lazygit", "yazi"):
+            shutil.copytree(ROOT / name, self.repo / name)
+        relative = Path("icons/Kaze-dark/index.theme")
+        (self.repo / relative).parent.mkdir(parents=True)
+        shutil.copy(ROOT / relative, self.repo / relative)
+
+    def stub(self, cmd, script):
+        target = self.bin / cmd
+        target.write_text("#!/usr/bin/env bash\n" + script + "\n")
+        target.chmod(0o755)
+
+    def invoke(self, program, *args, **env):
+        result = subprocess.run([str(self.repo / program), *args], env={**self.env, **env},
+                                cwd=self.home, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result.stdout
+
+    def test_dry_run(self):
+        self.stub("pacman", "exit 1")
+        result = self.invoke("install.sh", "--yes", "--dry-run")
+        self.assertIn("kitty-project", result)
+        self.assertIn("Would ask", result)
+        self.assertEqual(list(self.home.iterdir()), [])
+        self.assertFalse(Path(self.env["LOG"]).exists())
+
+    def test_arch(self):
+        self.stub("pacman", "exit 1")
+        self.lifecycle("pacman")
+
+    def test_fedora(self):
+        self.stub("dnf", "exit 1")
+        self.stub("rpm", "exit 1")
+        self.lifecycle("dnf")
+
+    def lifecycle(self, pm):
+        bashrc = self.home / ".bashrc"
+        bashrc.write_text("original\n")
+        zshrc = self.home / ".zshrc"
+        zshrc.symlink_to("existing-link")
+        self.invoke("install.sh", "--yes")
+        log = Path(self.env["LOG"]).read_text()
+        self.assertIn("sudo " + pm, log)
+        self.assertEqual((self.home / ".local/bin/update").exists(), pm == "pacman")
+        icons = self.home / ".local/share/icons"
+        self.assertEqual([p.name for p in icons.iterdir()], ["Kaze-dark"])
+        self.assertIn("Name=Kaze Nocturne", (icons / "Kaze-dark/index.theme").read_text())
+        for theme in (".config/yazi/theme.toml", ".config/lazygit/config.yml",
+                      ".claude/themes/kaze-nocturne.json", ".codex/themes/kaze-nocturne.tmTheme"):
+            self.assertTrue((self.home / theme).is_file())
+        for settings in (".claude/settings.json", ".codex/config.toml"):
+            self.assertFalse((self.home / settings).exists())
+        for name in ("colors.sh", "common.sh", "install-tools.bash"):
+            self.assertTrue((self.home / ".config/kitty-setup/shell" / name).is_file())
+        launcher = self.home / ".local/bin/kitty-project"
+        self.assertTrue(os.access(launcher, os.X_OK))
+        self.assertEqual(bashrc.read_bytes(), (ROOT / ".bashrc").read_bytes())
+        self.invoke("install.sh", "--yes")
+        self.assertEqual((self.home / ".gitconfig").read_text().count("kitty-setup.gitconfig"), 1)
+        self.invoke("uninstall.sh", "--restore-latest")
+        self.assertEqual(bashrc.read_text(), "original\n")
+        theme = self.home / ".config/kitty/theme.conf"
+        theme.write_text("custom")
+        self.invoke("uninstall.sh", "--yes")
+        self.assertFalse(launcher.exists())
+        self.assertEqual(theme.read_text(), "custom")
+        self.assertEqual(bashrc.read_text(), "original\n")
+        self.assertTrue(zshrc.is_symlink())
+
+    def test_workspace(self):
+        session = self.home / ".config/kitty/sessions/dev.session"
+        session.parent.mkdir(parents=True)
+        shutil.copy(ROOT / "kitty/sessions/dev.session", session)
+        directory = self.home / "project with 'quotes' & $HOME"
+        directory.mkdir()
+        (directory / ".git").touch()
+        self.stub("fzf", "cat")
+        log = Path(self.env["LOG"])
+        for args in ([], [str(directory)]):
+            self.invoke("bin/kitty-project", *args)
+            self.assertEqual(log.read_bytes().decode().split("\0"),
+                             [str(directory), "--detach", "--session", str(session), ""])
+            log.unlink()
+        self.stub("fzf", "exit 130")
+        self.invoke("bin/kitty-project")
+        self.assertFalse(log.exists())
+
+    def test_shared_shell_commands(self):
+        script = '''
+            source "$1/shell/colors.sh"
+            source "$1/shell/common.sh"
+            kitty-project() { printf '<%s>' "$@"; }
+            [[ $(dev) == '<.>' ]] || exit 1
+            [[ $(dev "my project") == '<my project>' ]] || exit 2
+            [[ $FZF_DEFAULT_OPTS == *bg:-1* ]] || exit 3
+            _kitty_setup_alias_rows() { :; }
+            _kitty_setup_insert() { captured=$1; }
+            fzf() { grep -F "$choice" | head -n1; }
+            choice='tree -a'
+            search-cmds
+            [[ $captured == 'tree -a' ]] || exit 4
+            choice='Alt+P'
+            search-cmds
+            [[ $captured == 'tree -a' ]] || exit 5
+        '''
+        for shell in ("bash", "zsh"):
+            with self.subTest(shell=shell):
+                subprocess.run([shell, "-c", script, shell, str(ROOT)], check=True,
+                               cwd=self.home, env=self.env, capture_output=True, timeout=10)
+
+
+if __name__ == "__main__":
+    unittest.main()

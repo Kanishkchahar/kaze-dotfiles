@@ -1,4 +1,4 @@
-# Quick reference
+# Kaze Dotfiles · Quick reference
 
 Install the complete setup by running `./install.sh` from this directory. It checks whether Arch Linux (`pacman`) or Fedora (`dnf`) is present, prompts for confirmation before executing actions, installs packages, fonts, shell plugins, and configuration files, and sets Zsh as the login shell (use `-y` or `--yes` to auto-confirm). Existing files replaced by the installer are backed up in `~/.config/kitty-setup-backups/`.
 
@@ -10,6 +10,8 @@ New Kitty windows start at 150 columns × 37 rows with a centered tab bar and ro
 
 | Shortcut | Action |
 | --- | --- |
+| `Alt+P` | Search projects at the Bash or Zsh prompt |
+| `Alt+S` | Search commands and shortcuts |
 | `Ctrl+Shift+Enter` | Horizontal split |
 | `Ctrl+Shift+-` | Vertical split |
 | `Ctrl+Shift+H/J/K/L` | Move between panes |
@@ -30,21 +32,49 @@ New Kitty windows start at 150 columns × 37 rows with a centered tab bar and ro
 | `Ctrl+Shift+E` | Pick a path and open it in Neovim |
 | `Ctrl+Shift+A > M/L` | Increase / decrease background opacity |
 
+## Terminal motion
+
+The rose cursor trail fades within 320 ms. The cursor fades in and out while idle and stops blinking after 12 seconds. The silent bell fades over 180 ms. For an optional pane highlight and smoother cursor trail, install `shader-slang` on Arch, uncomment `custom_shaders kaze-motion` in `~/.config/kitty/kitty.conf` and press `Ctrl+Shift+F5`.
+
+## Arch updates
+
+| Command | Action |
+| --- | --- |
+| `update` | Open the menu. Use arrows or `j` and `k`, press Enter to select, or `q` to quit |
+| `update --list` | Check Arch, AUR and Flatpak together without installing packages |
+| `update --full --dry-run --yes` | Preview maintenance steps without applying updates |
+| `update --no-animation` | Turn off updater motion for this run |
+
+The menu wave rests after three seconds. During background checks and maintenance, a wave and timer show activity. Kitty’s progress bar counts completed steps. Set `ANIMATIONS=false` in `~/.config/update-system.conf` to keep the updater static.
+
 ## KDE Icon Theme
 
-The installer deploys the included **Kaze-dark** icon theme to `~/.local/share/icons/Kaze-dark`. It includes matching headphone artwork for Bluetooth headset devices such as Cosmobuds.
+The installer deploys **Kaze Nocturne** under its original ID at `~/.local/share/icons/Kaze-dark`. It includes matching headphone artwork for Bluetooth headset devices such as Cosmobuds.
 
 ## Theme & Transparency
 
-The same Rosé Pine palette is applied across Kitty, Starship, Zsh/Bash, fzf, Neovim, Helix, tmux, btop, bat, Fastfetch, and OpenCode:
+The terminal uses a charcoal background and Rosé Pine accents. Applications handle their backgrounds and syntax colors separately.
 
-* **OpenCode** uses the terminal-derived `system` theme with a transparent background (`~/.config/opencode/cli.json`), so it follows Kitty's foreground/ANSI palette and opacity.
+* **OpenCode** uses the [system theme](https://opencode.ai/docs/themes/) in `~/.config/opencode/cli.json`. It uses the terminal palette when OpenCode can read it.
 * **tmux** uses `bg=default` for its status bar, matching the terminal background while accent pills stay colored.
 * **btop** runs with truecolor enabled, `theme_background = false`, and the local `rose-pine-glass` palette (`~/.config/btop/themes/rose-pine-glass.theme`).
 * **Helix** uses the custom transparent `rose_pine_glass` theme (inheriting official `rose_pine`); **Neovim** uses `rose-pine` with transparent sidebars and floats.
 * **bat** uses the official `rose-pine` theme for `cat`/`catp` and pages, matching the shell syntax colors.
 * **git/delta** uses the `rose-pine` syntax theme with transparent diff lines and Rosé Pine accents.
 * **Fastfetch** cards and gradients use Rosé Pine colors for both wide and compact layouts.
+
+### Matching other terminal tools
+
+The installer adds the following theme files. Restart an open application after changing its settings.
+
+| Tool | Theme and behavior |
+| --- | --- |
+| [Yazi](https://yazi-rs.github.io/docs/configuration/theme/) | [theme.toml](yazi/theme.toml) uses Kitty’s background and the bat theme for code previews. |
+| Lazygit | [config.yml](lazygit/config.yml) uses Rosé Pine borders, selections, and delta diffs. If you already have a config, merge its `gui.theme` and `git.diffRenderers` sections into yours. |
+| [Codex CLI](https://developers.openai.com/codex/cli/slash-commands/) | The [bat syntax theme](bat/themes/rose-pine.tmTheme) is installed as `~/.codex/themes/kaze-nocturne.tmTheme`. Choose it in `/theme` or set `theme = "kaze-nocturne"` under `[tui]` in `~/.codex/config.toml`. This controls code highlighting. |
+| [Claude Code](https://code.claude.com/docs/en/terminal-config) | Choose **Kaze Nocturne** in `/theme`. The [custom theme](claude/themes/kaze-nocturne.json) sets prompt, text, selection, and diff colors. |
+
+The installer preserves existing Codex and Claude preferences. These custom palettes stay fixed when you switch Kitty themes. OpenCode’s system theme can adapt to the terminal palette.
 
 ## Shell & CLI Features
 
@@ -60,7 +90,7 @@ The same Rosé Pine palette is applied across Kitty, Starship, Zsh/Bash, fzf, Ne
 * **Directory trees** — `tree` shows two levels with icons. `tree -a` shows three levels, including hidden files. To view another folder, use `tree Downloads` or `tree -a Downloads`. Both Bash and Zsh use `eza` for these commands.
 * **Colorful CLI & Repo Tools** — `cat` (`bat -pp`) and `catp` (`bat`) syntax-highlight files, `ls`/`ll`/`la` use `eza` with icons, `grep`/`diff`/`ip` enable color by default, `grc` colorizes system commands (`df`, `free`, `ps`, `ping`, etc.), `of` runs `onefetch` for git repo summaries, and `lolcat` adds rainbow output.
 * **Inline Image & Media Rendering**: Use `icat <image>` or `img <image>` to render high-res images directly in the terminal, or click any image link to preview in an overlay.
-* **Workspace Session (`dev`)**: Run `dev` to open a Kitty window from `~/.config/kitty/sessions/dev.session`; edit that file to define your standard tabs, splits, and programs.
+* **Project workspaces** — Press `Alt+P` to choose a Git checkout or run `dev` in any directory. The [session](kitty/sessions/dev.session) opens Neovim and Zsh together, with btop on the second tab. See [project search settings](README.md#project-workspaces) to customize where the picker looks.
 * **Extra Kittens**: `kgrep <pattern>` runs ripgrep with clickable links (`kitten hyperlinked_grep`), and `kclip <file>` copies text or images to the system clipboard (`kitten clipboard`).
 
 ## Helix Editor (`hx`)

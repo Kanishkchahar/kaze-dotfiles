@@ -36,7 +36,6 @@ RUN_START_TS=""
 STEP_START_TS=""
 STEP_TOTAL=0
 STEP_CUR=0
-LAST_PROGRESS_STEP=0
 
 declare -a STEP_NAMES=()
 declare -a STEP_STATUSES=()
@@ -94,9 +93,8 @@ RULE_W=76 # width of full-width dividers
 
 # Spinner shared styling
 SPIN_FRAMES=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
-SPIN_WAVES=("▰▱▱▱▱" "▱▰▱▱▱" "▱▱▰▱▱" "▱▱▱▰▱" "▱▱▱▱▰" "▱▱▱▰▱" "▱▱▰▱▱" "▰▱▱▱▱")
-SPIN_COLORS=("$ACCENT" "$AQUA" "$LAVENDER" "$PEACH" "$MAUVE" "$MINT")
-BATTERY_FRAMES=("[▱▱▱▱]" "[▰▱▱▱]" "[▰▰▱▱]" "[▰▰▰▱]" "[▰▰▰▰]" "[▰▰▰▱]" "[▰▰▱▱]" "[▰▱▱▱]")
+SPIN_WAVES=("▂▄▆█▆▄▂" "▁▂▄▆█▆▄" "▂▁▂▄▆█▆" "▄▂▁▂▄▆█" "▆▄▂▁▂▄▆" "█▆▄▂▁▂▄" "▆█▆▄▂▁▂" "▄▆█▆▄▂▁")
+SPIN_COLORS=("$AQUA" "$ACCENT" "$MINT" "$PEACH" "$MINT" "$ACCENT")
 
 # Trim a string to a maximum visible length with an ellipsis
 truncate_text() {
@@ -120,16 +118,6 @@ animations_enabled() {
     [[ "${ANIMATIONS:-true}" == "true" && -t 1 && "${TERM:-dumb}" != dumb ]]
 }
 
-# Typewriter effect: prints text char by char
-typewrite() {
-    local text="$1" delay="${2:-0.012}"
-    local i
-    for (( i=0; i<${#text}; i++ )); do
-        printf '%s' "${text:$i:1}"
-        sleep "$delay"
-    done
-}
-
 # Format seconds into a compact human-readable duration (e.g. 1m 24s or 4s)
 format_duration() {
     local secs="${1:-0}"
@@ -140,141 +128,123 @@ format_duration() {
     fi
 }
 
-# Spinner: runs a command with a color-cycling braille spinner and elapsed timer
-# Usage: spin "message" command [args...]
-spin() {
-    local msg="$1"; shift
-    local log_target="${LOG_FILE:-/dev/null}"
-
-    if ! animations_enabled; then
-        info "$msg"
-        "$@" >>"$log_target" 2>&1
-        return $?
-    fi
-
-    local i=0 w=0 c=0 start_ts elapsed rc pid cols label
-    start_ts=$(date +%s)
-    cols=$(tput cols 2>/dev/null || printf '80')
-    [[ "$cols" =~ ^[0-9]+$ ]] || cols=80
-    label=$(truncate_text "$msg" "$((cols > 35 ? cols - 30 : 8))")
-
+# Animate on a private pipe. Closing the writer wakes read immediately, even
+# between frames. The actual command stays in the foreground with its exit code.
+render_activity() {
+    local msg=$1 live=$2 cols=$3 frame=0 start=$SECONDS elapsed color rc
+    local detail='' line='' ansi=$'\e''\[[0-9;]*[[:alpha:]]'
     printf '%b' "$HIDE_CURSOR"
-    "$@" >>"$log_target" 2>&1 &
-    pid=$!
-
-    while kill -0 "$pid" 2>/dev/null; do
-        elapsed=$(( $(date +%s) - start_ts ))
-        printf '%b  %b%s%b  %b%s%b  %b%s%b  %b%s%b' \
-            "$CLEAR_LINE" \
-            "${SPIN_COLORS[$c]}" "${SPIN_FRAMES[$i]}" "$NC" \
-            "$WHITE" "$label" "$NC" \
-            "${SPIN_COLORS[$c]}" "${SPIN_WAVES[$w]}" "$NC" \
-            "$SLATE" "$(format_duration "$elapsed")" "$NC"
-        i=$(( (i + 1) % ${#SPIN_FRAMES[@]} ))
-        w=$(( (w + 1) % ${#SPIN_WAVES[@]} ))
-        (( i % 3 == 0 )) && c=$(( (c + 1) % ${#SPIN_COLORS[@]} ))
-        sleep 0.075
+    [[ -z $live ]] || printf '\n\033[1A'
+    while true; do
+        elapsed=$((SECONDS - start))
+        color=${SPIN_COLORS[frame / 4 % ${#SPIN_COLORS[@]}]}
+        printf '%b  %b%s%b  %b%s%b  %b%s%b  %b%02d:%02d%b' \
+            "$CLEAR_LINE" "$color" "${SPIN_FRAMES[frame % ${#SPIN_FRAMES[@]}]}" "$NC" \
+            "$WHITE" "$msg" "$NC" "$color" "${SPIN_WAVES[frame % ${#SPIN_WAVES[@]}]}" "$NC" \
+            "$SLATE" "$((elapsed / 60))" "$((elapsed % 60))" "$NC"
+        if [[ -n $live ]]; then
+            if (( frame % 5 == 0 )) && [[ -s $live ]]; then
+                line=$(tail -c 2048 -- "$live" 2>/dev/null)
+                line=${line//$'\r'/$'\n'}
+                line=${line%$'\n'}
+                line=${line##*$'\n'}
+                while [[ $line =~ $ansi ]]; do line=${line/"${BASH_REMATCH[0]}"/}; done
+                line=${line//[[:cntrl:]]/}
+                detail=${line:0:cols-8}
+            fi
+            printf '\n%b  %b╰─ %s%b\033[1A\r' "$CLEAR_LINE" "$SLATE" "$detail" "$NC"
+        fi
+        IFS= read -rt 0.1 || { rc=$?; (( rc > 128 )) || break; }
+        (( ++frame ))
     done
-    wait "$pid" 2>/dev/null
-    rc=$?
+    [[ -z $live ]] || printf '\n%b\033[1A' "$CLEAR_LINE"
     printf '%b' "${CLEAR_LINE}${SHOW_CURSOR}"
-    return "$rc"
 }
 
-# Live-viewport spinner: streams command output to a temp file + LOG_FILE
-# and shows a 2-line animated spinner + latest output line, collapsing on exit.
-spin_live() {
-    local msg="$1"; shift
-    local log_target="${LOG_FILE:-/dev/null}"
-
-    if ! animations_enabled; then
+# Capture output for live previews or list results without mixing frames into logs.
+run_activity() {
+    local mode=$1 msg=$2 cols=0 fd renderer rc=0 live='' output='' target=${LOG_FILE:-/dev/null}
+    shift 2
+    if animations_enabled; then
+        cols=$(tput cols 2>/dev/null || printf '80')
+        [[ $cols =~ ^[0-9]+$ ]] || cols=80
+    fi
+    if (( cols < 32 )); then
+        if [[ $mode == scan ]]; then SCAN_RESULT=$("$@"); return $?; fi
         info "$msg"
-        "$@" >>"$log_target" 2>&1
+        "$@" >>"$target" 2>&1
         return $?
     fi
-
-    local tmp_out
-    tmp_out=$(mktemp)
-    TEMP_FILES+=("$tmp_out")
-
-    local i=0 w=0 c=0 start_ts elapsed last_line="" pid rc cols label detail_width
-    start_ts=$(date +%s)
-    cols=$(tput cols 2>/dev/null || printf '80')
-    [[ "$cols" =~ ^[0-9]+$ ]] || cols=80
-    label=$(truncate_text "$msg" "$((cols > 35 ? cols - 30 : 8))")
-    detail_width=$((cols > 10 ? cols - 7 : 3))
-
-    printf '%b' "$HIDE_CURSOR"
-    printf '\n\n\033[2A'
-    "$@" >"$tmp_out" 2>&1 &
-    pid=$!
-
-    while kill -0 "$pid" 2>/dev/null; do
-        elapsed=$(( $(date +%s) - start_ts ))
-        last_line=$(tail -c 4096 "$tmp_out" 2>/dev/null | tr '\r' '\n' | sed '/^[[:space:]]*$/d' | tail -n1 | sed 's/\x1b\[[0-9;]*[[:alpha:]]//g')
-        last_line=$(truncate_text "${last_line:-Waiting for output…}" "$detail_width")
-        printf '%b  %b%s%b  %b%s%b  %b%s%b  %b%s%b\n' \
-            "$CLEAR_LINE" \
-            "${SPIN_COLORS[$c]}" "${SPIN_FRAMES[$i]}" "$NC" \
-            "$WHITE" "$label" "$NC" \
-            "${SPIN_COLORS[$c]}" "${SPIN_WAVES[$w]}" "$NC" \
-            "$SLATE" "$(format_duration "$elapsed")" "$NC"
-        printf '%b  %b╰─%b %b%s%b\n' \
-            "$CLEAR_LINE" "$RULE_CLR" "$NC" "$SLATE" "$last_line" "$NC"
-        printf '\033[2A'
-        i=$(( (i + 1) % ${#SPIN_FRAMES[@]} ))
-        w=$(( (w + 1) % ${#SPIN_WAVES[@]} ))
-        (( i % 3 == 0 )) && c=$(( (c + 1) % ${#SPIN_COLORS[@]} ))
-        sleep 0.08
-    done
-    wait "$pid" 2>/dev/null
-    rc=$?
-
-    cat "$tmp_out" >>"$log_target" 2>/dev/null || true
-    rm -f "$tmp_out"
-
-    printf '%b\n%b\033[1A%b' "$CLEAR_LINE" "$CLEAR_LINE" "$SHOW_CURSOR"
+    if [[ $mode != quiet ]]; then
+        output=$(mktemp) || return 1
+        TEMP_FILES+=("$output")
+        [[ $mode != live ]] || live=$output
+    fi
+    msg=$(truncate_text "$msg" "$((cols - 26))")
+    exec {fd}> >(render_activity "$msg" "$live" "$cols")
+    renderer=$!
+    if [[ $mode == scan ]]; then
+        SCAN_RESULT=$("$@" {fd}>&- 2>"$output") || rc=$?
+    else
+        "$@" {fd}>&- >>"${output:-$target}" 2>&1 || rc=$?
+    fi
+    exec {fd}>&-
+    wait "$renderer" || true
+    if [[ $mode == scan ]]; then
+        cat "$output" >&2
+    elif [[ $mode == live ]]; then
+        cat "$output" >>"$target"
+    fi
+    if [[ -n $output ]]; then
+        rm -f -- "$output"
+        unset 'TEMP_FILES[-1]'
+    fi
     return "$rc"
 }
 
-# Progress bar rendered from an explicit percentage with an optional glint phase
-# Usage: progress_bar_pct pct [width] [fill_color] [phase]
+spin()      { run_activity quiet "$@"; }
+spin_live() { run_activity live "$@"; }
+scan_updates() {
+    SCAN_RESULT=''
+    run_activity scan "Checking Arch, AUR & Flatpak" "$CHECK_UPDATES" "$@"
+}
+list_updates() {
+    local rc=0
+    scan_updates || rc=$?
+    [[ -z $SCAN_RESULT ]] || printf '%s\n' "$SCAN_RESULT"
+    return "$rc"
+}
+
+# Kitty's window progress follows completed steps, never a simulated percentage.
+PROGRESS_ACTIVE=false
+window_progress() {
+    if animations_enabled && [[ $TERM == xterm-kitty ]]; then
+        printf '\033]9;4;1;%d\033\\' "$1"
+        PROGRESS_ACTIVE=true
+    fi
+}
+clear_progress() {
+    if "$PROGRESS_ACTIVE"; then
+        printf '\033]9;4;0;\033\\'
+        PROGRESS_ACTIVE=false
+    fi
+}
+
+# Render measured values immediately.
 progress_bar_pct() {
-    local pct=${1:-0} width=${2:-24} fclr="${3:-$MINT}" phase="${4:-}"
+    local pct=${1:-0} width=${2:-24} fclr="${3:-$MINT}" bar rest
     (( pct < 0 )) && pct=0
     (( pct > 100 )) && pct=100
     local filled=$(( pct * width / 100 ))
-    local empty=$(( width - filled ))
-    local bar="" rest="" i fclr_a glint=$'\033[1;38;2;224;222;244m'
-    printf -v fclr_a '%b' "$fclr"
-    if [ -n "$phase" ] && [ -n "$ACCENT" ]; then
-        for (( i=0; i<filled; i++ )); do
-            if (( (i + phase) % 5 == 0 )); then
-                bar+="${glint}█${fclr_a}"
-            else
-                bar+="█"
-            fi
-        done
-    else
-        for (( i=0; i<filled; i++ )); do bar+="█"; done
-    fi
-    for (( i=0; i<empty; i++ )); do rest+="░"; done
-    printf "${fclr}%b${RULE_CLR}%b${NC} ${DIM}%3d%%${NC}" "$bar" "$rest" "$pct"
-}
-
-# Progress bar: draws a fixed-width bar
-# Usage: progress_bar current total [width] [fill_color] [phase]
-progress_bar() {
-    local cur=$1 total=$2 width=${3:-24} fclr="${4:-$MINT}" phase="${5:-}"
-    (( total <= 0 )) && total=1
-    local pct=$(( cur * 100 / total ))
-    progress_bar_pct "$pct" "$width" "$fclr" "$phase"
+    printf -v bar '%*s' "$filled" ''
+    printf -v rest '%*s' "$((width - filled))" ''
+    printf '%b%s%b%s%b %b%3d%%%b' "$fclr" "${bar// /█}" "$RULE_CLR" "${rest// /░}" "$NC" "$DIM" "$pct" "$NC"
 }
 
 # Rosé Pine segmented bar for the main workflow tracker.
-# Usage: segmented_progress pct [width] [phase]
+# Usage: segmented_progress pct [width]
 segmented_progress() {
-    local pct=${1:-0} width=${2:-14} phase=${3:-0}
+    local pct=${1:-0} width=${2:-14}
     (( pct < 0 )) && pct=0
     (( pct > 100 )) && pct=100
     local filled=$(( pct * width / 100 )) i color zone
@@ -283,7 +253,6 @@ segmented_progress() {
         if (( i < filled )); then
             zone=$(( i * ${#colors[@]} / width ))
             color=${colors[$zone]}
-            (( i == filled - 1 && phase % 2 == 1 )) && color="$WHITE"
             printf '%b▰' "$color"
         else
             printf '%b▱' "$RULE_CLR"
@@ -292,10 +261,16 @@ segmented_progress() {
     printf '%b %3d%%%b' "$NC" "$pct" "$NC"
 }
 
-# Smooth looping truecolor gradient characters
-# Usage: _gradient_chars count char [phase 0..3999]
+declare -A GRADIENTS=()
+# Cache repeated truecolor borders and dividers.
+# Usage: _gradient_chars count char
 _gradient_chars() {
-    local count="$1" ch="${2:-─}" phase="${3:-0}" i out=""
+    local count="$1" ch="${2:-─}" i out="" pixel
+    local key="$count:$ch"
+    if [[ -n ${GRADIENTS[$key]:-} ]]; then
+        printf '%s' "${GRADIENTS[$key]}"
+        return
+    fi
     (( count <= 0 )) && return 0
     if [ -z "$ACCENT" ]; then
         for (( i=0; i<count; i++ )); do out+="$ch"; done
@@ -308,84 +283,17 @@ _gradient_chars() {
     local -a sb=(216 231 186 119 216)
     local span=4000 denom=$(( count > 1 ? count - 1 : 1 ))
     for (( i=0; i<count; i++ )); do
-        local t=$(( (i * span / denom + phase) % span ))
+        local t=$(( (i * span / denom) % span ))
         local idx=$(( t / 1000 ))
         local frac=$(( t % 1000 ))
         local r=$(( sr[idx] + (sr[idx + 1] - sr[idx]) * frac / 1000 ))
         local g=$(( sg[idx] + (sg[idx + 1] - sg[idx]) * frac / 1000 ))
         local b=$(( sb[idx] + (sb[idx + 1] - sb[idx]) * frac / 1000 ))
-        printf '\033[38;2;%d;%d;%dm%s' "$r" "$g" "$b" "$ch"
+        printf -v pixel '\033[38;2;%d;%d;%dm%s' "$r" "$g" "$b" "$ch"
+        out+=$pixel
     done
-    printf '%b' "$NC"
-}
-
-# Moving gradient shimmer across a string
-# Usage: _shimmer_text "text" [phase 0..3999] [bold: true|false]
-_shimmer_text() {
-    local text="$1" phase="${2:-0}" bold="${3:-false}"
-    local i n=${#text} ch
-    if [ -z "$ACCENT" ]; then
-        printf '%s' "$text"
-        return 0
-    fi
-    local -a sr=(156 196 235 246 156)
-    local -a sg=(207 167 188 193 207)
-    local -a sb=(216 231 186 119 216)
-    local span=4000 denom=$(( n > 1 ? n - 1 : 1 ))
-    for (( i=0; i<n; i++ )); do
-        ch="${text:$i:1}"
-        if [ "$ch" = " " ]; then
-            printf ' '
-            continue
-        fi
-        local t=$(( (i * span / denom + phase) % span ))
-        local idx=$(( t / 1000 ))
-        local frac=$(( t % 1000 ))
-        local r=$(( sr[idx] + (sr[idx + 1] - sr[idx]) * frac / 1000 ))
-        local g=$(( sg[idx] + (sg[idx + 1] - sg[idx]) * frac / 1000 ))
-        local b=$(( sb[idx] + (sb[idx + 1] - sb[idx]) * frac / 1000 ))
-        if [ "$bold" = true ]; then
-            printf '\033[1;38;2;%d;%d;%dm%s' "$r" "$g" "$b" "$ch"
-        else
-            printf '\033[38;2;%d;%d;%dm%s' "$r" "$g" "$b" "$ch"
-        fi
-    done
-    printf '%b' "$NC"
-}
-
-# Typewriter effect with a flowing rainbow gradient
-typewrite_gradient() {
-    local text="$1" delay="${2:-0.008}"
-    if [ -z "$ACCENT" ]; then
-        printf '%s' "$text"
-        return 0
-    fi
-    if ! animations_enabled; then
-        _shimmer_text "$text" 0 true
-        return 0
-    fi
-    local -a sr=(156 196 235 246 156 196)
-    local -a sg=(207 167 188 193 207 167)
-    local -a sb=(216 231 186 119 216 231)
-    local i n=${#text} ch
-    local span=5000 denom=$(( n > 1 ? n - 1 : 1 ))
-    for (( i=0; i<n; i++ )); do
-        ch="${text:$i:1}"
-        if [ "$ch" = " " ]; then
-            printf ' '
-            sleep "$delay"
-            continue
-        fi
-        local t=$(( i * span / denom % span ))
-        local idx=$(( t / 1000 ))
-        local frac=$(( t % 1000 ))
-        local r=$(( sr[idx] + (sr[idx + 1] - sr[idx]) * frac / 1000 ))
-        local g=$(( sg[idx] + (sg[idx + 1] - sg[idx]) * frac / 1000 ))
-        local b=$(( sb[idx] + (sb[idx + 1] - sb[idx]) * frac / 1000 ))
-        printf '\033[1;38;2;%d;%d;%dm%s' "$r" "$g" "$b" "$ch"
-        sleep "$delay"
-    done
-    printf '%b' "$NC"
+    printf -v "GRADIENTS[$key]" '%s%b' "$out" "$NC"
+    printf '%s' "${GRADIENTS[$key]}"
 }
 
 # Gradient horizontal rule across the 24-bit palette
@@ -397,29 +305,6 @@ print_gradient_rule() {
     printf '\n'
 }
 
-# Animated aurora sweep along the gradient rule
-animate_gradient_rule() {
-    local w="${1:-$RULE_W}"
-    local ch="${2:-━}"
-    if ! animations_enabled || [ -z "$ACCENT" ]; then
-        print_gradient_rule "$w" "$ch"
-        return
-    fi
-    local k phase frames=8
-    printf '%b' "$HIDE_CURSOR"
-    for (( k=0; k<frames; k++ )); do
-        phase=$(( k * 500 ))
-        printf '\r  '
-        _gradient_chars "$w" "$ch" "$phase"
-        printf '\033[K'
-        sleep 0.018
-    done
-    printf '\033[K\r  '
-    _gradient_chars "$w" "$ch" 0
-    printf '\n%b' "$SHOW_CURSOR"
-}
-
-# Animated completion banner
 celebrate_done() {
     local msg="$1"
     local status
@@ -447,25 +332,9 @@ celebrate_done() {
         msg="Dry run complete. No update steps were applied."
     fi
     echo ""
-    if animations_enabled && [ -n "$ACCENT" ]; then
-        local k
-        printf '%b' "$HIDE_CURSOR"
-        for (( k=0; k<5; k++ )); do
-            printf '\r  '
-            _gradient_chars 3 "━" $(( k * 1000 ))
-            printf " ${MINT}${BOLD}✔${NC} "
-            sleep 0.03
-        done
-        printf '\r  '
-        _gradient_chars 3 "━"
-        printf " ${MINT}${BOLD}✔${NC} "
-        typewrite_gradient "$msg" 0.008
-        printf '\n%b' "$SHOW_CURSOR"
-    else
-        printf '  '
-        _gradient_chars 3 "━"
-        printf " ${MINT}${BOLD}✔${NC} ${BOLD}${WHITE}%s${NC}\n" "$msg"
-    fi
+    printf '  '
+    _gradient_chars 3 "━"
+    printf " ${MINT}${BOLD}✔${NC} ${BOLD}${WHITE}%s${NC}\n" "$msg"
     echo ""
 }
 
@@ -473,9 +342,12 @@ celebrate_done() {
 
 # Count visible characters in a string containing ANSI escapes
 _visible_len() {
-    local stripped
-    stripped=$(printf '%b' "$1" | sed 's/\x1b\[[0-9;]*m//g')
-    printf '%s' "${#stripped}"
+    local stripped ansi=$'\e''\[[0-9;]*m'
+    printf -v stripped '%b' "$1"
+    while [[ $stripped =~ $ansi ]]; do
+        stripped=${stripped//"${BASH_REMATCH[0]}"/}
+    done
+    printf -v "$2" '%s' "${#stripped}"
 }
 
 # Prints left/right content padded to RULE_W visible columns, with a 2-space margin.
@@ -483,8 +355,8 @@ _visible_len() {
 align_split() {
     local left="$1" right="$2" gap_min="${3:-2}" nl="${4:-true}"
     local lvis rvis pad
-    lvis=$(_visible_len "$left")
-    rvis=$(_visible_len "$right")
+    _visible_len "$left" lvis
+    _visible_len "$right" rvis
     pad=$(( RULE_W - lvis - rvis ))
     (( pad < gap_min )) && pad=$gap_min
     printf "  %b%*s%b" "$left" "$pad" "" "$right"
@@ -497,7 +369,7 @@ box_line() {
     local text="$1"
     local bc="${2:-$ACCENT}"
     local visible_len pad
-    visible_len=$(_visible_len "$text")
+    _visible_len "$text" visible_len
     pad=$(( BOX_W - visible_len ))
     (( pad < 0 )) && pad=0
     printf "  ${bc}│${NC} %b%*s ${bc}│${NC}\n" "$text" "$pad" ""
@@ -508,8 +380,8 @@ box_line() {
 box_line_split() {
     local left="$1" right="$2" bc="${3:-$ACCENT}"
     local lvis rvis pad
-    lvis=$(_visible_len "$left")
-    rvis=$(_visible_len "$right")
+    _visible_len "$left" lvis
+    _visible_len "$right" rvis
     pad=$(( BOX_W - lvis - rvis ))
     (( pad < 0 )) && pad=0
     printf "  ${bc}│${NC} %b%*s%b ${bc}│${NC}\n" "$left" "$pad" "" "$right"
@@ -521,8 +393,8 @@ box_columns() {
     local left="$1" right="$2" bc="${3:-$ACCENT}"
     local left_w=33 right_w=36
     local lvis rvis lpad rpad
-    lvis=$(_visible_len "$left")
-    rvis=$(_visible_len "$right")
+    _visible_len "$left" lvis
+    _visible_len "$right" rvis
     lpad=$(( left_w - lvis ))
     rpad=$(( right_w - rvis ))
     (( lpad < 0 )) && lpad=0
@@ -535,7 +407,7 @@ box_columns() {
 box_active_line() {
     local text="$1" bg="${2:-$ROW_BG}" bc="${3:-$ACCENT}"
     local visible_len pad reset_pat=$'\033[0m'
-    visible_len=$(_visible_len "$text")
+    _visible_len "$text" visible_len
     pad=$(( BOX_W - visible_len ))
     (( pad < 0 )) && pad=0
     # Re-apply background after every color reset inside the row text
@@ -574,7 +446,7 @@ hint_bar() {
     fi
     local visible_len pad reset_pat=$'\033[0m' bg_esc raw bg_actual
     raw=$(printf '%b' "$text")
-    visible_len=$(_visible_len "$raw")
+    _visible_len "$raw" visible_len
     pad=$(( RULE_W - 2 - visible_len ))
     (( pad < 0 )) && pad=0
     bg_actual=$(printf '%b' "$bg")
@@ -589,10 +461,9 @@ init_logging() {
     STEP_TIMES=()
     STEP_TOTAL=0
     STEP_CUR=0
-    LAST_PROGRESS_STEP=0
     STEP_START_TS=""
     FLATPAK_CLEANED=false
-    RUN_START_TS=$(date +%s)
+    RUN_START_TS=$EPOCHSECONDS
     LOG_FILE=""
 
     local keep="${LOG_RETENTION:-10}"
@@ -630,7 +501,7 @@ init_logging() {
 
 log_line() {
     if [ -n "$LOG_FILE" ]; then
-        printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$1" >> "$LOG_FILE"
+        printf '[%(%H:%M:%S)T] %s\n' -1 "$1" >> "$LOG_FILE"
     fi
 }
 
@@ -641,7 +512,7 @@ print_rule() {
 }
 
 print_header() {
-    if [ -t 1 ]; then clear; fi
+    if [[ -t 1 && ${TERM:-dumb} != dumb ]]; then clear; fi
     local last_sync="never"
     if [ -r /var/log/pacman.log ]; then
         local ts
@@ -670,7 +541,7 @@ print_header() {
 
 section() {
     echo ""
-    STEP_START_TS=$(date +%s)
+    STEP_START_TS=$EPOCHSECONDS
     local title="$1"
     local step_badge="" step_badge_plain="" badge_prefix="" has_bar=false
     local base_w=2 title_len=${#title} bar_w=14 right_w=0
@@ -694,36 +565,11 @@ section() {
     esac
     local left_prefix="${section_color}${section_icon}${NC} "
     local title_style="${BOLD}${WHITE}"
-    local total_pct=0 prev_pct=0
+    local total_pct=0
     if [ "$has_bar" = true ]; then
         # The current step has started, but has not completed yet.
         total_pct=$(( (STEP_CUR - 1) * 100 / STEP_TOTAL ))
-        prev_pct=$(( STEP_CUR > 1 ? (STEP_CUR - 2) * 100 / STEP_TOTAL : 0 ))
-    fi
-
-    local did_anim=false
-    if animations_enabled && [ -n "$ACCENT" ]; then
-        did_anim=true
-        local frames=12 f shown partial cur_pct phase left right pad
-        printf '%b' "$HIDE_CURSOR"
-        for (( f=1; f<=frames; f++ )); do
-            shown=$(( title_len * f / frames ))
-            (( shown < 1 )) && shown=1
-            partial="${title:0:shown}"
-            left="${left_prefix}${badge_prefix}${title_style}${partial}${NC}"
-            if [ "$has_bar" = true ]; then
-                cur_pct=$(( prev_pct + (total_pct - prev_pct) * f / frames ))
-                phase=$(( f * 2 ))
-                right=$(segmented_progress "$cur_pct" "$bar_w" "$phase")
-                pad=$(( RULE_W - base_w - shown - right_w ))
-                (( pad < 2 )) && pad=2
-                printf '\r\033[2K  %b%*s%b' "$left" "$pad" "" "$right"
-            else
-                printf '\r\033[2K  %b' "$left"
-            fi
-            sleep 0.022
-        done
-        printf '\r\033[2K'
+        window_progress "$total_pct"
     fi
 
     local left="${left_prefix}${badge_prefix}${title_style}${title}${NC}"
@@ -736,12 +582,8 @@ section() {
     else
         printf '  %b' "$left"
     fi
-    if [ "$did_anim" = true ]; then
-        printf '\n%b' "$SHOW_CURSOR"
-    else
-        printf '\n'
-    fi
-    animate_gradient_rule "$RULE_W" "─"
+    printf '\n'
+    print_gradient_rule "$RULE_W" "─"
     if (( STEP_TOTAL > 0 )); then
         printf '  %b●%b %bIN PROGRESS%b  %bStep %d of %d · %d%% completed%b\n' \
             "$section_color" "$NC" "$section_color" "$NC" "$SLATE" "$STEP_CUR" "$STEP_TOTAL" "$total_pct" "$NC"
@@ -782,7 +624,7 @@ err() {
 record_step() {
     local name="$1" status="$2" dur=""
     if [ "$status" != "skip" ] && [ -n "$STEP_START_TS" ]; then
-        dur=$(format_duration "$(( $(date +%s) - STEP_START_TS ))")
+        dur=$(format_duration "$(( EPOCHSECONDS - STEP_START_TS ))")
     else
         dur="-"
     fi
@@ -802,22 +644,7 @@ record_step() {
         skip) status_icon="–"; status_color="$SLATE" ;;
         *)    status_icon="•"; status_color="$ACCENT" ;;
     esac
-    if animations_enabled && (( done > LAST_PROGRESS_STEP )); then
-        local frame animated_pct start_pct
-        start_pct=$(( (done - 1) * 100 / total ))
-        LAST_PROGRESS_STEP=$done
-        for (( frame=1; frame<=4; frame++ )); do
-            animated_pct=$(( start_pct + (pct - start_pct) * frame / 4 ))
-            progress=$(segmented_progress "$animated_pct" 24 "$frame")
-            printf '\r\033[2K  %b%s%b %-22s %s %b%d/%d · %s%b' \
-                "$status_color" "$status_icon" "$NC" "$(truncate_text "$name" 22)" \
-                "$progress" "$SLATE" "$done" "$total" "$dur" "$NC"
-            sleep 0.025
-        done
-        printf '\n'
-        return
-    fi
-    LAST_PROGRESS_STEP=$done
+    window_progress "$pct"
     progress=$(segmented_progress "$pct" 24)
     printf '  %b%s%b %-22s %s %b%d/%d · %s%b\n' \
         "$status_color" "$status_icon" "$NC" "$(truncate_text "$name" 22)" \
@@ -878,6 +705,7 @@ acquire_lock() {
 }
 
 cleanup_on_exit() {
+    clear_progress
     show_cursor_on_exit
     stop_sudo_keepalive
     if (( ${#TEMP_FILES[@]} > 0 )); then
@@ -931,43 +759,29 @@ _check_network() {
     ping -c 1 -W 2 1.1.1.1 >/dev/null 2>&1
 }
 
-# Check available disk space on a mountpoint and render an animated usage bar
+# Check available disk space on a mountpoint and render a usage bar
 _check_disk_space() {
     local mount="$1" min_mb="$2" bar_color="$3" label="$4"
-    local avail_mb pct bar left role="ROOT" disk_icon="󰋊"
+    local avail_mb="" pct="" bar left role="ROOT" disk_icon="󰋊"
     if [ "$mount" = "/boot" ]; then
         role="BOOT"
         disk_icon="󰍹"
     fi
-    avail_mb=$(df -Pm "$mount" | awk 'NR==2 {print $4}')
-    pct=$(df -Pm "$mount" | awk 'NR==2 {gsub(/%/,"",$5); print $5}')
-    pct="${pct:-0}"
+    read -r avail_mb pct < <(df -Pm "$mount" | awk 'NR==2 {gsub(/%/,"",$5); print $4, $5}')
+    if [[ ! $avail_mb =~ ^[0-9]+$ || ! $pct =~ ^[0-9]+$ ]]; then
+        warn "Cannot read available space on $mount."
+        return 1
+    fi
 
-    if [ -n "$avail_mb" ] && [ "$avail_mb" -lt "$min_mb" ]; then
+    if [ "$avail_mb" -lt "$min_mb" ]; then
         warn "Low disk space on ${mount}: ${avail_mb}MB available (recommended >= ${min_mb}MB)."
         return 1
     fi
 
     left="${bar_color}${disk_icon}${NC} ${BOLD}${bar_color}${role}${NC} ${WHITE}${mount}${NC} ${RULE_CLR}│${NC} ${DIM}${avail_mb}MB free${NC}"
 
-    if animations_enabled && [ -n "$ACCENT" ]; then
-        local frames=10 f cur_pct
-        printf '%b' "$HIDE_CURSOR"
-        for (( f=1; f<=frames; f++ )); do
-            cur_pct=$(( pct * f / frames ))
-            bar=$(progress_bar_pct "$cur_pct" 14 "$bar_color" "$f")
-            printf '\r\033[2K'
-            align_split "$left" "$bar" 2 false
-            sleep 0.025
-        done
-        printf '\r\033[2K'
-        bar=$(progress_bar_pct "$pct" 14 "$bar_color")
-        align_split "$left" "$bar"
-        printf '%b' "$SHOW_CURSOR"
-    else
-        bar=$(progress_bar_pct "$pct" 14 "$bar_color")
-        align_split "$left" "$bar"
-    fi
+    bar=$(progress_bar_pct "$pct" 14 "$bar_color")
+    align_split "$left" "$bar"
     log_line "INFO: ${label} ${avail_mb}MB free (${pct}% used)"
     return 0
 }
@@ -1544,6 +1358,7 @@ do_audit() {
 }
 
 print_summary() {
+    clear_progress
     echo ""
     local i status icon label color step_t row chips
     local total=${#STEP_NAMES[@]} passed=0 elapsed=0
@@ -1589,26 +1404,13 @@ print_summary() {
             "$SLATE" "$step_t" "$NC" \
             "${color}${BOLD}" "$label" "$NC")
         box_line "$row" "$ACCENT"
-        if animations_enabled; then sleep 0.035; fi
     done
 
     if (( total > 0 )); then
-        [ -n "$RUN_START_TS" ] && elapsed=$(( $(date +%s) - RUN_START_TS ))
+        [ -n "$RUN_START_TS" ] && elapsed=$(( EPOCHSECONDS - RUN_START_TS ))
         box_mid "$ACCENT"
-        if animations_enabled; then
-            local step_i
-            printf '%b' "$HIDE_CURSOR"
-            for (( step_i=0; step_i<=passed; step_i++ )); do
-                bar_str=$(progress_bar "$step_i" "$total" 24 "$MINT" "$step_i")
-                (( step_i > 0 )) && printf '\033[1A'
-                box_line_split " ${bar_str}" "${SLATE}${step_i}/${total} passed  ${SLATE}·${NC}  ${DIM}$(format_duration "$elapsed")${NC}" "$ACCENT"
-                sleep 0.03
-            done
-            printf '%b' "$SHOW_CURSOR"
-        else
-            bar_str=$(progress_bar "$passed" "$total" 24 "$MINT")
-            box_line_split " ${bar_str}" "${SLATE}${passed}/${total} passed  ${SLATE}·${NC}  ${DIM}$(format_duration "$elapsed")${NC}" "$ACCENT"
-        fi
+        bar_str=$(progress_bar_pct "$((passed * 100 / total))" 24 "$MINT")
+        box_line_split " ${bar_str}" "${SLATE}${passed}/${total} passed  ·  ${DIM}$(format_duration "$elapsed")${NC}" "$ACCENT"
     fi
     box_bottom "$ACCENT"
 
@@ -1616,7 +1418,7 @@ print_summary() {
         printf "  ${ACCENT}󰌱${NC}  ${DIM}Log${NC}  ${SLATE}%s${NC}\n" "$LOG_FILE"
     fi
 
-    if command -v notify-send &>/dev/null && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
+    if [[ $DRY_RUN == false ]] && command -v notify-send &>/dev/null && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
         notify-send "System Update" "Maintenance run finished. Check terminal for details." 2>/dev/null || true
     fi
 }
@@ -1635,11 +1437,11 @@ show_pending_badges() {
         info "[dry-run] Would scan pending Arch, AUR & Flatpak updates."
         return
     fi
-    local counts arch aur flat
-    if ! counts=$("$CHECK_UPDATES" --counts); then
+    local arch aur flat
+    if ! scan_updates --counts; then
         warn "Pending update check incomplete."
     fi
-    read -r arch aur flat <<< "$counts"
+    read -r arch aur flat <<< "$SCAN_RESULT"
     info "Pending updates   Arch ${arch:-unknown}   ·   AUR ${aur:-unknown}   ·   Flatpak ${flat:-unknown}"
 }
 
@@ -1844,6 +1646,7 @@ show_help() {
     echo -e "    ${MINT}-m${NC}, ${MINT}--mirrors${NC}    ${DIM}Rank & update mirrorlist (reflector)${NC}"
     echo -e "    ${MINT}-n${NC}, ${MINT}--dry-run${NC}    ${DIM}Preview steps without making changes${NC}"
     echo -e "    ${MINT}-y${NC}, ${MINT}--yes${NC}        ${DIM}Confirm safe prompts; risky opt-ins stay off${NC}"
+    echo -e "        ${MINT}--no-animation${NC} ${DIM}Disable motion for this run${NC}"
     echo -e "    ${MINT}-h${NC}, ${MINT}--help${NC}       ${DIM}Show this help${NC}"
     echo ""
     echo -e "  ${BOLD}${WHITE}Examples${NC}"
@@ -1872,6 +1675,7 @@ while [[ $# -gt 0 ]]; do
         -m|--mirrors)    ACTION="mirrors" ;;
         -n|--dry-run)    DRY_RUN=true ;;
         -y|--yes)        AUTO_YES=true ;;
+        --no-animation)  ANIMATIONS=false ;;
         -h|--help)       show_help; exit 0 ;;
         *)
             echo -e "${RED}Unknown option: $1${NC}"
@@ -1889,7 +1693,7 @@ fi
 
 case "$ACTION" in
     list)
-        "$CHECK_UPDATES"
+        list_updates
         exit $?
         ;;
     full)
@@ -1941,7 +1745,6 @@ MENU_COLORS=("$ACCENT" "$LAVENDER" "$MAUVE" "$PEACH" "$MINT" "$AQUA" "$ROSE")
 
 render_menu_card() {
     local selected="$1"
-    local animate="${2:-false}"
     local i clr key icon label desc row
     box_top "$ACCENT"
     box_line_split " ${ACCENT}󰣇${NC}  ${BOLD}${WHITE}Main Menu${NC}" "${DIM}Select an action${NC}" "$ACCENT"
@@ -1966,9 +1769,6 @@ render_menu_card() {
                 "$WHITE" "$label" "$NC" "$SLATE" "$desc" "$NC")
             box_line "$row" "$ACCENT"
         fi
-        if [ "$animate" = true ] && animations_enabled; then
-            sleep 0.022
-        fi
     done
     box_bottom "$ACCENT"
     hint_bar "${AQUA}↑/↓${NC} ${DIM}move${NC}  ${SLATE}•${NC}  ${AQUA}Enter${NC} ${DIM}run${NC}  ${SLATE}•${NC}  ${AQUA}1-6${NC} ${DIM}quick select${NC}  ${SLATE}•${NC}  ${AQUA}q${NC} ${DIM}quit${NC}"
@@ -1978,19 +1778,32 @@ select_menu_action() {
     local selected=0
     local count="${#MENU_LABELS[@]}"
     local key rest card_lines=$(( ${#MENU_LABELS[@]} + 6 ))
+    local frame=0 rc cols=0
+    if animations_enabled && [[ -t 0 ]]; then
+        cols=$(tput cols 2>/dev/null || printf '0')
+    fi
 
     echo ""
-    if [ ! -t 0 ]; then
-        render_menu_card "$selected" false
+    if [[ ! -t 0 || ! -t 1 || ${TERM:-dumb} == dumb ]]; then
+        render_menu_card "$selected"
         read -r choice || exit 0
         return 0
     fi
 
     printf '%b' "$HIDE_CURSOR"
-    render_menu_card "$selected" true
+    render_menu_card "$selected"
 
     while true; do
-        IFS= read -rsn1 key || { printf '%b' "$SHOW_CURSOR"; exit 0; }
+        # Repaint only the empty end of the hint bar. Any key interrupts the
+        # wait immediately. Rest after three seconds until the next selection.
+        if (( cols >= RULE_W + 2 && frame < 24 )); then
+            printf '\0337\033[1A\033[%dG%b%b%s%b\0338' "$((RULE_W - 7))" "$ROW_BG_DIM" \
+                "${SPIN_COLORS[frame / 4]}" "${SPIN_WAVES[frame % ${#SPIN_WAVES[@]}]}" "$NC"
+            (( ++frame ))
+            IFS= read -rsn1 -t 0.125 key || { rc=$?; (( rc > 128 )) && continue; exit 0; }
+        else
+            IFS= read -rsn1 key || exit 0
+        fi
         case "$key" in
             $'\x1b')
                 IFS= read -rsn2 -t 0.05 rest || true
@@ -2019,7 +1832,8 @@ select_menu_action() {
             *) continue ;;
         esac
         printf '\033[%dA\033[J' "$card_lines"
-        render_menu_card "$selected" false
+        render_menu_card "$selected"
+        frame=0
     done
 }
 
@@ -2041,7 +1855,7 @@ while true; do
             print_header
             echo ""
             if [ -x "$CHECK_UPDATES" ]; then
-                "$CHECK_UPDATES"
+                list_updates
             else
                 warn "check-updates tool not found."
             fi
@@ -2098,7 +1912,6 @@ while true; do
             ;;
         *)
             echo -e "\n  ${ROSE}Invalid option, try again.${NC}"
-            sleep 1
             ;;
     esac
 done

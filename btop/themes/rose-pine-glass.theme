@@ -3,12 +3,12 @@
 # inherits Kitty's background opacity (use with theme_background = false).
 
 theme[main_bg]=""
-theme[main_fg]="#e0def4"
-theme[title]="#e0def4"
+theme[main_fg]="#f5f5f5"
+theme[title]="#f5f5f5"
 theme[hi_fg]="#c4a7e7"
 theme[selected_bg]="#403d52"
-theme[selected_fg]="#e0def4"
-theme[inactive_fg]="#6e6a86"
+theme[selected_fg]="#f5f5f5"
+theme[inactive_fg]="#908caa"
 theme[graph_text]="#908caa"
 theme[meter_bg]="#26233a"
 theme[proc_misc]="#eb6f92"
@@ -64,7 +64,7 @@ theme[process_mid]="#ebbcba"
 theme[process_end]="#c4a7e7"
 
 # Process follow/pause/banner accents
-theme[followed_fg]="#e0def4"
+theme[followed_fg]="#f5f5f5"
 theme[followed_bg]="#26233a"
 theme[proc_banner_fg]="#ebbcba"
 theme[proc_banner_bg]="#403d52"

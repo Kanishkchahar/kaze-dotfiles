@@ -1,0 +1,25 @@
+{
+  "name": "Kaze Nocturne",
+  "base": "dark",
+  "overrides": {
+    "claude": "#ebbcba",
+    "text": "#f5f5f5",
+    "inverseText": "#121212",
+    "inactive": "#b5aecb",
+    "subtle": "#908caa",
+    "promptBorder": "#c4a7e7",
+    "suggestion": "#c4a7e7",
+    "permission": "#f6c177",
+    "planMode": "#9ccfd8",
+    "success": "#9ccfd8",
+    "error": "#eb6f92",
+    "warning": "#f6c177",
+    "diffAdded": "#203932",
+    "diffRemoved": "#43232e",
+    "diffAddedWord": "#305349",
+    "diffRemovedWord": "#623246",
+    "userMessageBackground": "#1f1d2e",
+    "userMessageBackgroundHover": "#26233a",
+    "selectionBg": "#403d52"
+  }
+}

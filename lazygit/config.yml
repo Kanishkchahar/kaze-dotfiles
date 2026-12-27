@@ -1,0 +1,32 @@
+# lazygit config — Kaze Nocturne
+# Docs: https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md
+
+gui:
+  theme:
+    activeBorderColor:
+      - '#c4a7e7' # purple
+      - bold
+    inactiveBorderColor:
+      - '#6e6a86' # selection gray
+    optionsTextColor:
+      - '#9ccfd8' # aqua
+    selectedLineBgColor:
+      - '#403d52' # bright black / charcoal
+    cherryPickedCommitBgColor:
+      - '#26233a'
+    cherryPickedCommitFgColor:
+      - '#c4a7e7' # purple
+    unstagedChangesColor:
+      - '#eb6f92' # coral red
+    defaultFgColor:
+      - '#f5f5f5' # foreground
+  nerdFontsVersion: '3'
+  border: 'rounded'
+  mouseEvents: true
+git:
+  diffRenderers:
+    - colorArg: always
+      command: delta --dark --syntax-theme rose-pine
+  branchLogCmd: 'git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --'
+logs:
+  level: 'fatal'

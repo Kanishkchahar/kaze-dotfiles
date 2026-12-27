@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Open a directory directly, or choose a nearby Git checkout with fzf.
+set -euo pipefail
+
+projects() {
+    local root marker
+    local -a roots
+    IFS=: read -r -a roots <<< "${KITTY_PROJECT_ROOTS:-$HOME}"
+    for root in "${roots[@]}"; do
+        [[ -d "$root" ]] || continue
+        (
+            CDPATH= cd -P -- "$root" || exit
+            # Git worktrees use a .git file. Avoid descending into hidden caches.
+            find "$PWD" -mindepth 1 -maxdepth 4 \
+                \( -name .git -print0 -prune \) -o \
+                \( -type d \( -name '.*' -o -name node_modules -o -name vendor -o -name target \) -prune \) |
+            while IFS= read -r -d '' marker; do
+                printf '%s\0' "${marker%/.git}"
+            done
+        )
+    done | sort -zu
+}
+
+if (( $# > 1 )); then
+    echo 'Usage: kitty-project [directory]' >&2
+    exit 2
+fi
+if (( $# == 0 )); then
+    command -v fzf >/dev/null || { echo 'Project search needs fzf.' >&2; exit 1; }
+    if ! IFS= read -r -d '' project < <(
+        projects | fzf --read0 --print0 --no-multi --prompt='Project > ' \
+            --header='Enter opens a workspace · Esc cancels' \
+            --preview='ls -A -- {} | head -40'
+    ); then
+        exit 0
+    fi
+else
+    project=$1
+fi
+
+CDPATH= cd -P -- "$project" || exit 1
+session="$HOME/.config/kitty/sessions/dev.session"
+[[ -r "$session" ]] || { echo "Missing session: $session" >&2; exit 1; }
+for tool in kitty nvim zsh btop; do
+    command -v "$tool" >/dev/null || { echo "Missing workspace tool: $tool" >&2; exit 1; }
+done
+# Keep arbitrary path characters out of the session syntax.
+export KITTY_PROJECT_DIR="$PWD"
+exec kitty --detach --session "$session"

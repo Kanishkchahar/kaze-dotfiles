@@ -1,5 +1,5 @@
 # ~/.gitconfig — Git configuration with delta integration
-# Deployed by kitty-setup installer
+# Deployed by the Kaze Dotfiles installer
 
 [core]
     pager = delta

@@ -1,11 +1,12 @@
-# Kitty session for the `dev` alias:
-#   dev   ->  kitty --session ~/.config/kitty/sessions/dev.session
-# Docs: https://sw.kovidgoyal.net/kitty/sessions/
-#
-# Uncomment `launch` lines you want; each `launch` after the first splits the
-# current tab, and each `new_tab` starts a fresh tab.
-
-new_tab "dev"
+# kitty-project supplies an absolute path, including for paths with spaces.
+new_tab
 layout tall
-cd ~
-launch zsh --login
+cd $KITTY_PROJECT_DIR
+launch nvim .
+focus
+launch --env KITTY_SETUP_FASTFETCH=0 zsh --login
+
+# Leave the monitor a full tab so its graphs fit on smaller screens.
+new_tab Monitor
+cd $KITTY_PROJECT_DIR
+launch btop

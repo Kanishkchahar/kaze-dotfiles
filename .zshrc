@@ -4,6 +4,10 @@
 # Force terminal colors even when the desktop session exports NO_COLOR=1.
 unset NO_COLOR
 
+# Prefer installed helpers, without accumulating duplicate paths on reload.
+typeset -U path
+path=("$HOME/.local/bin" $path)
+
 # ── 1. HISTORY SETTINGS ──────────────────────────────────────
 HISTFILE=~/.zsh_history
 HISTSIZE=100000
@@ -18,48 +22,9 @@ unsetopt BEEP
 # ── 3. COLORS & EXPORTS (Rosé Pine) ───────────────
 autoload -U colors && colors
 
-# LS_COLORS categorized styling (Rosé Pine)
-c_dir="1;38;2;196;167;231"      # bold iris — directories
-c_exec="1;38;2;156;207;216"      # bold foam — executables
-c_link="1;38;2;235;188;186"      # bold rose — symlinks
-c_image="38;2;196;167;231"      # iris — images
-c_video="38;2;235;188;186"      # rose — video
-c_audio="38;2;246;193;119"      # gold — audio
-c_doc="38;2;235;111;146"      # love — documents
-c_archive="1;38;2;196;167;231"      # bold iris — archives
-c_code="38;2;156;207;216"      # foam — source code
-c_config="38;2;156;207;216"      # foam — config/data
-c_lock="38;2;110;106;134"      # muted — lockfiles
-c_build="38;2;196;167;231"      # iris — build artifacts
-
-_ls_colors="di=${c_dir}:ex=${c_exec}:ln=${c_link}"
-_ls_colors+=":*.jpg=${c_image}:*.jpeg=${c_image}:*.png=${c_image}:*.gif=${c_image}:*.bmp=${c_image}:*.svg=${c_image}:*.webp=${c_image}:*.ico=${c_image}:*.tiff=${c_image}"
-_ls_colors+=":*.mp4=${c_video}:*.mkv=${c_video}:*.avi=${c_video}:*.mov=${c_video}:*.webm=${c_video}:*.flv=${c_video}:*.wmv=${c_video}"
-_ls_colors+=":*.mp3=${c_audio}:*.flac=${c_audio}:*.wav=${c_audio}:*.ogg=${c_audio}:*.m4a=${c_audio}:*.aac=${c_audio}:*.opus=${c_audio}"
-_ls_colors+=":*.pdf=${c_doc}:*.doc=${c_doc}:*.docx=${c_doc}:*.odt=${c_doc}:*.ppt=${c_doc}:*.pptx=${c_doc}:*.xls=${c_doc}:*.xlsx=${c_doc}:*.epub=${c_doc}:*.txt=${c_doc}:*.md=${c_doc}"
-_ls_colors+=":*.tar=${c_archive}:*.gz=${c_archive}:*.zip=${c_archive}:*.7z=${c_archive}:*.rar=${c_archive}:*.bz2=${c_archive}:*.xz=${c_archive}:*.zst=${c_archive}:*.tgz=${c_archive}"
-_ls_colors+=":*.py=${c_code}:*.js=${c_code}:*.ts=${c_code}:*.jsx=${c_code}:*.tsx=${c_code}:*.c=${c_code}:*.h=${c_code}:*.cpp=${c_code}:*.hpp=${c_code}:*.rs=${c_code}:*.go=${c_code}:*.java=${c_code}:*.rb=${c_code}:*.php=${c_code}:*.lua=${c_code}:*.sh=${c_code}:*.zsh=${c_code}:*.sql=${c_code}:*.html=${c_code}:*.css=${c_code}:*.scss=${c_code}"
-_ls_colors+=":*.json=${c_config}:*.yaml=${c_config}:*.yml=${c_config}:*.toml=${c_config}:*.ini=${c_config}:*.conf=${c_config}:*.xml=${c_config}:*.csv=${c_config}:*.env=${c_config}:Dockerfile=${c_config}:Containerfile=${c_config}"
-_ls_colors+=":*.lock=${c_lock}:package-lock.json=${c_lock}:yarn.lock=${c_lock}:Cargo.lock=${c_lock}"
-_ls_colors+=":*.o=${c_build}:*.so=${c_build}:*.dylib=${c_build}:*.dll=${c_build}:*.exe=${c_build}:*.out=${c_build}:*.class=${c_build}"
-export LS_COLORS="$_ls_colors"
-unset _ls_colors
-
-# Eza colors configuration (Rosé Pine)
-export EZA_COLORS="da=38;2;110;106;134:ur=38;2;235;111;146:uw=38;2;246;193;119:ux=1;38;2;156;207;216:ue=1;38;2;156;207;216:gr=38;2;196;167;231:gw=38;2;246;193;119:gx=38;2;156;207;216:tr=38;2;196;167;231:tw=38;2;246;193;119:tx=38;2;156;207;216:sn=38;2;156;207;216:sb=38;2;196;167;231:df=38;2;196;167;231:ds=1;38;2;196;167;231"
-
-# Bat (modern cat) & Pager theme — Rosé Pine theme deployed in ~/.config/bat
-export BAT_THEME="rose-pine"
-export BAT_PAGER="less -RF"
-
-# Colored man pages via less termcap — Rosé Pine palette
-export LESS_TERMCAP_mb=$'\e[1;38;2;235;111;146m'        # begin blinking    → love
-export LESS_TERMCAP_md=$'\e[1;38;2;156;207;216m'        # begin bold        → foam
-export LESS_TERMCAP_me=$'\e[0m'                         # end mode
-export LESS_TERMCAP_se=$'\e[0m'                         # end standout-mode
-export LESS_TERMCAP_so=$'\e[38;2;25;23;36;48;2;196;167;231m' # standout bar   → iris bg
-export LESS_TERMCAP_ue=$'\e[0m'                         # end underline
-export LESS_TERMCAP_us=$'\e[4;38;2;235;188;186m'        # underline         → rose
+if [ -r "$HOME/.config/kitty-setup/shell/colors.sh" ]; then
+    . "$HOME/.config/kitty-setup/shell/colors.sh"
+fi
 
 # ── 4. COMPLETION SYSTEM (FAST CACHED & CASE-INSENSITIVE) ───
 # Extra completions for common tools (docker, cargo, nix, etc.)
@@ -68,11 +33,15 @@ export LESS_TERMCAP_us=$'\e[4;38;2;235;188;186m'        # underline         → 
 
 autoload -Uz compinit
 # Check dump file age once a day to keep shell startup fast
-if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.m+1) ]]; then
-  compinit
-else
-  compinit -C
-fi
+() {
+    setopt localoptions extendedglob
+    local dump="${ZDOTDIR:-$HOME}/.zcompdump"
+    if [[ -n "$dump"(#qN.mh-24) && -O "$dump" && ! -L "$dump" ]]; then
+        compinit -C
+    else
+        compinit
+    fi
+}
 
 # Enable menu selection
 zstyle ':completion:*' menu select
@@ -136,8 +105,12 @@ bindkey "^?"       backward-delete-char
 # ── 6. FZF & ZOXIDE INTEGRATION ──────────────────────────────
 # fzf keybindings & popup styling (built-in generator or fallback)
 if command -v fzf >/dev/null 2>&1; then
-    if fzf --zsh >/dev/null 2>&1; then
-        source <(fzf --zsh)
+    # Prefer packaged scripts. Older distributions may only ship the generator.
+    if [[ -r /usr/share/fzf/key-bindings.zsh && -r /usr/share/fzf/completion.zsh ]]; then
+        source /usr/share/fzf/key-bindings.zsh
+        source /usr/share/fzf/completion.zsh
+    elif _fzf_init=$(fzf --zsh 2>/dev/null); then
+        eval "$_fzf_init"
     else
         for _fzf_kb in \
             /usr/share/fzf/shell/key-bindings.zsh \
@@ -164,19 +137,8 @@ if command -v fzf >/dev/null 2>&1; then
         done
         unset _fzf_comp
     fi
+    unset _fzf_init
 fi
-
-export FZF_DEFAULT_OPTS="\
-  --height 50% --layout=reverse --border=rounded \
-  --margin=1,4% --padding=1,2 \
-  --prompt='   ' --pointer='󰅂 ' --marker='󰄲 ' \
-  --color=fg:#e0def4,bg:-1,hl:#f6c177 \
-  --color=fg+:#e0def4,bg+:#403d52,hl+:#9ccfd8 \
-  --color=info:#9ccfd8,prompt:#9ccfd8,pointer:#c4a7e7 \
-  --color=marker:#9ccfd8,spinner:#ebbcba,header:#c4a7e7,border:#c4a7e7 \
-  --color=query:#e0def4"
-export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always --line-range :300 -- {} 2>/dev/null || eza --tree --level=2 --icons=always --color=always -- {}'"
-export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --icons=always --color=always -- {}'"
 
 # zoxide initialization
 if command -v zoxide >/dev/null 2>&1; then
@@ -318,116 +280,24 @@ ffw() {
 
 # ── 10. INTERACTIVE COMMAND SEARCH & INSTALL HELPERS ─────────
 
-# Search all aliases, functions, cheatsheets, and CLI tools with rich visual preview panel
-search-cmds() {
-    local query="${1:-}"
-    local selected
-    selected=$(
-        {
-            # Git category
-            printf "%-12s | %-16s | %s\n" "Git" "gs" "git status — Check modified and untracked files"
-            printf "%-12s | %-16s | %s\n" "Git" "ga" "git add — Stage changes for commit"
-            printf "%-12s | %-16s | %s\n" "Git" "gc" "git commit — Record changes to repository"
-            printf "%-12s | %-16s | %s\n" "Git" "gp" "git push — Push commits to remote repo"
-            printf "%-12s | %-16s | %s\n" "Git" "gl" "git log --graph --oneline — Visual commit history tree"
-            printf "%-12s | %-16s | %s\n" "Git" "gd" "git diff — Inspect unstaged code differences"
-            printf "%-12s | %-16s | %s\n" "Git" "gco" "git checkout / switch branch"
-            printf "%-12s | %-16s | %s\n" "Git" "gb" "git branch — List or manage branches"
+_kitty_setup_alias_rows() {
+    local aname aval
+    for aname in "${(@k)aliases}"; do
+        aval=${aliases[$aname]}
+        printf "%-12s | %-16s | alias %s\n" "Custom Alias" "$aname" "${aval//$'\n'/ }"
+    done
+}
 
-            # File & Navigation category
-            printf "%-12s | %-16s | %s\n" "Files" "ls / ll / la" "eza / ls — Modern file listing with icons & permissions"
-            printf "%-12s | %-16s | %s\n" "Files" "tree" "Show two levels of a folder with icons"
-            printf "%-12s | %-16s | %s\n" "Files" "tree -a" "Show three levels, including hidden files"
-            command -v yazi >/dev/null && printf "%-12s | %-16s | %s\n" "Files" "yazi" "Browse files in the terminal"
-            command -v zed >/dev/null && printf "%-12s | %-16s | %s\n" "Files" "zed <file>" "Open a file or project in Zed"
-            printf "%-12s | %-16s | %s\n" "Files" "catp <file>" "bat — View file contents with syntax highlighting"
-            printf "%-12s | %-16s | %s\n" "Files" "z <folder>" "zoxide — Jump instantly to any directory by frecency"
-            printf "%-12s | %-16s | %s\n" "Files" ".." "cd .. — Move up one directory level"
-            printf "%-12s | %-16s | %s\n" "Files" "..." "cd ../.. — Move up two directory levels"
-            printf "%-12s | %-16s | %s\n" "Files" "cls" "clear — Clear terminal screen"
-            printf "%-12s | %-16s | %s\n" "Files" "reload" "source ~/.zshrc — Reload shell configuration"
-            printf "%-12s | %-16s | %s\n" "Files" "path" "Print system PATH formatted on separate lines"
-
-            # Search & Discovery category
-            printf "%-12s | %-16s | %s\n" "Search" "rg <query>" "ripgrep — Ultra-fast regex search across files"
-            printf "%-12s | %-16s | %s\n" "Search" "fd <name>" "fd — Fast, case-insensitive file/folder finder"
-            printf "%-12s | %-16s | %s\n" "Search" "fzf" "fzf — Fuzzy finder (Ctrl+T for files, Ctrl+R for history)"
-            printf "%-12s | %-16s | %s\n" "Search" "tldr <cmd>" "tealdeer — Practical command cheat sheet with examples"
-            printf "%-12s | %-16s | %s\n" "Search" "apropos <word>" "Search manual page descriptions for keywords"
-
-            # Docker category
-            printf "%-12s | %-16s | %s\n" "Docker" "dps" "docker ps — List running containers"
-            printf "%-12s | %-16s | %s\n" "Docker" "dpsa" "docker ps -a — List all containers"
-            printf "%-12s | %-16s | %s\n" "Docker" "di" "docker images — List local container images"
-            printf "%-12s | %-16s | %s\n" "Docker" "dex <c> sh" "docker exec -it — Open interactive shell in container"
-            printf "%-12s | %-16s | %s\n" "Docker" "dlog <c>" "docker logs -f — Stream container log output"
-            printf "%-12s | %-16s | %s\n" "Docker" "dc" "docker compose — Multi-container Docker management"
-
-            # Kubernetes category
-            printf "%-12s | %-16s | %s\n" "Kubernetes" "k" "kubectl — Kubernetes CLI client"
-            printf "%-12s | %-16s | %s\n" "Kubernetes" "kgp" "kubectl get pods — List running pods"
-            printf "%-12s | %-16s | %s\n" "Kubernetes" "kgs" "kubectl get svc — List cluster services"
-            printf "%-12s | %-16s | %s\n" "Kubernetes" "kdp <pod>" "kubectl describe pod — Show detailed pod health"
-            printf "%-12s | %-16s | %s\n" "Kubernetes" "kl <pod>" "kubectl logs -f — Stream pod logs"
-
-            # System category
-            command -v nvtop >/dev/null && printf "%-12s | %-16s | %s\n" "System" "nvtop" "Monitor AMD and NVIDIA GPU usage"
-            printf "%-12s | %-16s | %s\n" "System" "btop" "btop — Interactive CPU, GPU, memory, disk & process monitor"
-            printf "%-12s | %-16s | %s\n" "System" "sc <svc>" "sudo systemctl — Manage systemd system services"
-            printf "%-12s | %-16s | %s\n" "System" "scs <svc>" "systemctl status — Check service status"
-            printf "%-12s | %-16s | %s\n" "System" "scu <svc>" "systemctl --user — Manage user-level services"
-            printf "%-12s | %-16s | %s\n" "System" "jc" "journalctl -xe — View system logs with explanations"
-            printf "%-12s | %-16s | %s\n" "System" "install-tools" "install-tools — Audit and install modern CLI suite (pacman/dnf)"
-
-            # Kitty shortcuts
-            printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+Enter" "Kitty: Split window horizontally"
-            printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+-" "Kitty: Split window vertically"
-            printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+H/J/K/L" "Kitty: Navigate window panes (vim-style)"
-            printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+Z" "Kitty: Zoom/Maximize current pane (toggle stack)"
-            printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+T" "Kitty: Open new tab in current working directory"
-            printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+Alt+T" "Kitty: Rename the current tab"
-            printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+F10" "Kitty: Open the theme switcher"
-            printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+W" "Kitty: Close active tab"
-            printf "%-12s | %-16s | %s\n" "Kitty UI" "Ctrl+Shift+P > F" "Kitty: Hint picker to select and copy file paths"
-            printf "%-12s | %-16s | %s\n" "Kitty UI" "Alt+S" "Shell: Open interactive Command Search & Cheat Sheet"
-
-            # Other custom user aliases
-            local aname aval
-            for aname in "${(@k)aliases}"; do
-                aval=${aliases[$aname]}
-                printf "%-12s | %-16s | alias %s\n" "Custom Alias" "$aname" "${aval//$'\n'/ }"
-            done
-        } | sort -u | fzf \
-            --query="$query" \
-            --delimiter=' \| ' \
-            --with-nth=1,2,3 \
-            --header="📂 [CATEGORY]       COMMAND / SHORTCUT | DESCRIPTION (Enter to Paste, Esc to Exit)" \
-            --prompt="🔎 Search > " \
-            --preview='printf "\033[1;36mCategory:\033[0m %s\n\033[1;32mCommand:\033[0m  %s\n\033[1;33mDetail:\033[0m   %s\n\n\033[1;35mQuick Example / Help:\033[0m\n" {1} {2} {3}
-                tldr {2} 2>/dev/null || which {2} 2>/dev/null || printf "Shell builtin / alias: %s\n" {2}' \
-            --preview-window=right:48%:wrap
-    )
-
-    [[ -n "$selected" ]] || return 0
-    if [[ "$selected" == "Kitty UI "* ]]; then
-        printf '\n\033[1;36mKitty Shortcut:\033[0m %s\n' "$selected"
-        return 0
-    fi
-
-    # Keep flags such as -a, but omit placeholders and alternative commands.
-    local cmd=${selected#* | }
-    cmd=${cmd%% | *}
-    cmd=${cmd%%  *}
-    cmd=${cmd%% / *}
-    cmd=${cmd%% <*}
+_kitty_setup_insert() {
     if zle; then
-        BUFFER="$cmd"
+        BUFFER="$1"
         CURSOR=${#BUFFER}
     else
         # Direct calls from the prompt (scmd) populate the next input line.
-        print -rz -- "$cmd"
+        print -rz -- "$1"
     fi
 }
+
 search-cmds-widget() {
     search-cmds
     zle redisplay
@@ -436,196 +306,13 @@ zle -N search-cmds-widget
 bindkey "^[s" search-cmds-widget   # Alt+S shortcut
 bindkey "^[S" search-cmds-widget
 
-alias scmd='search-cmds'
-alias help-cmds='search-cmds'
-
-# Inspect and install missing cutting-edge tools
-install-tools() {
-    local -A tool_packages=(
-        ["kitty"]="kitty (GPU terminal emulator)"
-        ["nvim"]="neovim (Modern IDE / editor)"
-        ["zsh"]="zsh (Z shell)"
-        ["eza"]="eza (Modern ls with icons)"
-        ["bat"]="bat (Cat with syntax highlighting)"
-        ["rg"]="ripgrep (Ultra-fast code search)"
-        ["fd"]="fd (Fast user-friendly find)"
-        ["fzf"]="fzf (Fuzzy finder)"
-        ["zoxide"]="zoxide (Smart cd jump directory)"
-        ["btop"]="btop (System resource monitor)"
-        ["tldr"]="tealdeer (Fast tldr cheat sheets)"
-        ["delta"]="git-delta (Syntax highlighted git diff)"
-        ["cmatrix"]="cmatrix (Matrix falling code animation)"
-        ["cbonsai"]="cbonsai (Animated bonsai growth)"
-        ["fc-cache"]="fontconfig (Font management)"
-        ["git"]="git (Version control)"
-        ["curl"]="curl (HTTP transfer tool)"
-        ["fastfetch"]="fastfetch (System information)"
-        ["tmux"]="tmux (Terminal multiplexer)"
-        ["lazygit"]="lazygit (Git TUI)"
-        ["grc"]="grc (Generic CLI output colouriser)"
-        ["onefetch"]="onefetch (Git repository summary)"
-        ["lolcat"]="lolcat (Rainbow text output)"
-    )
-
-    if command -v pacman >/dev/null 2>&1; then
-        tool_packages[yazi]="yazi (Terminal file manager)"
-        tool_packages[nvtop]="nvtop (GPU monitor)"
-    fi
-
-    echo -e "\033[1;36m━━ Modern CLI Tools Status ━━\033[0m"
-    local -a missing=()
-    for cmd in ${(k)tool_packages}; do
-        if command -v "$cmd" >/dev/null 2>&1; then
-            printf " \033[32m✓\033[0m %-10s : %s\n" "$cmd" "${tool_packages[$cmd]}"
-        else
-            printf " \033[31m✗\033[0m %-10s : %s \033[33m(missing)\033[0m\n" "$cmd" "${tool_packages[$cmd]}"
-            missing+=("$cmd")
-        fi
-    done
-
-    # Check starship separately
-    if command -v starship >/dev/null 2>&1; then
-        printf " \033[32m✓\033[0m %-10s : %s\n" "starship" "Starship prompt"
-    else
-        printf " \033[31m✗\033[0m %-10s : %s \033[33m(missing)\033[0m\n" "starship" "Starship prompt"
-        missing+=("starship")
-    fi
-
-    echo ""
-    if ((${#missing[@]} == 0)); then
-        echo -e "\033[1;32mAll cutting-edge tools are installed and ready!\033[0m"
-        return 0
-    fi
-
-    # Detect package manager (pacman or dnf)
-    local pm=""
-    if command -v pacman >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
-        local os_id=""
-        [[ -f /etc/os-release ]] && os_id="$(. /etc/os-release 2>/dev/null && echo "${ID_LIKE:-$ID}")"
-        if [[ "$os_id" =~ (arch|manjaro|endeavouros) ]]; then
-            pm="pacman"
-        elif [[ "$os_id" =~ (fedora|rhel|centos) ]]; then
-            pm="dnf"
-        else
-            echo -e "\033[1;33mBoth pacman and dnf are available.\033[0m"
-            printf "Select package manager (1: pacman, 2: dnf) [1]: "
-            read -r pm_choice
-            [[ "$pm_choice" == "2" || "$pm_choice" =~ ^[Dd]nf ]] && pm="dnf" || pm="pacman"
-        fi
-    elif command -v pacman >/dev/null 2>&1; then
-        pm="pacman"
-    elif command -v dnf >/dev/null 2>&1; then
-        pm="dnf"
-    fi
-
-    if [[ "$pm" == "pacman" ]]; then
-        local -a pkgs_to_install=()
-        local need_aur_cbonsai=false
-        for m in "${missing[@]}"; do
-            case "$m" in
-                nvim) pkgs_to_install+=("neovim") ;;
-                rg) pkgs_to_install+=("ripgrep") ;;
-                fd) pkgs_to_install+=("fd") ;;
-                tldr) pkgs_to_install+=("tealdeer") ;;
-                delta) pkgs_to_install+=("git-delta") ;;
-                fc-cache|fontconfig) pkgs_to_install+=("fontconfig") ;;
-                cbonsai) need_aur_cbonsai=true ;;
-                starship) pkgs_to_install+=("starship") ;;
-                *) pkgs_to_install+=("$m") ;;
-            esac
-        done
-
-        echo -e "\033[1;33mDetected package manager:\033[0m pacman (Arch Linux)"
-        if ((${#pkgs_to_install[@]} > 0)); then
-            echo -e "Missing package(s): \033[1m${pkgs_to_install[*]}\033[0m"
-            printf '\033[1;33mInstall missing package(s) via sudo pacman? [y/N]: \033[0m'
-            read -r confirm
-            if [[ "$confirm" =~ ^[Yy]$ ]]; then
-                echo -e "\033[1;36mExecuting: sudo pacman -S --needed ${pkgs_to_install[*]}\033[0m"
-                sudo pacman -S --needed "${pkgs_to_install[@]}"
-            else
-                echo -e "\033[0;33mSkipped. You can manually install with:\033[0m"
-                echo -e "  sudo pacman -S --needed ${pkgs_to_install[*]}"
-            fi
-        fi
-
-        if "$need_aur_cbonsai"; then
-            echo ""
-            echo -e "\033[1;33mcbonsai is available from the AUR.\033[0m"
-            if command -v yay >/dev/null 2>&1; then
-                printf '\033[1;33mInstall cbonsai from AUR via yay? [y/N]: \033[0m'
-                read -r confirm_aur
-                if [[ "$confirm_aur" =~ ^[Yy]$ ]]; then
-                    yay -S --needed cbonsai
-                fi
-            elif command -v paru >/dev/null 2>&1; then
-                printf '\033[1;33mInstall cbonsai from AUR via paru? [y/N]: \033[0m'
-                read -r confirm_aur
-                if [[ "$confirm_aur" =~ ^[Yy]$ ]]; then
-                    paru -S --needed cbonsai
-                fi
-            else
-                echo -e "  Install an AUR helper (yay/paru) or build cbonsai manually."
-            fi
-        fi
-    elif [[ "$pm" == "dnf" ]]; then
-        local -a pkgs_to_install=()
-        local need_copr_lazygit=false
-        local need_starship_sh=false
-        for m in "${missing[@]}"; do
-            case "$m" in
-                nvim) pkgs_to_install+=("neovim") ;;
-                rg) pkgs_to_install+=("ripgrep") ;;
-                fd) pkgs_to_install+=("fd-find") ;;
-                tldr) pkgs_to_install+=("tealdeer") ;;
-                delta) pkgs_to_install+=("git-delta") ;;
-                fc-cache|fontconfig) pkgs_to_install+=("fontconfig") ;;
-                cbonsai) pkgs_to_install+=("cbonsai") ;;
-                lazygit) need_copr_lazygit=true ;;
-                starship) need_starship_sh=true ;;
-                *) pkgs_to_install+=("$m") ;;
-            esac
-        done
-
-        echo -e "\033[1;33mDetected package manager:\033[0m dnf (Fedora)"
-        if ((${#pkgs_to_install[@]} > 0)); then
-            echo -e "Missing package(s): \033[1m${pkgs_to_install[*]}\033[0m"
-            printf '\033[1;33mInstall missing package(s) via sudo dnf? [y/N]: \033[0m'
-            read -r confirm
-            if [[ "$confirm" =~ ^[Yy]$ ]]; then
-                echo -e "\033[1;36mExecuting: sudo dnf install -y ${pkgs_to_install[*]}\033[0m"
-                sudo dnf install -y "${pkgs_to_install[@]}"
-            else
-                echo -e "\033[0;33mSkipped. You can manually install with:\033[0m"
-                echo -e "  sudo dnf install -y ${pkgs_to_install[*]}"
-            fi
-        fi
-
-        if "$need_copr_lazygit"; then
-            echo ""
-            echo -e "\033[1;33mlazygit is available via Fedora COPR (dejan/lazygit).\033[0m"
-            printf '\033[1;33mEnable COPR and install lazygit? [y/N]: \033[0m'
-            read -r confirm_copr
-            if [[ "$confirm_copr" =~ ^[Yy]$ ]]; then
-                sudo dnf copr enable -y dejan/lazygit && sudo dnf install -y lazygit
-            fi
-        fi
-
-        if "$need_starship_sh"; then
-            echo ""
-            echo -e "\033[1;33mStarship prompt can be installed via its official installer.\033[0m"
-            printf '\033[1;33mInstall Starship now? [y/N]: \033[0m'
-            read -r confirm_ss
-            if [[ "$confirm_ss" =~ ^[Yy]$ ]]; then
-                curl -fsSL https://starship.rs/install.sh | sh
-            fi
-        fi
-    else
-        echo -e "\033[1;31mNeither pacman nor dnf was detected on this system.\033[0m"
-        echo -e "Missing tools: ${missing[*]}"
-    fi
+_kitty_project_widget() {
+    zle -I
+    kitty-project
+    zle reset-prompt
 }
-alias check-tools='install-tools'
+zle -N _kitty_project_widget
+bindkey "^[p" _kitty_project_widget
 
 # ── Smart Auto-run Fastfetch on Shell Launch ──
 if [[ -o interactive ]] && [[ -t 1 ]] && [[ "$TERM" != "dumb" ]] && command -v fastfetch >/dev/null 2>&1; then
@@ -634,8 +321,6 @@ if [[ -o interactive ]] && [[ -t 1 ]] && [[ "$TERM" != "dumb" ]] && command -v f
         typeset -f _kitty_setup_fastfetch_startup >/dev/null && _kitty_setup_fastfetch_startup
     fi
 fi
-# Added by Antigravity CLI installer
-export PATH="$HOME/.local/bin:$PATH"
 
 # Generated for envman. Do not edit.
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"

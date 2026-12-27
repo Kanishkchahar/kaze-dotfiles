@@ -3,7 +3,11 @@
 # Preserve explicit theme choices and pass every other option through unchanged.
 set -euo pipefail
 
-if [[ ! -x /usr/bin/amdgpu_top ]]; then
+monitor=/usr/bin/amdgpu_top
+if [[ ! -x "$monitor" ]]; then
+    monitor="$HOME/.local/lib/kitty-setup/amdgpu_top"
+fi
+if [[ ! -x "$monitor" ]]; then
     printf '%s\n' 'amdgpu_top is not installed. On Arch: sudo pacman -S amdgpu_top' >&2
     exit 127
 fi
@@ -11,9 +15,9 @@ fi
 for arg in "$@"; do
     case "$arg" in
         --dark|--dark-mode|--light|--light-mode)
-            exec /usr/bin/amdgpu_top "$@"
+            exec "$monitor" "$@"
             ;;
     esac
 done
 
-exec /usr/bin/amdgpu_top --dark "$@"
+exec "$monitor" --dark "$@"

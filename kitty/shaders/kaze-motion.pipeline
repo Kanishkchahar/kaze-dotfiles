@@ -1,0 +1,20 @@
+# Smooth cursor jumps without running a shader while the terminal is idle.
+startgroup
+    animation_start cursor-trail-move
+    animation_stop cursor-trail-stop
+    var int MOTION_BLUR_SAMPLES = 8
+    shaders cursor-trail-motion-blur
+endgroup
+
+# Briefly highlight the focused pane's edges, keeping other panes readable.
+startgroup
+    animation_start window-focus-in
+    animation_stop 240
+    animation_curve ease-out
+    animation_step 16
+    var float HIGHLIGHT_INTENSITY = 0.04
+    var float BORDER_WIDTH = 0.055
+    var float BORDER_GLOW = 0.40
+    var float INACTIVE_DIM = 1.0
+    shaders focus-highlight
+endgroup

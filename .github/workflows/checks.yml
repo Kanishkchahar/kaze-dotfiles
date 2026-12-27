@@ -1,0 +1,33 @@
+name: Kaze Dotfiles checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['archlinux:base', 'fedora:latest']
+    container: ${{ matrix.image }}
+    steps:
+      - name: Install test dependencies
+        shell: bash
+        run: |
+          if command -v pacman >/dev/null; then
+            pacman -Syu --noconfirm --needed git python kitty zsh shadow util-linux
+          else
+            dnf install -y git python3 kitty zsh shadow-utils util-linux
+          fi
+          useradd -m checker
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify configuration and test isolated installations
+        shell: bash
+        run: |
+          runuser -u checker -- ./doctor.sh --repo
+          runuser -u checker -- ./install.sh --dry-run
+          runuser -u checker -- python3 -m unittest discover -s tests -v
