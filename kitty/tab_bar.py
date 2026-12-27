@@ -233,13 +233,14 @@ def fit_title(tab, number, available):
     return title + badges
 
 
+# Alternate lighter and darker fills so the Powerline edges stay visible.
 INACTIVE_BACKGROUNDS = (
-    0x2a273f,  # Iris-tinted slate
-    0x233442,  # Pine-tinted slate
-    0x3b2a36,  # Love-tinted plum
-    0x383028,  # Gold-tinted umber
-    0x28363b,  # Foam-tinted slate
-    0x393552,  # Rosé Pine Moon overlay
+    0x60497c,  # Lavender
+    0x1d435b,  # Pine blue
+    0x74502f,  # Amber
+    0x31365b,  # Indigo
+    0x2c605b,  # Teal
+    0x5d3048,  # Dusty rose
 )
 
 

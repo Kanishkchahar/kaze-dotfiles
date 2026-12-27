@@ -10,7 +10,7 @@ Press `Ctrl+Shift+A`, release it, then press `M` or `L` to adjust opacity, `D` t
 
 New Kitty windows start at 150 columns × 37 rows. The Arch and Fedora installers provide **JetBrainsMono Nerd Font Mono**, configured at 13 pt with normal line spacing and a slashed zero. Starship uses a warm rose/gold prompt.
 
-The centered tab bar stays visible even with one tab. Shell tabs show the current folder, and tools like Codex show the app and folder together (`codex · aurora`). Open a second tab to see tab numbers. The active tab is rose, and lavender chevrons separate adjacent inactive tabs. Press `Ctrl+Shift+Alt+T` to set a custom name or clear it to restore automatic naming.
+The centered tab bar stays visible even with one tab. Shell tabs show the current folder, and tools like Codex show the app and folder together (`codex · aurora`). Open a second tab to see tab numbers. The active tab stays pink. Inactive tabs cycle through six colors by position, alternating lighter and darker shades to make the arrows easier to see. Press `Ctrl+Shift+Alt+T` to set a custom name or clear it to restore automatic naming.
 
 | Shortcut | Action |
 | --- | --- |
