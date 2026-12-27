@@ -17,12 +17,13 @@ jobs:
         shell: bash
         run: |
           if command -v pacman >/dev/null; then
-            pacman -Syu --noconfirm --needed git python kitty zsh shadow util-linux
+            pacman -Syu --noconfirm --needed git python kitty zsh shadow util-linux diffutils
           else
-            dnf install -y git python3 kitty zsh shadow-utils util-linux
+            dnf install -y git python3 kitty zsh shadow-utils util-linux diffutils /usr/bin/script
           fi
+          for tool in cmp script flock runuser; do command -v "$tool"; done
           useradd -m checker
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Verify configuration and test isolated installations

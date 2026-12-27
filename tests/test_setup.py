@@ -21,7 +21,9 @@ class Setup(unittest.TestCase):
         # Only allow local file utilities and explicit stand-ins for external tools.
         for cmd in ("bash zsh mkdir date id dirname install cmp cp mv rm find sort "
                     "tail grep touch realpath cat sha256sum cut flock head").split():
-            (self.bin / cmd).symlink_to(shutil.which(cmd))
+            executable = shutil.which(cmd)
+            self.assertIsNotNone(executable, f"Missing test dependency: {cmd}")
+            (self.bin / cmd).symlink_to(executable)
         self.env = dict(HOME=str(self.home), PATH=str(self.bin), LC_ALL="C",
                         GIT_CONFIG_NOSYSTEM="1", LOG=str(base / "calls"))
         self.stub("git", f'if [[ $1 == config ]]; then exec {shutil.which("git")} "$@"; fi\n'

@@ -18,7 +18,9 @@ class Updater(unittest.TestCase):
         self.tools.mkdir()
         for name in ("bash mktemp awk cat rm sed sleep dirname basename flock chmod date mkdir "
                      "find head tail sort cut seq uname df grep tr").split():
-            (self.tools / name).symlink_to(shutil.which(name))
+            executable = shutil.which(name)
+            self.assertIsNotNone(executable, f"Missing test dependency: {name}")
+            (self.tools / name).symlink_to(executable)
         self.env = dict(HOME=tmp.name, PATH=str(self.tools), TMPDIR=tmp.name,
                         TERM="xterm-kitty", LANG="C.UTF-8", SHELL=shutil.which("bash"))
         self.stub("tput", "echo 100")
@@ -35,7 +37,9 @@ class Updater(unittest.TestCase):
     def invoke(self, *args, tty=False, status=0, **env):
         command = [str(BIN / args[0]), *args[1:]]
         if tty:
-            command = [shutil.which("script"), "-qec", shlex.join(command), "/dev/null"]
+            script = shutil.which("script")
+            self.assertIsNotNone(script, "Missing test dependency: script")
+            command = [script, "-qec", shlex.join(command), "/dev/null"]
         result = subprocess.run(command, env={**self.env, **env}, cwd=self.home,
                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
         self.assertFalse((self.home / "unexpected").exists())
