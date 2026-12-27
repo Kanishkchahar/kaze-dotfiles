@@ -4,7 +4,9 @@
 
 ## Kitty
 
-Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. Blur is off to keep rounded corners clean on KDE Wayland. Press `Ctrl+Shift+A`, release it, then press `M` or `L` to adjust opacity, `D` to restore 92%, or `1` for a solid background.
+Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. Each pane has 20 pt of padding on the left and right. Kitty draws dividers only between split panes, leaving the outer corners and outline to the desktop compositor.
+
+Press `Ctrl+Shift+A`, release it, then press `M` or `L` to adjust opacity, `D` to restore 92%, or `1` for a solid background.
 
 New Kitty windows start at 150 columns × 37 rows. The Arch and Fedora installers provide **JetBrainsMono Nerd Font Mono**, configured at 13 pt with normal line spacing and a slashed zero. Starship uses a warm rose/gold prompt.
 
@@ -36,9 +38,9 @@ The centered tab bar stays visible even with one tab. Shell tabs show the curren
 
 ### Window controls
 
-On KDE, hold `Meta` (the Windows key) and drag with the left mouse button to move the borderless window or the right button to resize it. To restore the frame, set `hide_window_decorations no` in `~/.config/kitty/kitty.conf` and restart Kitty.
+On KDE, hold `Meta` (the Windows key) and drag with the left mouse button to move the window or the right button to resize it. To restore the title bar, set `hide_window_decorations no` in `~/.config/kitty/kitty.conf` and restart Kitty.
 
-For a permanent opacity change, edit `background_opacity` and press `Ctrl+Shift+F5`. Set `background_blur 1` and open a new Kitty instance to try native blur. KWin controls its strength and may draw a rectangular blur behind rounded corners.
+For a permanent opacity change, edit `background_opacity` and press `Ctrl+Shift+F5`. Blur is off by default because KWin can draw a rectangular blur behind rounded corners. Open a new Kitty instance after changing `background_blur`.
 
 ## Fastfetch layouts
 
