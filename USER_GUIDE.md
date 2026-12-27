@@ -38,7 +38,9 @@ The centered tab bar stays visible even with one tab. Shell tabs show the curren
 
 ### Window controls
 
-On KDE, hold `Meta` (the Windows key) and drag with the left mouse button to move the window or the right button to resize it. To restore the title bar, set `hide_window_decorations no` in `~/.config/kitty/kitty.conf` and restart Kitty.
+On KDE, drag the title bar above the tabs to move Kitty. Right-click the title bar to open the window menu, or drag an edge or corner to resize. Right-clicking in the terminal still pastes from the clipboard when the running app isn't handling mouse input.
+
+You can also hold `Meta` (the Windows key) and drag anywhere in the window with the left mouse button to move it or the right button to resize it.
 
 For a permanent opacity change, edit `background_opacity` and press `Ctrl+Shift+F5`. Blur is off by default because KWin can draw a rectangular blur behind rounded corners. Open a new Kitty instance after changing `background_blur`.
 
