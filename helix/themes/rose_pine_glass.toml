@@ -4,9 +4,6 @@
 
 inherits = "rose_pine"
 
-[palette]
-foam = "#c4a7e7"
-
 # Transparent base surfaces
 "ui.background" = {}
 "ui.background.separator" = {}
@@ -41,3 +38,6 @@ foam = "#c4a7e7"
 # Visible selection and search highlights on transparent backgrounds
 "ui.selection" = { bg = "highlight_med" }
 "ui.selection.primary" = { bg = "highlight_high" }
+
+[palette]
+foam = "#c4a7e7"

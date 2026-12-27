@@ -32,7 +32,11 @@ root = pathlib.Path('.')
 for file in [*root.glob('fastfetch/*.jsonc'), root / 'opencode/cli.json', root / 'claude/themes/kaze-nocturne.json']:
     json.loads(file.read_text())
 for file in [root / 'starship.toml', root / 'yazi/theme.toml', *root.glob('helix/**/*.toml')]:
-    tomllib.loads(file.read_text())
+    config = tomllib.loads(file.read_text())
+    if file.parent == root / 'helix/themes':
+        # A [palette] header above the UI styles silently nests them in the palette.
+        if any(key.startswith('ui.') for key in config.get('palette', {})):
+            raise ValueError(f'{file}: move UI styles above [palette]')
 plistlib.loads((root / 'bat/themes/rose-pine.tmTheme').read_bytes())
 for file in [root / 'kitty/tab_bar.py', root / 'fastfetch/media.py']:
     compile(file.read_bytes(), str(file), 'exec')
