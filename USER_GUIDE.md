@@ -4,7 +4,7 @@
 
 ## Kitty
 
-Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. Each pane has 20 pt of padding on the left and right. A single 1 px rose outline surrounds the tab bar and all panes. Splits share a thin divider.
+Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. Each pane has 20 pt of padding on the left and right. Kitty draws dividers only between split panes, leaving the outer corners and outline to the desktop compositor.
 
 Press `Ctrl+Shift+A`, release it, then press `M` or `L` to adjust opacity, `D` to restore 92%, or `1` for a solid background.
 
@@ -37,10 +37,6 @@ The centered tab bar stays visible even with one tab. Shell tabs show the curren
 | `Ctrl+Shift+A > M/L` | Increase / decrease background opacity |
 
 ### Window controls
-
-The [custom tab bar](kitty/tab_bar.py) draws the outline using Kitty’s rounded border renderer. Change `active_border_color` in `~/.config/kitty/theme.conf` to recolor the outline and active split divider. Older Kitty versions without rounded border support still show the tabs.
-
-On KDE, Kitty reads the normal window radius from [Rounded Setup](https://github.com/Kanishkchahar/kde-rounded-setup) when the tab bar loads. A `kitty` app rule takes priority. A radius of zero hides the rounded outline. For a close match, use circular corners and the same active and inactive radius. Press `Ctrl+Shift+F5` after changing the radius. Other desktops and installations without Rounded Setup use 24 px corners.
 
 On KDE, hold `Meta` (the Windows key) and drag with the left mouse button to move the window or the right button to resize it. To restore the title bar, set `hide_window_decorations no` in `~/.config/kitty/kitty.conf` and restart Kitty.
 
