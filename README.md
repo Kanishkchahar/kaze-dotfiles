@@ -2,7 +2,7 @@
 
 **A Linux development workspace for Arch and Fedora.** Press **Alt+P** in Bash or Zsh, pick a Git project, and start editing. Neovim and a shell open side by side in the project directory, with btop running in a second tab.
 
-[Install](#install) · [Gallery](#project-workspaces) · [Icons](#yoru-line) · [Shortcuts](#shortcuts) · [Restore](#restore-or-uninstall) · [User guide](USER_GUIDE.md)
+[Install](#install) · [Gallery](#project-workspaces) · [Icons](#yoru-line) · [Dolphin](#yoru-dolphin) · [Shortcuts](#shortcuts) · [Restore](#restore-or-uninstall) · [User guide](USER_GUIDE.md)
 
 ![A rounded rose frame surrounds two numbered Kitty tabs. The active Aurora tab shows Neovim beside a Zsh pane with color swatches and passing tests. The second tab is Monitor.](docs/images/workspace.png)
 
@@ -117,6 +117,12 @@ Use `nvtop` to see GPU processes and `amdgpu_top --smi` for a compact AMD view. 
 The [blue Dolphin folders](icons/Yoru-Line/64x64/places/) use the same symbols as the [Places sidebar](icons/Yoru-Line/24x24/places/). Look for the arrow on Downloads, the page on Documents, the mountains on Pictures and the play button on Videos. The [system tray](icons/Yoru-Line/24x24/status/) uses light outlines for dark panels.
 
 The installer copies the [icon theme](icons/Yoru-Line/index.theme) to `~/.local/share/icons/Yoru-Line`. To use it, choose **Yoru Line** under **KDE System Settings → Colors & Themes → Icons**. Your current selection stays in place until you switch.
+
+## Yoru Dolphin
+
+![Dolphin showing rose Places headings, a navy file area and the blue Information panel](docs/images/yoru-dolphin.png)
+
+Run `./dolphin/install.py` for the [optional Dolphin theme](dolphin/README.md), or `./install.sh --dolphin` for the full setup. Both panels are opaque and resizable. The theme keeps your folder zoom, bookmarks and window layout. See the [build dependencies and restore instructions](dolphin/README.md#install) before installing.
 
 ## Appearance
 

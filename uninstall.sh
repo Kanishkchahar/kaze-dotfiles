@@ -7,6 +7,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 AUTO_YES=false
+DOLPHIN=false
 RESTORE_BACKUP=false
 
 TARGET_HOME="${HOME:?HOME is not set}"
@@ -74,6 +75,7 @@ ${c_bold}Usage:${c_reset} ./uninstall.sh [options]
 
 ${c_bold}Options:${c_reset}
   -y, --yes           Auto-confirm uninstall without prompting
+  --dolphin           Also restore the previous Dolphin theme
   --restore-latest    Restore configurations from the newest backup archive
   -h, --help          Show this help message
 EOF
@@ -83,6 +85,7 @@ EOF
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) AUTO_YES=true ;;
+        --dolphin) DOLPHIN=true ;;
         --restore-latest) RESTORE_BACKUP=true ;;
         -h|--help) usage; exit 0 ;;
         *) fail "Unknown option: $arg"; usage; exit 2 ;;
@@ -116,6 +119,10 @@ main() {
             info "Uninstallation aborted."
             exit 0
         fi
+    fi
+
+    if "$DOLPHIN"; then
+        python3 "$SCRIPT_DIR/dolphin/install.py" --remove
     fi
 
     section "Cleaning Managed Configuration Files"

@@ -5,10 +5,12 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 TIMESTAMP="$(date +%Y%m%d_%H%M%S_%N)"
 
 AUTO_YES=false
+DOLPHIN=false
 DRY_RUN=false
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) AUTO_YES=true ;;
+        --dolphin) DOLPHIN=true ;;
         -n|--dry-run) DRY_RUN=true ;;
         -h|--help)
             cat <<EOF
@@ -19,13 +21,14 @@ Usage: ./install.sh [options]
 Options:
   -n, --dry-run  Preview changes without installing or modifying files
   -y, --yes    Proceed without interactive confirmation prompts
+      --dolphin  Also build and apply the optional KDE Dolphin theme
   -h, --help   Show this help message
 EOF
             exit 0
             ;;
         *)
             echo "Unknown option: $arg" >&2
-            echo "Usage: ./install.sh [-n|--dry-run] [-y|--yes]" >&2
+            echo "Usage: ./install.sh [-n|--dry-run] [-y|--yes] [--dolphin]" >&2
             exit 2
             ;;
     esac
@@ -286,6 +289,12 @@ else
 fi
 if ! "$DRY_RUN" && command -v kbuildsycoca6 >/dev/null 2>&1; then
     kbuildsycoca6 --noincremental >/dev/null 2>&1 || warn "Could not refresh KDE's icon cache."
+fi
+
+if "$DOLPHIN"; then
+    dolphin_args=()
+    if "$DRY_RUN"; then dolphin_args+=(--dry-run); fi
+    python3 "$SCRIPT_DIR/dolphin/install.py" "${dolphin_args[@]}"
 fi
 
 for file in "$SCRIPT_DIR"/bin/*; do

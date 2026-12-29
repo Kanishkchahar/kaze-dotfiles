@@ -39,7 +39,7 @@ class Setup(unittest.TestCase):
         self.repo.mkdir()
         for name in ("install.sh", "uninstall.sh", ".gitconfig", ".bashrc", ".zshrc"):
             shutil.copy(ROOT / name, self.repo)
-        for name in ("bin", "shell", "kitty", "bat", "claude", "codex", "lazygit", "yazi"):
+        for name in ("bin", "shell", "dolphin", "kitty", "bat", "claude", "codex", "lazygit", "yazi"):
             shutil.copytree(ROOT / name, self.repo / name)
         relative = Path("icons/Yoru-Line/index.theme")
         (self.repo / relative).parent.mkdir(parents=True)
@@ -61,6 +61,8 @@ class Setup(unittest.TestCase):
         result = self.invoke("install.sh", "--yes", "--dry-run")
         self.assertIn("kitty-project", result)
         self.assertIn("Would ask", result)
+        self.assertNotIn("YoruPlaces", result)
+        self.assertIn("YoruPlaces", self.invoke("install.sh", "--dry-run", "--dolphin"))
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertFalse(Path(self.env["LOG"]).exists())
 
