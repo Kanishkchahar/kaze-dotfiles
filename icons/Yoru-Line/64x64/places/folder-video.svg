@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="tab" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#439DEB"/>
+      <stop offset="1" stop-color="#155CB8"/>
+    </linearGradient>
+    <linearGradient id="cover" x1=".22" y1="0" x2=".45" y2="1">
+      <stop stop-color="#5CC4FF"/>
+      <stop offset=".35" stop-color="#299CF1"/>
+      <stop offset="1" stop-color="#1668D8"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#B0E4FF"/>
+      <stop offset="1" stop-color="#3078CB" stop-opacity=".25"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#tab)" d="M19 53V22a8 8 0 0 1 8-8h24c6 0 7 7 13 7h37a8 8 0 0 1 8 8v24Z"/>
+  <rect x="25" y="29" width="78" height="32" rx="5" fill="#D8F0FF"/>
+  <path fill="#0B2F65" opacity=".5" d="M14 75h100v31a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10Z"/>
+  <path fill="url(#cover)" stroke="url(#edge)" stroke-width="1.2" d="M14 51a10 10 0 0 1 10-10h22c8 0 9-7 17-7h41a10 10 0 0 1 10 10v60a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10Z"/>
+  <g stroke="#F5FBFF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="41" y="55" width="46" height="38" rx="8"/>
+    <path d="M59 65 73 74 59 83Z" fill="#F5FBFF" stroke-width="3"/>
+  </g>
+</svg>

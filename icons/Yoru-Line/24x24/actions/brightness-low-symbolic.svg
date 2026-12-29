@@ -1,23 +1,11 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_3017_1348)">
-<mask id="mask0_3017_1348" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-<path d="M24 0H0V24H24V0Z" fill="white"/>
-</mask>
-<g mask="url(#mask0_3017_1348)">
-<path d="M12 5V4" stroke="#DDDDDD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M12 20V19" stroke="#DDDDDD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M16.9497 7.05025L17.6568 6.34314" stroke="#DDDDDD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M6 17.7071L6.70711 17" stroke="#DDDDDD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M7.05037 7.05025L6.34326 6.34314" stroke="#DDDDDD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M17.7071 17.7071L17 17" stroke="#DDDDDD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M5 12H4" stroke="#DDDDDD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M20 12H19" stroke="#DDDDDD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16Z" stroke="#DDDDDD" stroke-width="1.2"/>
-</g>
-</g>
-<defs>
-<clipPath id="clip0_3017_1348">
-<rect width="24" height="24" fill="white"/>
-</clipPath>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#DDDDDD">
+  <path d="M11.4 5L11.4 4C11.4 3.67 11.67 3.4 12 3.4C12.33 3.4 12.6 3.67 12.6 4L12.6 5C12.6 5.33 12.33 5.6 12 5.6C11.67 5.6 11.4 5.33 11.4 5Z"/>
+  <path d="M11.4 20L11.4 19C11.4 18.67 11.67 18.4 12 18.4C12.33 18.4 12.6 18.67 12.6 19L12.6 20C12.6 20.33 12.33 20.6 12 20.6C11.67 20.6 11.4 20.33 11.4 20Z"/>
+  <path d="M16.53 6.63L17.23 5.92C17.47 5.68 17.85 5.68 18.08 5.92C18.32 6.15 18.32 6.53 18.08 6.77L17.37 7.47C17.14 7.71 16.76 7.71 16.53 7.47C16.29 7.24 16.29 6.86 16.53 6.63Z"/>
+  <path d="M5.58 17.28L6.28 16.58C6.52 16.34 6.9 16.34 7.13 16.58C7.37 16.81 7.37 17.19 7.13 17.42L6.42 18.13C6.19 18.37 5.81 18.37 5.58 18.13C5.34 17.9 5.34 17.52 5.58 17.28Z"/>
+  <path d="M6.63 7.47L5.92 6.77C5.68 6.53 5.68 6.15 5.92 5.92C6.15 5.68 6.53 5.68 6.77 5.92L7.47 6.63C7.71 6.86 7.71 7.24 7.47 7.47C7.24 7.71 6.86 7.71 6.63 7.47Z"/>
+  <path d="M17.28 18.13L16.58 17.42C16.34 17.19 16.34 16.81 16.58 16.58C16.81 16.34 17.19 16.34 17.42 16.58L18.13 17.28C18.37 17.52 18.37 17.9 18.13 18.13C17.9 18.37 17.52 18.37 17.28 18.13Z"/>
+  <path d="M5 12.6L4 12.6C3.67 12.6 3.4 12.33 3.4 12C3.4 11.67 3.67 11.4 4 11.4L5 11.4C5.33 11.4 5.6 11.67 5.6 12C5.6 12.33 5.33 12.6 5 12.6Z"/>
+  <path d="M20 12.6L19 12.6C18.67 12.6 18.4 12.33 18.4 12C18.4 11.67 18.67 11.4 19 11.4L20 11.4C20.33 11.4 20.6 11.67 20.6 12C20.6 12.33 20.33 12.6 20 12.6Z"/>
+  <path d="M12 15.4C13.96 15.4 15.4 13.96 15.4 12C15.4 10.04 13.96 8.6 12 8.6C10.04 8.6 8.6 10.04 8.6 12C8.6 13.96 10.04 15.4 12 15.4ZM12 16.6C9.54 16.6 7.4 14.46 7.4 12C7.4 9.54 9.54 7.4 12 7.4C14.46 7.4 16.6 9.54 16.6 12C16.6 14.46 14.46 16.6 12 16.6Z"/>
 </svg>

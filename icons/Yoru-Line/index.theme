@@ -3,11 +3,11 @@ Name=Yoru Line
 Comment=Yoru Line icons for dark desktops with Breeze and Hicolor fallbacks
 Inherits=breeze,hicolor
 
-Example=x-directory-normal
+Example=folder-documents
 
 FollowsColorScheme=true
 
-Directories=64x64/actions,64x64/apps,64x64/places,64x64/devices,64x64/mimetypes,24x24/places,24x24/status,24x24/devices,24x24/actions,24x24/categories,24x24/preferences
+Directories=64x64/actions,64x64/apps,64x64/places,64x64/devices,64x64/mimetypes,24x24/places,24x24/status,24x24/devices,24x24/actions,24x24/categories,24x24/preferences,24x24/apps
 
 [64x64/actions]
 Context=Actions
@@ -70,6 +70,11 @@ Size=24
 Type=Fixed
 
 [24x24/preferences]
+Context=Applications
+Size=24
+Type=Fixed
+
+[24x24/apps]
 Context=Applications
 Size=24
 Type=Fixed

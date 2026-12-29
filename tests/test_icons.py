@@ -34,6 +34,41 @@ class IconTheme(unittest.TestCase):
                             refs.add(value[1:])
                 self.assertEqual(refs.difference(ids), set())
 
+    def test_theme_index(self):
+        index = configparser.ConfigParser(interpolation=None)
+        index.read(THEME / "index.theme", encoding="utf-8")
+        theme = index["Icon Theme"]
+        directories = set(theme["Directories"].split(","))
+        svg_dirs = {p.parent.relative_to(THEME).as_posix() for p in THEME.rglob("*.svg")}
+        self.assertFalse(svg_dirs - directories, "SVG directory missing from theme index")
+        self.assertTrue(any(
+            (THEME / directory / (theme["Example"] + ".svg")).is_file()
+            for directory in directories
+        ))
+        for directory in directories:
+            self.assertTrue((THEME / directory).is_dir())
+            self.assertIn(directory, index)
+            self.assertEqual(index.getint(directory, "Size"), int(directory.split("x")[0]))
+
+    def test_dolphin_places(self):
+        families = (
+            ("download", "downloads"),
+            ("documents",),
+            ("pictures", "picture", "images", "image"),
+            ("videos", "video"),
+        )
+        for directory, suffix in (
+            ("24x24/places", ""), ("24x24/places", "-symbolic"), ("64x64/places", ""),
+        ):
+            with self.subTest(directory=directory, suffix=suffix):
+                designs = set()
+                for names in families:
+                    files = [THEME / directory / f"folder-{n}{suffix}.svg" for n in names]
+                    versions = {file.read_bytes() for file in files}
+                    self.assertEqual(len(versions), 1, f"Aliases disagree for {names}")
+                    designs.update(versions)
+                self.assertEqual(len(designs), len(families))
+
     def test_launcher_categories(self):
         index = configparser.ConfigParser(interpolation=None)
         index.read(THEME / "index.theme", encoding="utf-8")
@@ -44,10 +79,10 @@ class IconTheme(unittest.TestCase):
 
         categories = (
             "all", "development", "education", "games", "graphics", "internet",
-            "multimedia", "network", "office", "other", "system", "utilities",
+            "multimedia", "network", "office", "other", "science", "system", "toys", "utilities",
         )
         names = [f"applications-{category}" for category in categories]
-        names.extend(("help-about", "help-about-symbolic"))
+        names.append("help-about")
         for name in names:
             with self.subTest(icon=name):
                 file = THEME / directory / f"{name}.svg"
@@ -61,12 +96,17 @@ class IconTheme(unittest.TestCase):
                 for node in icon.iter():
                     self.assertIn(node.get("fill"), (None, "none", "white", "#DDDDDD"))
 
-    def test_symbolic_close_button(self):
-        # GTK's symbolic renderer can discard strokes. The X needs a filled outline.
-        root = ET.parse(THEME / "24x24/actions/window-close-symbolic.svg").getroot()
-        paths = root.findall(f".//{SVG}path")
-        self.assertTrue(any(
-            path.get("fill", root.get("fill", "black")) not in ("none", "transparent")
-            and path.get("d", "").strip().lower().endswith("z")
-            for path in paths
-        ))
+    def test_symbolic_outlines(self):
+        # GTK recolors the fill of symbolic SVGs and can discard their strokes.
+        small = THEME / "24x24"
+        for name in ("actions/window-close", "categories/help-about", "categories/x",
+                     "categories/office-calendar", "categories/accessories-text-editor"):
+            self.assertTrue((small / f"{name}-symbolic.svg").is_file(), name)
+        for file in small.rglob("*-symbolic.svg"):
+            with self.subTest(icon=file.relative_to(THEME)):
+                root = ET.parse(file).getroot()
+                paths = root.findall(f".//{SVG}path")
+                self.assertTrue(paths)
+                for path in paths:
+                    self.assertNotIn(path.get("fill", root.get("fill")), (None, "none", "transparent"))
+                    self.assertTrue(path.get("d", "").strip().lower().endswith("z"))
