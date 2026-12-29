@@ -125,9 +125,9 @@ The installer copies the [icon theme](icons/Yoru-Line/index.theme) to `~/.local/
 
 ## Yoru Dolphin
 
-![Dolphin showing rose Places headings, a dark violet file area and a purple Information panel](docs/images/yoru-dolphin.png)
+![Dolphin with lavender folders, borderless breadcrumbs and two columns of file details](docs/images/yoru-dolphin.png)
 
-Run `./dolphin/install.py` for the [Dolphin theme](dolphin/README.md) alone, or `./install.sh --all` for the full setup. Both panels are opaque and resizable. The theme keeps your folder zoom, bookmarks and window layout. See the [build dependencies and restore instructions](dolphin/README.md#install) before installing.
+Run `./dolphin/install.py` for the [Dolphin theme](dolphin/README.md) alone, or `./install.sh --all` for the full setup. With Yoru Line selected, Dolphin uses lavender folders while other apps keep the blue ones. Both panels are opaque and resizable. The theme keeps your folder zoom, bookmarks and window layout. See the [build dependencies and restore instructions](dolphin/README.md#install) before installing.
 
 ## Appearance
 
