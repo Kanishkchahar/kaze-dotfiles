@@ -112,7 +112,9 @@ Use `nvtop` to see GPU processes and `amdgpu_top --smi` for a compact AMD view. 
 
 ## Yoru Line
 
-![Twenty Yoru Line icons including a terminal, Dolphin, creative apps, folders, headphones and a gamepad](docs/images/yoru-line.png)
+![Yoru Line preview showing Dolphin’s Places sidebar beside blue Downloads, Documents, Pictures and Videos folders, with app and system tray icons below](docs/images/yoru-line.png)
+
+The [blue Dolphin folders](icons/Yoru-Line/64x64/places/) use the same symbols as the [Places sidebar](icons/Yoru-Line/24x24/places/). Look for the arrow on Downloads, the page on Documents, the mountains on Pictures and the play button on Videos. The [system tray](icons/Yoru-Line/24x24/status/) uses light outlines for dark panels.
 
 The installer copies the [icon theme](icons/Yoru-Line/index.theme) to `~/.local/share/icons/Yoru-Line`. To use it, choose **Yoru Line** under **KDE System Settings → Colors & Themes → Icons**. Your current selection stays in place until you switch.
 
@@ -127,7 +129,7 @@ Already use an AI coding tool? Yoru supplies [Codex syntax colors](bat/themes/ro
 <details>
 <summary>About the screenshots</summary>
 
-The terminal screenshots use Kitty with the Aurora sample project, 15 pt type and a solid background for readability. The installed defaults are 13 pt and 92% opacity. The pickers use expanded layouts, and the project list shows folder names only. The Fastfetch preview hides the network address. The icon grid uses artwork from [Yoru Line](icons/Yoru-Line/64x64/).
+The terminal screenshots use Kitty with the Aurora sample project, 15 pt type and a solid background for readability. The installed defaults are 13 pt and 92% opacity. The pickers use expanded layouts, and the project list shows folder names only. The Fastfetch preview hides the network address. The Yoru Line preview is a mockup rendered from the [theme’s SVG files](icons/Yoru-Line/).
 
 </details>
 
