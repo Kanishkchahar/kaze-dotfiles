@@ -12,7 +12,7 @@ for arg in "$@"; do
         -n|--dry-run) DRY_RUN=true ;;
         -h|--help)
             cat <<EOF
-Kaze Dotfiles Installer
+Yoru Dotfiles Installer
 
 Usage: ./install.sh [options]
 
@@ -152,7 +152,7 @@ else
     fail "Unsupported system. This installer supports Arch (pacman) and Fedora (dnf)."
 fi
 
-printf '\nKaze Dotfiles for %s (%s via %s)\n\n' "$TARGET_USER" "$DISTRO" "$PM"
+printf '\nYoru Dotfiles for %s (%s via %s)\n\n' "$TARGET_USER" "$DISTRO" "$PM"
 
 if "$DRY_RUN"; then
     info "Dry run. No changes will be made."
@@ -274,10 +274,10 @@ while IFS= read -r -d '' file; do
     deploy "$file" "$TARGET_HOME/.config/kitty/$rel"
 done < <(find "$SCRIPT_DIR/kitty" -type f ! -path '*/backup-*' ! -path '*/__pycache__/*' -print0)
 
-# Keep the existing theme ID so KDE and GTK retain the selection.
-icon_theme=Kaze-dark
+# Install the icon pack without changing the current desktop theme selection.
+icon_theme=Yoru-Line
 if "$DRY_RUN"; then
-    info "Would sync icon theme: Kaze Nocturne ($icon_theme)"
+    info "Would sync icon theme: Yoru Line ($icon_theme)"
 else
     while IFS= read -r -d '' file; do
         rel="${file#"$SCRIPT_DIR/icons/$icon_theme/"}"
@@ -398,5 +398,5 @@ if "$DRY_RUN"; then
     success "Dry run complete. No changes made."
     exit 0
 fi
-success "Kaze Dotfiles installed. Open Kitty or start a new shell to load the configs."
+success "Yoru Dotfiles installed. Open Kitty or start a new shell to load the configs."
 info "Backups of replaced config files are in $BACKUP_DIR (if any were needed)."

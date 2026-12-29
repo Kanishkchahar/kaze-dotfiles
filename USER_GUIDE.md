@@ -1,6 +1,6 @@
-# Kaze Dotfiles · Quick reference
+# Yoru Dotfiles · Quick reference
 
-[Preview the workspace and install Kaze](README.md#install) on Arch Linux or Fedora. Run `./install.sh --dry-run` from the checkout to see what would change. The installer offers to change your login shell to Zsh. Use `--yes` only if you want to accept all prompts. Backups live in `~/.config/kitty-setup-backups/`.
+[Preview the workspace and install Yoru](README.md#install) on Arch Linux or Fedora. Run `./install.sh --dry-run` from the checkout to see what would change. The installer offers to change your login shell to Zsh. Use `--yes` only if you want to accept all prompts. Backups live in `~/.config/kitty-setup-backups/`.
 
 ## Kitty
 
@@ -91,7 +91,7 @@ Run `amdgpu_top` for the full interface or `amdgpu_top --smi` for a compact view
 
 ## KDE Icon Theme
 
-The installer deploys **Kaze Nocturne** under its original ID at `~/.local/share/icons/Kaze-dark`. It includes matching headphone artwork for Bluetooth headset devices such as Cosmobuds.
+The installer deploys **Yoru Line** to `~/.local/share/icons/Yoru-Line`. It includes matching headphone artwork for Bluetooth headset devices such as Cosmobuds.
 
 ## Theme & Transparency
 

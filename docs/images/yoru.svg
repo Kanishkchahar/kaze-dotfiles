@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 390" width="1600" height="390" role="img" aria-labelledby="title desc">
-  <title id="title">Kaze Dotfiles</title>
+  <title id="title">Yoru Dotfiles</title>
   <desc id="desc">A terminal prompt beside a rose moon above windswept violet hills. Linux workspaces for Arch and Fedora.</desc>
   <defs>
     <linearGradient id="sky" x2="1" y2=".2">
@@ -58,7 +58,7 @@
     <use xlink:href="#grove" transform="translate(1480 294) scale(1.35)"/>
     <g font-family="Inter, DejaVu Sans, sans-serif">
       <path d="M102 144L146 179 102 214M158 215H201" stroke="#ebbcba" stroke-width="16" fill="none" stroke-linejoin="round"/>
-      <text x="233" y="218" font-size="120" letter-spacing="-6" font-weight="800" fill="#fff7f4">Kaze<tspan dx="30" font-size="112" letter-spacing="-5" font-weight="400" fill="#d5bee9">Dotfiles</tspan></text>
+      <text x="233" y="218" font-size="120" letter-spacing="-6" font-weight="800" fill="#fff7f4">Yoru<tspan dx="30" font-size="112" letter-spacing="-5" font-weight="400" fill="#d5bee9">Dotfiles</tspan></text>
       <text x="104" y="285" font-family="DejaVu Sans Mono, monospace" font-size="26" letter-spacing="4" fill="#e9c6c8">ARCH LINUX  /  FEDORA</text>
     </g>
   </g>

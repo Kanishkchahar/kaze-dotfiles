@@ -41,7 +41,7 @@ class Setup(unittest.TestCase):
             shutil.copy(ROOT / name, self.repo)
         for name in ("bin", "shell", "kitty", "bat", "claude", "codex", "lazygit", "yazi"):
             shutil.copytree(ROOT / name, self.repo / name)
-        relative = Path("icons/Kaze-dark/index.theme")
+        relative = Path("icons/Yoru-Line/index.theme")
         (self.repo / relative).parent.mkdir(parents=True)
         shutil.copy(ROOT / relative, self.repo / relative)
 
@@ -149,8 +149,8 @@ class Setup(unittest.TestCase):
         self.assertIn("sudo " + pm, log)
         self.assertEqual((self.home / ".local/bin/update").exists(), pm == "pacman")
         icons = self.home / ".local/share/icons"
-        self.assertEqual([p.name for p in icons.iterdir()], ["Kaze-dark"])
-        self.assertIn("Name=Kaze Nocturne", (icons / "Kaze-dark/index.theme").read_text())
+        self.assertEqual([p.name for p in icons.iterdir()], ["Yoru-Line"])
+        self.assertIn("Name=Yoru Line", (icons / "Yoru-Line/index.theme").read_text())
         for theme in (".config/yazi/theme.toml", ".config/lazygit/config.yml",
                       ".claude/themes/kaze-nocturne.json", ".codex/themes/kaze-nocturne.tmTheme"):
             self.assertTrue((self.home / theme).is_file())

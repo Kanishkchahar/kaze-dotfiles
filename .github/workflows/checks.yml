@@ -1,4 +1,4 @@
-name: Kaze Dotfiles checks
+name: Yoru Dotfiles checks
 on: [push, pull_request]
 permissions:
   contents: read

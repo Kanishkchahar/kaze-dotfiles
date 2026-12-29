@@ -1,6 +1,6 @@
 [Icon Theme]
-Name=Kaze Nocturne
-Comment=Kaze dark icons with Breeze and Hicolor fallbacks
+Name=Yoru Line
+Comment=Yoru Line icons for dark desktops with Breeze and Hicolor fallbacks
 Inherits=breeze,hicolor
 
 Example=x-directory-normal

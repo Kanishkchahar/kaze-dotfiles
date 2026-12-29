@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════
-#  KAZE DOTFILES UNINSTALLER
+#  YORU DOTFILES UNINSTALLER
 #  Safe, clean uninstaller that removes only repo-managed configuration files
 # ═══════════════════════════════════════════════════════════════════════════
 set -euo pipefail
@@ -68,7 +68,7 @@ restore_backup() {
 
 usage() {
     cat <<EOF
-${c_bold}Kaze Dotfiles Uninstaller${c_reset}
+${c_bold}Yoru Dotfiles Uninstaller${c_reset}
 
 ${c_bold}Usage:${c_reset} ./uninstall.sh [options]
 
@@ -91,7 +91,7 @@ done
 
 main() {
     printf "\n${c_bold}${c_red}╭──────────────────────────────────────────────────────────╮${c_reset}\n"
-    printf "${c_bold}${c_red}│                KAZE DOTFILES UNINSTALLER                 │${c_reset}\n"
+    printf "${c_bold}${c_red}│                YORU DOTFILES UNINSTALLER                 │${c_reset}\n"
     printf "${c_bold}${c_red}╰──────────────────────────────────────────────────────────╯${c_reset}\n\n"
 
     if (( EUID == 0 )); then

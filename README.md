@@ -1,20 +1,20 @@
-# ![Kaze Dotfiles for Arch Linux and Fedora](docs/images/kaze.svg)
+# ![Yoru Dotfiles for Arch Linux and Fedora](docs/images/yoru.svg)
 
 **A Linux development workspace for Arch and Fedora.** Press **Alt+P** in Bash or Zsh, pick a Git project, and start editing. Neovim and a shell open side by side in the project directory, with btop running in a second tab.
 
-[Install](#install) · [Gallery](#project-workspaces) · [Icons](#kaze-nocturne) · [Shortcuts](#shortcuts) · [Restore](#restore-or-uninstall) · [User guide](USER_GUIDE.md)
+[Install](#install) · [Gallery](#project-workspaces) · [Icons](#yoru-line) · [Shortcuts](#shortcuts) · [Restore](#restore-or-uninstall) · [User guide](USER_GUIDE.md)
 
 ![A rounded rose frame surrounds two numbered Kitty tabs. The active Aurora tab shows Neovim beside a Zsh pane with color swatches and passing tests. The second tab is Monitor.](docs/images/workspace.png)
 
-Kaze brings the same charcoal background and Rosé Pine colors to your prompt, editors, file previews, and Git diffs. Kitty and tmux both use H/J/K/L for pane navigation. On KDE Plasma, you can carry the look onto the desktop with Kaze Nocturne icons.
+Yoru brings the same charcoal background and Rosé Pine colors to your prompt, editors, file previews, and Git diffs. Kitty and tmux both use H/J/K/L for pane navigation. On KDE Plasma, you can carry the look onto the desktop with Yoru Line icons.
 
 ## Install
 
 With Git installed, run the preview as your regular user.
 
 ```sh
-git clone https://github.com/Kanishkchahar/kaze-dotfiles.git
-cd kaze-dotfiles
+git clone https://github.com/Kanishkchahar/yoru-dotfiles.git
+cd yoru-dotfiles
 ./install.sh --dry-run
 ```
 
@@ -39,9 +39,9 @@ Both distributions get Kitty, Bash and Zsh configs, Starship, tmux, Neovim, Heli
 <details>
 <summary>Existing installations and personal settings</summary>
 
-Kaze was previously called `kitty`. The original `kitty-setup` directories still hold shell helpers, backup files and install records. Keep those paths in place when updating.
+Yoru was previously called Kaze and originally shipped as `kitty`. The original `kitty-setup` directories still hold shell helpers, backup files and install records. Keep those paths in place when updating.
 
-The installer adds Git settings through a separate include. It keeps personal Lazygit configs and upgrades unmodified copies installed by Kaze. If it finds Codex, it adds a [scroll speed](USER_GUIDE.md#scrolling) only when none is set. It leaves Claude’s settings file alone and deploys the [OpenCode CLI config](opencode/cli.json) through the regular backup and replacement process.
+The installer adds Git settings through a separate include. It keeps personal Lazygit configs and upgrades unmodified copies installed by Yoru. If it finds Codex, it adds a [scroll speed](USER_GUIDE.md#scrolling) only when none is set. It leaves Claude’s settings file alone and deploys the [OpenCode CLI config](opencode/cli.json) through the regular backup and replacement process.
 
 Use `./install.sh --yes` only to accept all installer prompts automatically. For personal changes that should survive a reinstall, edit the source files in your clone as well.
 
@@ -110,11 +110,11 @@ Run `update` to open the maintenance menu. Use `update --list` to check Arch, AU
 
 Use `nvtop` to see GPU processes and `amdgpu_top --smi` for a compact AMD view. See the [Arch guide](USER_GUIDE.md#arch-updates) for controls and update options.
 
-## Kaze Nocturne
+## Yoru Line
 
-![Twenty Kaze Nocturne icons including a terminal, Dolphin, creative apps, folders, headphones and a gamepad](docs/images/nocturne.png)
+![Twenty Yoru Line icons including a terminal, Dolphin, creative apps, folders, headphones and a gamepad](docs/images/yoru-line.png)
 
-The installer copies the [icon theme](icons/Kaze-dark/index.theme) to `~/.local/share/icons/Kaze-dark`. To use it, choose **Kaze Nocturne** under **KDE System Settings → Colors & Themes → Icons**. Your current selection stays in place until you switch.
+The installer copies the [icon theme](icons/Yoru-Line/index.theme) to `~/.local/share/icons/Yoru-Line`. To use it, choose **Yoru Line** under **KDE System Settings → Colors & Themes → Icons**. Your current selection stays in place until you switch.
 
 ## Appearance
 
@@ -122,12 +122,12 @@ The installer copies the [icon theme](icons/Kaze-dark/index.theme) to `~/.local/
 
 [Kitty](kitty/kitty.conf) uses JetBrainsMono Nerd Font Mono at 13 pt, a **92% opaque** charcoal background and the desktop’s title bar. Panes have 20 pt of side padding and a thin divider between splits. Blur is off to keep rounded corners clean on KDE. See [window controls](USER_GUIDE.md#window-controls) for opacity and movement. Edit the [terminal colors](kitty/theme.conf), [tab labels](kitty/tab_bar.py), [Starship prompt](starship.toml) or [shell colors](shell/colors.sh) independently.
 
-Already use an AI coding tool? Kaze supplies [Codex syntax colors](bat/themes/rose-pine.tmTheme), a [Claude Code theme](claude/themes/kaze-nocturne.json) and [OpenCode system colors](opencode/cli.json). Install the clients separately and follow the [theme selection guide](USER_GUIDE.md#matching-other-terminal-tools).
+Already use an AI coding tool? Yoru supplies [Codex syntax colors](bat/themes/rose-pine.tmTheme), a [Claude Code theme](claude/themes/kaze-nocturne.json) and [OpenCode system colors](opencode/cli.json). Install the clients separately and follow the [theme selection guide](USER_GUIDE.md#matching-other-terminal-tools).
 
 <details>
 <summary>About the screenshots</summary>
 
-The terminal screenshots use Kitty with the Aurora sample project, 15 pt type and a solid background for readability. The installed defaults are 13 pt and 92% opacity. The pickers use expanded layouts, and the project list shows folder names only. The Fastfetch preview hides the network address. The icon grid uses artwork from [Kaze Nocturne](icons/Kaze-dark/64x64/).
+The terminal screenshots use Kitty with the Aurora sample project, 15 pt type and a solid background for readability. The installed defaults are 13 pt and 92% opacity. The pickers use expanded layouts, and the project list shows folder names only. The Fastfetch preview hides the network address. The icon grid uses artwork from [Yoru Line](icons/Yoru-Line/64x64/).
 
 </details>
 

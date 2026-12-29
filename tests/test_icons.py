@@ -1,4 +1,4 @@
-"""Validate Kaze icons without requiring a running Plasma session."""
+"""Validate Yoru Line icons without requiring a running Plasma session."""
 import configparser
 import re
 import unittest
@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
-THEME = Path(__file__).resolve().parents[1] / "icons" / "Kaze-dark"
+THEME = Path(__file__).resolve().parents[1] / "icons" / "Yoru-Line"
 SVG = "{http://www.w3.org/2000/svg}"
 HREF = ("href", "{http://www.w3.org/1999/xlink}href")
 

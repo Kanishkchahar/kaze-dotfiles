@@ -1,5 +1,5 @@
 # ~/.gitconfig — Git configuration with delta integration
-# Deployed by the Kaze Dotfiles installer
+# Deployed by the Yoru Dotfiles installer
 
 [core]
     pager = delta
