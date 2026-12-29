@@ -46,9 +46,11 @@ class IconTheme(unittest.TestCase):
             "all", "development", "education", "games", "graphics", "internet",
             "multimedia", "network", "office", "other", "system", "utilities",
         )
-        for category in categories:
-            with self.subTest(category=category):
-                file = THEME / directory / f"applications-{category}.svg"
+        names = [f"applications-{category}" for category in categories]
+        names.extend(("help-about", "help-about-symbolic"))
+        for name in names:
+            with self.subTest(icon=name):
+                file = THEME / directory / f"{name}.svg"
                 icon = ET.parse(file).getroot()
                 self.assertEqual(icon.get("viewBox"), "0 0 24 24")
                 # The existing All icon uses white inside its clipping mask.
@@ -58,3 +60,13 @@ class IconTheme(unittest.TestCase):
                 self.assertEqual(widths, {"1.2"})
                 for node in icon.iter():
                     self.assertIn(node.get("fill"), (None, "none", "white", "#DDDDDD"))
+
+    def test_symbolic_close_button(self):
+        # GTK's symbolic renderer can discard strokes. The X needs a filled outline.
+        root = ET.parse(THEME / "24x24/actions/window-close-symbolic.svg").getroot()
+        paths = root.findall(f".//{SVG}path")
+        self.assertTrue(any(
+            path.get("fill", root.get("fill", "black")) not in ("none", "transparent")
+            and path.get("d", "").strip().lower().endswith("z")
+            for path in paths
+        ))
