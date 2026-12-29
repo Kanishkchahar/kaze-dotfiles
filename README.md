@@ -10,7 +10,7 @@ Yoru brings the same charcoal background and Rosé Pine colors to your prompt, e
 
 ## Install
 
-On Arch or Fedora with KDE Plasma 6, run **`./install.sh --all`** from this checkout as your regular user. This installs the terminal and editor setup, selects Yoru Line as the desktop icon theme, builds and applies Yoru Dolphin, and installs the [Media Card widget](plasma-media-card/). It uses the components and dependencies listed in this repository. It leaves your Plasma layout, wallpaper and desktop effects alone.
+On Arch or Fedora with KDE Plasma 6, run **`./install.sh --all`** from this checkout as your regular user. This installs the terminal and editor setup, selects Yoru Line as the desktop icon theme, and builds and applies Yoru Dolphin. It uses the components and dependencies listed in this repository. It leaves your Plasma layout, wallpaper and desktop effects alone.
 
 To get a fresh copy and preview the full setup, run
 
@@ -27,7 +27,7 @@ cd yoru-dotfiles
 ./install.sh --all
 ```
 
-Reopen Dolphin after installation. Sign out and back in if the installer adds a Qt plugin path. You can place Media Card from **Add Widgets**. The installer keeps any customized copy of this widget.
+Reopen Dolphin after installation. Sign out and back in if the installer adds a Qt plugin path.
 
 Use `./install.sh` for the terminal setup and icon files alone. Use `./install.sh --dolphin` to include Dolphin while keeping the current desktop icon selection. Append `--dry-run` to any of these commands to preview changes.
 

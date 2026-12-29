@@ -23,7 +23,7 @@ Usage: ./install.sh [options]
 Options:
   -n, --dry-run  Preview changes without installing or modifying files
   -y, --yes    Proceed without interactive confirmation prompts
-      --all      Set up the dotfiles, apply Yoru Line and Dolphin, install Media Card
+      --all      Set up the dotfiles and apply Yoru Line and Yoru Dolphin
       --dolphin  Also build and apply the optional KDE Dolphin theme
   -h, --help   Show this help message
 EOF
@@ -187,7 +187,6 @@ if [[ "$PM" == "pacman" ]]; then
     if "$DOLPHIN"; then
         packages+=(dolphin breeze breeze-icons pkgconf qt6-base kio kconfig kcoreaddons)
     fi
-    if "$ALL"; then packages+=(qt6-5compat); fi
     missing_packages=()
     for pkg in "${packages[@]}"; do
         if [[ "$pkg" == amdgpu_top && -x "$TARGET_HOME/.local/lib/kitty-setup/amdgpu_top" ]]; then
@@ -231,7 +230,6 @@ elif [[ "$PM" == "dnf" ]]; then
         packages+=(dolphin plasma-breeze-qt6 gcc-c++ pkgconf-pkg-config qt6-qtbase-devel
                    kf6-kio-devel kf6-kcoreaddons-devel kf6-kconfig)
     fi
-    if "$ALL"; then packages+=(qt6-qt5compat); fi
     missing_packages=()
     for pkg in "${packages[@]}"; do
         if ! rpm -q "$pkg" >/dev/null 2>&1; then
@@ -325,30 +323,7 @@ if "$DOLPHIN"; then
     fi
 fi
 
-install_media_card() {
-    local dest="$data_home/plasma/plasmoids/local.media.card" file record
-    local files=(metadata.json contents/ui/main.qml)
-    # Keep a locally customized widget intact as a unit.
-    for file in "${files[@]}"; do
-        record="$STATE_ROOT/files/${dest#"$TARGET_HOME"/}/$file"
-        if [[ ! -L "$dest/$file" ]]; then
-            [[ -e "$dest/$file" ]] || continue
-            cmp -s "$SCRIPT_DIR/plasma-media-card/$file" "$dest/$file" && continue
-            if [[ -f "$record" && "$(sha256sum < "$dest/$file")" == "$(cat "$record")" ]]; then
-                continue
-            fi
-        fi
-        warn "Keeping your customized Media Card at $dest"
-        return
-    done
-    for file in "${files[@]}"; do
-        deploy "$SCRIPT_DIR/plasma-media-card/$file" "$dest/$file"
-    done
-    if ! "$DRY_RUN"; then info "Media Card is available in Plasma's Add Widgets menu."; fi
-}
-
 if "$ALL"; then
-    install_media_card
     if "$DRY_RUN"; then
         info "Would select Yoru Line as the KDE icon theme."
     else

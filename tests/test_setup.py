@@ -39,7 +39,7 @@ class Setup(unittest.TestCase):
         self.repo.mkdir()
         for name in ("install.sh", "uninstall.sh", ".gitconfig", ".bashrc", ".zshrc"):
             shutil.copy(ROOT / name, self.repo)
-        for name in ("bin", "shell", "dolphin", "plasma-media-card", "kitty", "bat", "claude", "codex", "lazygit", "yazi"):
+        for name in ("bin", "shell", "dolphin", "kitty", "bat", "claude", "codex", "lazygit", "yazi"):
             shutil.copytree(ROOT / name, self.repo / name)
         relative = Path("icons/Yoru-Line/index.theme")
         (self.repo / relative).parent.mkdir(parents=True)
@@ -64,7 +64,7 @@ class Setup(unittest.TestCase):
         self.assertNotIn("YoruPlaces", result)
         self.assertIn("YoruPlaces", self.invoke("install.sh", "--dry-run", "--dolphin"))
         preview = self.invoke("install.sh", "--all", "--dry-run")
-        for item in ("YoruPlaces", "Would select Yoru Line", "local.media.card", "qt6-5compat"):
+        for item in ("YoruPlaces", "Would select Yoru Line", "breeze-icons"):
             self.assertIn(item, preview)
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertFalse(Path(self.env["LOG"]).exists())
@@ -80,7 +80,6 @@ class Setup(unittest.TestCase):
                   'if [[ $8 == --delete ]]; then rm -- "$2"; else echo "${!#}" > "$2"; fi')
         self.theme = self.home / ".config/kdeglobals"
         self.theme.parent.mkdir()
-        self.widget = self.home / ".local/share/plasma/plasmoids/local.media.card/contents/ui/main.qml"
 
     def test_all_arch(self):
         self.stub("pacman", "exit 1")
@@ -91,8 +90,7 @@ class Setup(unittest.TestCase):
         for _ in range(2):
             self.invoke("install.sh", "--all", "--yes")
             self.assertEqual(self.theme.read_text(), "Yoru-Line\n")
-            self.assertEqual(self.widget.read_bytes(),
-                             (self.repo / "plasma-media-card/contents/ui/main.qml").read_bytes())
+            self.assertFalse((self.home / ".local/share/plasma/plasmoids").exists())
         self.assertEqual((self.home / ".local/share/icons/Yoru-Line/alias").read_bytes(),
                          (icons / "index.theme").read_bytes())
         self.invoke("uninstall.sh", "--yes")
@@ -100,28 +98,22 @@ class Setup(unittest.TestCase):
         self.assertIn("dolphin breeze breeze-icons", log)
         self.assertIn("dolphin --remove", log)
         self.assertEqual(self.theme.read_text(), "breeze-dark\n")
-        self.assertFalse(self.widget.exists())
 
     def test_all_fedora_preserves_personal_settings(self):
         self.stub("dnf", "exit 1")
         self.stub("rpm", "exit 1")
         self.kde_fixture()
-        self.widget.parent.mkdir(parents=True)
-        self.widget.write_text("personal widget")
         standalone = self.home / ".local/state/yoru-dolphin/installed.json"
         standalone.parent.mkdir(parents=True)
         standalone.touch()
         self.invoke("install.sh", "--yes", "--all")
-        self.assertEqual(self.widget.read_text(), "personal widget")
         self.assertEqual(self.theme.read_text(), "Yoru-Line\n")
         self.theme.write_text("custom\n")
         self.invoke("uninstall.sh", "--yes")
         log = Path(self.env["LOG"]).read_text()
         self.assertIn("kf6-kio-devel", log)
-        self.assertIn("qt6-qt5compat", log)
         self.assertNotIn("dolphin --remove", log)
         self.assertEqual(self.theme.read_text(), "custom\n")
-        self.assertEqual(self.widget.read_text(), "personal widget")
 
     def test_all_restore_inherited_icons(self):
         self.stub("pacman", "exit 1")
