@@ -10,21 +10,26 @@ Yoru brings the same charcoal background and Rosé Pine colors to your prompt, e
 
 ## Install
 
-With Git installed, run the preview as your regular user.
+On Arch or Fedora with KDE Plasma 6, run **`./install.sh --all`** from this checkout as your regular user. This installs the terminal and editor setup, selects Yoru Line as the desktop icon theme, builds and applies Yoru Dolphin, and installs the [Media Card widget](plasma-media-card/). It uses the components and dependencies listed in this repository. It leaves your Plasma layout, wallpaper and desktop effects alone.
+
+To get a fresh copy and preview the full setup, run
 
 ```sh
 git clone https://github.com/Kanishkchahar/yoru-dotfiles.git
 cd yoru-dotfiles
-./install.sh --dry-run
+./install.sh --all --dry-run
 ```
 
 > [!IMPORTANT]
 > The [installer](install.sh) copies files into your home directory, including `.bashrc`, `.bash_profile` and `.zshrc`. It backs up replaced files under `~/.config/kitty-setup-backups/` and skips existing symlinks. Review the preview before continuing.
 
 ```sh
-./install.sh
-./doctor.sh
+./install.sh --all
 ```
+
+Reopen Dolphin after installation. Sign out and back in if the installer adds a Qt plugin path. You can place Media Card from **Add Widgets**. The installer keeps any customized copy of this widget.
+
+Use `./install.sh` for the terminal setup and icon files alone. Use `./install.sh --dolphin` to include Dolphin while keeping the current desktop icon selection. Append `--dry-run` to any of these commands to preview changes.
 
 The installer asks before using `sudo` for packages and before changing your login shell to Zsh. Open a new Kitty window and press **Alt+S** to explore commands, or run `dev .` from the checkout to try the workspace.
 
@@ -116,13 +121,13 @@ Use `nvtop` to see GPU processes and `amdgpu_top --smi` for a compact AMD view. 
 
 The [blue Dolphin folders](icons/Yoru-Line/64x64/places/) use the same symbols as the [Places sidebar](icons/Yoru-Line/24x24/places/). Look for the arrow on Downloads, the page on Documents, the mountains on Pictures and the play button on Videos. The [system tray](icons/Yoru-Line/24x24/status/) uses light outlines for dark panels.
 
-The installer copies the [icon theme](icons/Yoru-Line/index.theme) to `~/.local/share/icons/Yoru-Line`. To use it, choose **Yoru Line** under **KDE System Settings → Colors & Themes → Icons**. Your current selection stays in place until you switch.
+The installer copies the [icon theme](icons/Yoru-Line/index.theme) to `~/.local/share/icons/Yoru-Line`. The `--all` option selects it automatically. You can also choose **Yoru Line** under **KDE System Settings → Colors & Themes → Icons**.
 
 ## Yoru Dolphin
 
-![Dolphin showing rose Places headings, a navy file area and the blue Information panel](docs/images/yoru-dolphin.png)
+![Dolphin showing rose Places headings, a dark violet file area and a purple Information panel](docs/images/yoru-dolphin.png)
 
-Run `./dolphin/install.py` for the [optional Dolphin theme](dolphin/README.md), or `./install.sh --dolphin` for the full setup. Both panels are opaque and resizable. The theme keeps your folder zoom, bookmarks and window layout. See the [build dependencies and restore instructions](dolphin/README.md#install) before installing.
+Run `./dolphin/install.py` for the [Dolphin theme](dolphin/README.md) alone, or `./install.sh --all` for the full setup. Both panels are opaque and resizable. The theme keeps your folder zoom, bookmarks and window layout. See the [build dependencies and restore instructions](dolphin/README.md#install) before installing.
 
 ## Appearance
 
@@ -170,4 +175,4 @@ Run either command from your clone. Both leave packages and your login shell in 
 
 **Restore the latest backup** with `./uninstall.sh --restore-latest`. The script saves any files it replaces under `~/.config/kitty-setup-restore-snapshots/`.
 
-**Remove managed files** with `./uninstall.sh`. It asks for confirmation and removes files matching install records. Local edits, symlinks and unrecorded files stay in place.
+**Remove managed files** with `./uninstall.sh`. It asks for confirmation and removes files matching install records. Local edits, symlinks and unrecorded files stay in place. After `--all`, removal also restores the previous icon choice if Yoru Line is still selected and removes Dolphin styling that the full installer first installed. Use `./uninstall.sh --dolphin` to also restore an independently installed Yoru Dolphin theme.

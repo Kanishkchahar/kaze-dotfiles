@@ -121,17 +121,20 @@ main() {
         fi
     fi
 
-    if "$DOLPHIN"; then
-        python3 "$SCRIPT_DIR/dolphin/install.py" --remove
-    fi
-
     section "Cleaning Managed Configuration Files"
 
-    if [[ ! -d "$STATE_ROOT" ]]; then
+    if [[ ! -d "$STATE_ROOT" ]] && ! "$DOLPHIN"; then
         info "No installation record found. Existing files were preserved."
         return
     fi
     lock_install_state
+    if "$DOLPHIN" || [[ -f "$STATE_ROOT/dolphin" ]]; then
+        python3 "$SCRIPT_DIR/dolphin/install.py" --remove
+        rm -f -- "$STATE_ROOT/dolphin"
+    fi
+    if [[ -f "$STATE_ROOT/previous-icons" ]]; then
+        configure_icons remove
+    fi
     local record rel dst checksum
     if [[ -f "$STATE_ROOT/codex-scroll" ]]; then
         if python3 "$SCRIPT_DIR/codex/scroll.py" remove "$TARGET_HOME" "$STATE_ROOT"; then

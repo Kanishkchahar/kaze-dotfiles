@@ -6,11 +6,13 @@ TIMESTAMP="$(date +%Y%m%d_%H%M%S_%N)"
 
 AUTO_YES=false
 DOLPHIN=false
+ALL=false
 DRY_RUN=false
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) AUTO_YES=true ;;
         --dolphin) DOLPHIN=true ;;
+        --all) ALL=true; DOLPHIN=true ;;
         -n|--dry-run) DRY_RUN=true ;;
         -h|--help)
             cat <<EOF
@@ -21,6 +23,7 @@ Usage: ./install.sh [options]
 Options:
   -n, --dry-run  Preview changes without installing or modifying files
   -y, --yes    Proceed without interactive confirmation prompts
+      --all      Set up the dotfiles, apply Yoru Line and Dolphin, install Media Card
       --dolphin  Also build and apply the optional KDE Dolphin theme
   -h, --help   Show this help message
 EOF
@@ -28,7 +31,7 @@ EOF
             ;;
         *)
             echo "Unknown option: $arg" >&2
-            echo "Usage: ./install.sh [-n|--dry-run] [-y|--yes] [--dolphin]" >&2
+            echo "Usage: ./install.sh [-n|--dry-run] [-y|--yes] [--dolphin|--all]" >&2
             exit 2
             ;;
     esac
@@ -155,6 +158,15 @@ else
     fail "Unsupported system. This installer supports Arch (pacman) and Fedora (dnf)."
 fi
 
+# The backup and uninstall manifests only track paths relative to HOME.
+data_home="$TARGET_HOME/.local/share"
+if [[ -n "${XDG_DATA_HOME:-}" ]]; then
+    data_home=$(realpath -m -- "$XDG_DATA_HOME")
+fi
+if [[ "$data_home" != "$TARGET_HOME/"* ]]; then
+    fail "XDG_DATA_HOME must be inside HOME for managed installation."
+fi
+
 printf '\nYoru Dotfiles for %s (%s via %s)\n\n' "$TARGET_USER" "$DISTRO" "$PM"
 
 if "$DRY_RUN"; then
@@ -172,6 +184,10 @@ export PATH="$USER_BIN:$PATH"
 info "Checking packages via $PM package manager"
 if [[ "$PM" == "pacman" ]]; then
     packages=(kitty zsh fzf zoxide fontconfig curl git bat eza ripgrep fd yazi btop nvtop amdgpu_top tealdeer git-delta cmatrix neovim helix gcc make tar unzip fastfetch tmux lazygit starship ttf-jetbrains-mono-nerd pacman-contrib grc onefetch lolcat python)
+    if "$DOLPHIN"; then
+        packages+=(dolphin breeze breeze-icons pkgconf qt6-base kio kconfig kcoreaddons)
+    fi
+    if "$ALL"; then packages+=(qt6-5compat); fi
     missing_packages=()
     for pkg in "${packages[@]}"; do
         if [[ "$pkg" == amdgpu_top && -x "$TARGET_HOME/.local/lib/kitty-setup/amdgpu_top" ]]; then
@@ -211,6 +227,11 @@ if [[ "$PM" == "pacman" ]]; then
     fi
 elif [[ "$PM" == "dnf" ]]; then
     packages=(kitty zsh util-linux-user fzf zoxide fontconfig curl git bat eza ripgrep fd-find btop tealdeer git-delta cmatrix neovim helix gcc make tar unzip fastfetch tmux grc lolcat python3 jetbrains-mono-nf-fonts)
+    if "$DOLPHIN"; then
+        packages+=(dolphin plasma-breeze-qt6 gcc-c++ pkgconf-pkg-config qt6-qtbase-devel
+                   kf6-kio-devel kf6-kcoreaddons-devel kf6-kconfig)
+    fi
+    if "$ALL"; then packages+=(qt6-qt5compat); fi
     missing_packages=()
     for pkg in "${packages[@]}"; do
         if ! rpm -q "$pkg" >/dev/null 2>&1; then
@@ -277,24 +298,65 @@ while IFS= read -r -d '' file; do
     deploy "$file" "$TARGET_HOME/.config/kitty/$rel"
 done < <(find "$SCRIPT_DIR/kitty" -type f ! -path '*/backup-*' ! -path '*/__pycache__/*' -print0)
 
-# Install the icon pack without changing the current desktop theme selection.
-icon_theme=Yoru-Line
+# Keep the global selection opt-in. Resolve the theme's local aliases so
+# installing from a checkout with symlinks also produces a complete copy.
+icon_source="$SCRIPT_DIR/icons/$ICON_THEME"
 if "$DRY_RUN"; then
-    info "Would sync icon theme: Yoru Line ($icon_theme)"
+    info "Would sync icon theme: Yoru Line ($ICON_THEME)"
 else
     while IFS= read -r -d '' file; do
-        rel="${file#"$SCRIPT_DIR/icons/$icon_theme/"}"
-        deploy "$file" "$TARGET_HOME/.local/share/icons/$icon_theme/$rel"
-    done < <(find "$SCRIPT_DIR/icons/$icon_theme" -type f -print0)
-fi
-if ! "$DRY_RUN" && command -v kbuildsycoca6 >/dev/null 2>&1; then
-    kbuildsycoca6 --noincremental >/dev/null 2>&1 || warn "Could not refresh KDE's icon cache."
+        if [[ -L "$file" && "$(realpath -- "$file")" != "$icon_source/"* ]]; then
+            fail "Icon alias points outside the theme: $file"
+        fi
+        rel="${file#"$icon_source/"}"
+        deploy "$file" "$data_home/icons/$ICON_THEME/$rel"
+    done < <(find "$icon_source" \( -type f -o -type l \) -print0)
 fi
 
 if "$DOLPHIN"; then
     dolphin_args=()
     if "$DRY_RUN"; then dolphin_args+=(--dry-run); fi
+    dolphin_record="${XDG_STATE_HOME:-$TARGET_HOME/.local/state}/yoru-dolphin/installed.json"
+    new_dolphin=false
+    if [[ ! -f "$dolphin_record" ]]; then new_dolphin=true; fi
     python3 "$SCRIPT_DIR/dolphin/install.py" "${dolphin_args[@]}"
+    if "$ALL" && ! "$DRY_RUN" && "$new_dolphin"; then
+        touch "$STATE_ROOT/dolphin"
+    fi
+fi
+
+install_media_card() {
+    local dest="$data_home/plasma/plasmoids/local.media.card" file record
+    local files=(metadata.json contents/ui/main.qml)
+    # Keep a locally customized widget intact as a unit.
+    for file in "${files[@]}"; do
+        record="$STATE_ROOT/files/${dest#"$TARGET_HOME"/}/$file"
+        if [[ ! -L "$dest/$file" ]]; then
+            [[ -e "$dest/$file" ]] || continue
+            cmp -s "$SCRIPT_DIR/plasma-media-card/$file" "$dest/$file" && continue
+            if [[ -f "$record" && "$(sha256sum < "$dest/$file")" == "$(cat "$record")" ]]; then
+                continue
+            fi
+        fi
+        warn "Keeping your customized Media Card at $dest"
+        return
+    done
+    for file in "${files[@]}"; do
+        deploy "$SCRIPT_DIR/plasma-media-card/$file" "$dest/$file"
+    done
+    if ! "$DRY_RUN"; then info "Media Card is available in Plasma's Add Widgets menu."; fi
+}
+
+if "$ALL"; then
+    install_media_card
+    if "$DRY_RUN"; then
+        info "Would select Yoru Line as the KDE icon theme."
+    else
+        configure_icons install
+    fi
+fi
+if ! "$DRY_RUN" && command -v kbuildsycoca6 >/dev/null 2>&1; then
+    kbuildsycoca6 --noincremental >/dev/null 2>&1 || warn "Could not refresh KDE's cache."
 fi
 
 for file in "$SCRIPT_DIR"/bin/*; do

@@ -89,7 +89,9 @@ Use `NO_COLOR=1 update` for plain output and `update --help` for available actio
 
 Run `amdgpu_top` for the full interface or `amdgpu_top --smi` for a compact view. The [launcher](bin/amdgpu_top) defaults to dark mode and respects `--light` and `--dark`. Press `T` in the full interface to switch modes. The launcher prefers `/usr/bin/amdgpu_top` and also accepts `~/.local/lib/kitty-setup/amdgpu_top`. Update a user-local binary separately.
 
-## KDE Icon Theme
+## KDE themes and Media Card
+
+Run `./install.sh --all` in the checkout to install the terminal setup and apply the repository’s KDE themes together. Preview with `./install.sh --all --dry-run`. The [Dolphin style](dolphin/README.md) has opaque, resizable panels. Press **F9** for Places and **F11** for Information. If the installer adds a Qt plugin path, sign out and back in. Add **Media Card** from Plasma’s **Add Widgets** menu wherever you prefer.
 
 The installer deploys **Yoru Line** to `~/.local/share/icons/Yoru-Line`. It includes matching headphone artwork for Bluetooth headset devices such as Cosmobuds.
 
