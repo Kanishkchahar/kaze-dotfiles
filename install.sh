@@ -7,11 +7,13 @@ TIMESTAMP="$(date +%Y%m%d_%H%M%S_%N)"
 AUTO_YES=false
 DOLPHIN=false
 ALL=false
+ICONS_ONLY=false
 DRY_RUN=false
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) AUTO_YES=true ;;
         --dolphin) DOLPHIN=true ;;
+        --icons-only) ICONS_ONLY=true ;;
         --all) ALL=true; DOLPHIN=true ;;
         -n|--dry-run) DRY_RUN=true ;;
         -h|--help)
@@ -23,6 +25,7 @@ Usage: ./install.sh [options]
 Options:
   -n, --dry-run  Preview changes without installing or modifying files
   -y, --yes    Proceed without interactive confirmation prompts
+      --icons-only  Sync Yoru Line and refresh Plasma without changing the selected theme
       --all      Set up the dotfiles and apply Yoru Line and Yoru Dolphin
       --dolphin  Also build and apply the optional KDE Dolphin theme
   -h, --help   Show this help message
@@ -31,11 +34,16 @@ EOF
             ;;
         *)
             echo "Unknown option: $arg" >&2
-            echo "Usage: ./install.sh [-n|--dry-run] [-y|--yes] [--dolphin|--all]" >&2
+            echo "Usage: ./install.sh [-n|--dry-run] [-y|--yes] [--icons-only|--dolphin|--all]" >&2
             exit 2
             ;;
     esac
 done
+
+if "$ICONS_ONLY" && "$DOLPHIN"; then
+    echo "Use --icons-only on its own or select --dolphin or --all." >&2
+    exit 2
+fi
 
 if (( EUID == 0 )); then
     echo "Run ./install.sh as your normal user. Package installation will request sudo." >&2
@@ -176,8 +184,41 @@ elif ! confirm_action "Proceed with setup for user '$TARGET_USER' using $PM?" tr
     exit 0
 else
     lock_install_state
-    mkdir -p "$USER_BIN"
 fi
+
+sync_icons() {
+    # Keep the global selection opt-in. Resolve the theme's local aliases so
+    # installing from a checkout with symlinks also produces a complete copy.
+    local file rel icon_source="$SCRIPT_DIR/icons/$ICON_THEME"
+    if "$DRY_RUN"; then
+        info "Would sync icon theme: Yoru Line ($ICON_THEME)"
+    else
+        while IFS= read -r -d '' file; do
+            if [[ -L "$file" && "$(realpath -- "$file")" != "$icon_source/"* ]]; then
+                fail "Icon alias points outside the theme: $file"
+            fi
+            rel="${file#"$icon_source/"}"
+            deploy "$file" "$data_home/icons/$ICON_THEME/$rel"
+        done < <(find "$icon_source" \( -type f -o -type l \) -print0)
+    fi
+}
+
+refresh_icons() {
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -f -t "$data_home/icons/$ICON_THEME" || warn "Could not refresh GTK icons."
+    fi
+    if [[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]] && command -v busctl >/dev/null 2>&1 &&
+        command -v kreadconfig6 >/dev/null 2>&1 && [[ "$(kreadconfig6 "${ICON_KEY[@]}")" == "$ICON_THEME" ]]; then
+        python3 "$SCRIPT_DIR/shell/refresh-icons.py" || warn "Could not refresh desktop icons. Press F5 on the desktop."
+    fi
+}
+
+if "$ICONS_ONLY"; then
+    sync_icons
+    if ! "$DRY_RUN"; then refresh_icons; fi
+    exit 0
+fi
+if ! "$DRY_RUN"; then mkdir -p "$USER_BIN"; fi
 
 export PATH="$USER_BIN:$PATH"
 
@@ -296,20 +337,7 @@ while IFS= read -r -d '' file; do
     deploy "$file" "$TARGET_HOME/.config/kitty/$rel"
 done < <(find "$SCRIPT_DIR/kitty" -type f ! -path '*/backup-*' ! -path '*/__pycache__/*' -print0)
 
-# Keep the global selection opt-in. Resolve the theme's local aliases so
-# installing from a checkout with symlinks also produces a complete copy.
-icon_source="$SCRIPT_DIR/icons/$ICON_THEME"
-if "$DRY_RUN"; then
-    info "Would sync icon theme: Yoru Line ($ICON_THEME)"
-else
-    while IFS= read -r -d '' file; do
-        if [[ -L "$file" && "$(realpath -- "$file")" != "$icon_source/"* ]]; then
-            fail "Icon alias points outside the theme: $file"
-        fi
-        rel="${file#"$icon_source/"}"
-        deploy "$file" "$data_home/icons/$ICON_THEME/$rel"
-    done < <(find "$icon_source" \( -type f -o -type l \) -print0)
-fi
+sync_icons
 
 if "$DOLPHIN"; then
     dolphin_args=()
@@ -330,8 +358,11 @@ if "$ALL"; then
         configure_icons install
     fi
 fi
-if ! "$DRY_RUN" && command -v kbuildsycoca6 >/dev/null 2>&1; then
-    kbuildsycoca6 --noincremental >/dev/null 2>&1 || warn "Could not refresh KDE's cache."
+if ! "$DRY_RUN"; then
+    if command -v kbuildsycoca6 >/dev/null 2>&1; then
+        kbuildsycoca6 --noincremental >/dev/null 2>&1 || warn "Could not refresh KDE's cache."
+    fi
+    refresh_icons
 fi
 
 for file in "$SCRIPT_DIR"/bin/*; do

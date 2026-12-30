@@ -19,7 +19,7 @@ for tool in bash zsh python3 kitty; do
     command -v "$tool" >/dev/null || fail "Missing command: $tool"
 done
 (( failures == 0 )) || exit 1
-for file in .bashrc .bash_profile install.sh uninstall.sh doctor.sh dolphin/build.sh bin/* shell/*; do
+for file in .bashrc .bash_profile install.sh uninstall.sh doctor.sh dolphin/build.sh bin/* shell/*.{sh,bash}; do
     [[ -f $file ]] && bash -n "$file" || fail "Bash syntax: $file"
 done
 for file in .zshrc shell/colors.sh shell/common.sh; do
@@ -38,7 +38,8 @@ for file in [root / 'starship.toml', root / 'yazi/theme.toml', *root.glob('helix
         if any(key.startswith('ui.') for key in config.get('palette', {})):
             raise ValueError(f'{file}: move UI styles above [palette]')
 plistlib.loads((root / 'bat/themes/rose-pine.tmTheme').read_bytes())
-for file in [root / 'kitty/tab_bar.py', root / 'fastfetch/media.py', root / 'codex/scroll.py', root / 'dolphin/install.py']:
+for file in [root / 'kitty/tab_bar.py', root / 'fastfetch/media.py', root / 'codex/scroll.py',
+             *root.glob('dolphin/*.py'), *root.glob('shell/*.py')]:
     compile(file.read_bytes(), str(file), 'exec')
 PY
 

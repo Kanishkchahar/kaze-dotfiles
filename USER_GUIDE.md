@@ -95,6 +95,8 @@ Run `./install.sh --all` in the checkout to install the terminal setup and apply
 
 The installer deploys **Yoru Line** to `~/.local/share/icons/Yoru-Line`. It includes matching headphone artwork for Bluetooth headset devices such as Cosmobuds.
 
+For an icon update alone, run `./install.sh --icons-only`. It keeps the current theme selection and skips the terminal and package setup. On Plasma, the installer uses `busctl` to refresh the icons and desktop items when Yoru Line is selected. If you installed outside the desktop session, focus the desktop and press **F5** to refresh it.
+
 ## Theme & Transparency
 
 The terminal uses a charcoal background and Rosé Pine accents. Applications handle their backgrounds and syntax colors separately.

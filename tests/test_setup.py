@@ -99,6 +99,34 @@ class Setup(unittest.TestCase):
         self.assertIn("dolphin --remove", log)
         self.assertEqual(self.theme.read_text(), "breeze-dark\n")
 
+    def test_icons_only_refreshes_plasma(self):
+        self.stub("pacman", "exit 1")
+        self.kde_fixture()
+        self.theme.write_text("Yoru-Line\n")
+        self.stub("busctl", 'echo "$*" >> "$LOG"')
+        self.stub("xdg-user-dir", 'echo "$HOME/My Desktop"')
+        desktop = self.home / "My Desktop"
+        desktop.mkdir()
+        (desktop / "Notes #1").touch()
+        (desktop / ".hidden").touch()
+        self.env["DBUS_SESSION_BUS_ADDRESS"] = "unix:path=/unused"
+        log = Path(self.env["LOG"])
+        self.invoke("install.sh", "--icons-only", "--dry-run")
+        self.assertFalse(log.exists())
+        self.invoke("install.sh", "--icons-only", "--yes")
+        self.assertTrue((self.home / ".local/share/icons/Yoru-Line/index.theme").is_file())
+        self.assertFalse((self.home / ".config/kitty").exists())
+        calls = log.read_text().splitlines()
+        self.assertEqual(len(calls), 2)
+        self.assertIn("org.kde.KIconLoader iconChanged i 0", calls[0])
+        self.assertIn("org.kde.KDirNotify FilesChanged as 2 desktop:/Notes %231", calls[1])
+        self.assertIn("My Desktop/Notes %231", calls[1])
+        self.assertNotIn(".hidden", calls[1])
+        self.theme.write_text("breeze\n")
+        self.invoke("install.sh", "--icons-only", "--yes")
+        self.assertEqual(log.read_text().splitlines(), calls)
+        self.assertEqual(self.theme.read_text(), "breeze\n")
+
     def test_all_fedora_preserves_personal_settings(self):
         self.stub("dnf", "exit 1")
         self.stub("rpm", "exit 1")

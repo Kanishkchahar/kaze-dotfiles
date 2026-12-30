@@ -29,7 +29,7 @@ cd yoru-dotfiles
 
 Reopen Dolphin after installation. Sign out and back in if the installer adds a Qt plugin path.
 
-Use `./install.sh` for the terminal setup and icon files alone. Use `./install.sh --dolphin` to include Dolphin while keeping the current desktop icon selection. Append `--dry-run` to any of these commands to preview changes.
+Use `./install.sh --icons-only` to update just Yoru Line. Use `./install.sh` for the terminal setup and icon files or `./install.sh --dolphin` to include Dolphin while keeping the current desktop icon selection. Append `--dry-run` to any of these commands to preview changes.
 
 The installer asks before using `sudo` for packages and before changing your login shell to Zsh. Open a new Kitty window and press **Alt+S** to explore commands, or run `dev .` from the checkout to try the workspace.
 
@@ -122,6 +122,10 @@ Use `nvtop` to see GPU processes and `amdgpu_top --smi` for a compact AMD view. 
 The [Dolphin launcher](icons/Yoru-Line/64x64/apps/org.kde.dolphin.svg) adds a white dolphin to the lavender folder so you can spot it in the dock. [Desktop folders](icons/Yoru-Line/64x64/places/) use the same artwork as Yoru Dolphin from 32px up. Downloads, Documents, Pictures and Videos keep their own symbols. The [Places sidebar](icons/Yoru-Line/24x24/places/) and [system tray](icons/Yoru-Line/24x24/status/) use light outlines for dark panels.
 
 The installer copies the [icon theme](icons/Yoru-Line/index.theme) to `~/.local/share/icons/Yoru-Line`. The `--all` option selects it automatically. You can also choose **Yoru Line** under **KDE System Settings → Colors & Themes → Icons**.
+
+![Favorites, Network, locked folders, empty and full Trash, and pastel file icons at two sizes](docs/images/yoru-desktop.png)
+
+Yoru Line and Dolphin share the same pastel file icons. Image and video thumbnails still take priority. When Yoru Line is active, the installer refreshes the desktop icons and Plasma’s folder view in the running session.
 
 ## Yoru Dolphin
 
