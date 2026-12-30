@@ -133,6 +133,8 @@ Yoru Line and Dolphin share the same pastel file icons. Image and video thumbnai
 
 Run `./dolphin/install.py` for the [Dolphin theme](dolphin/README.md) alone, or `./install.sh --all` for the full setup including the desktop icons. Both panels are opaque and resizable. The theme keeps your folder zoom, bookmarks and window layout. See the [build dependencies and restore instructions](dolphin/README.md#install) before installing.
 
+For Spacebar previews, Git and project badges, file actions and folder size charts, see [optional Dolphin tools](dolphin/README.md#optional-tools). Enable them together with `./dolphin/install.py --features all` or choose individual features.
+
 ## Appearance
 
 ![Kaze palette with charcoal, rose, iris, foam, gold and love swatches and their hex values](docs/images/palette.svg)
