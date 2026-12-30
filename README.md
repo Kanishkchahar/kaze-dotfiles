@@ -117,9 +117,9 @@ Use `nvtop` to see GPU processes and `amdgpu_top --smi` for a compact AMD view. 
 
 ## Yoru Line
 
-![Yoru Line preview showing Dolphin’s Places sidebar beside blue Downloads, Documents, Pictures and Videos folders, with app and system tray icons below](docs/images/yoru-line.png)
+![Yoru Line preview with a white dolphin on the lavender launcher, matching desktop folders, app icons and system tray symbols](docs/images/yoru-line.png)
 
-The [blue Dolphin folders](icons/Yoru-Line/64x64/places/) use the same symbols as the [Places sidebar](icons/Yoru-Line/24x24/places/). Look for the arrow on Downloads, the page on Documents, the mountains on Pictures and the play button on Videos. The [system tray](icons/Yoru-Line/24x24/status/) uses light outlines for dark panels.
+The [Dolphin launcher](icons/Yoru-Line/64x64/apps/org.kde.dolphin.svg) adds a white dolphin to the lavender folder so you can spot it in the dock. [Desktop folders](icons/Yoru-Line/64x64/places/) use the same artwork as Yoru Dolphin from 32px up. Downloads, Documents, Pictures and Videos keep their own symbols. The [Places sidebar](icons/Yoru-Line/24x24/places/) and [system tray](icons/Yoru-Line/24x24/status/) use light outlines for dark panels.
 
 The installer copies the [icon theme](icons/Yoru-Line/index.theme) to `~/.local/share/icons/Yoru-Line`. The `--all` option selects it automatically. You can also choose **Yoru Line** under **KDE System Settings → Colors & Themes → Icons**.
 
@@ -127,7 +127,7 @@ The installer copies the [icon theme](icons/Yoru-Line/index.theme) to `~/.local/
 
 ![Dolphin with lavender folders, borderless breadcrumbs and two columns of file details](docs/images/yoru-dolphin.png)
 
-Run `./dolphin/install.py` for the [Dolphin theme](dolphin/README.md) alone, or `./install.sh --all` for the full setup. With Yoru Line selected, Dolphin uses lavender folders while other apps keep the blue ones. Both panels are opaque and resizable. The theme keeps your folder zoom, bookmarks and window layout. See the [build dependencies and restore instructions](dolphin/README.md#install) before installing.
+Run `./dolphin/install.py` for the [Dolphin theme](dolphin/README.md) alone, or `./install.sh --all` for the full setup including the desktop icons. Both panels are opaque and resizable. The theme keeps your folder zoom, bookmarks and window layout. See the [build dependencies and restore instructions](dolphin/README.md#install) before installing.
 
 ## Appearance
 

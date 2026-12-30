@@ -50,6 +50,19 @@ class IconTheme(unittest.TestCase):
             self.assertIn(directory, index)
             self.assertEqual(index.getint(directory, "Size"), int(directory.split("x")[0]))
 
+    def test_desktop_folders_and_dolphin_launcher(self):
+        index = configparser.ConfigParser(interpolation=None)
+        index.read(THEME / "index.theme", encoding="utf-8")
+        self.assertLessEqual(index.getint("64x64/places", "MinSize"), 32)
+        large = THEME / "64x64"
+        folder = (large / "places/folder.svg").read_bytes()
+        for name in ("folder-blue", "inode-directory"):
+            self.assertEqual((large / "places" / f"{name}.svg").read_bytes(), folder)
+        launcher = (large / "apps/org.kde.dolphin.svg").read_bytes()
+        self.assertNotEqual(launcher, folder)
+        for name in ("dolphin", "dolphin-root", "system-file-manager"):
+            self.assertEqual((large / "apps" / f"{name}.svg").read_bytes(), launcher)
+
     def test_dolphin_places(self):
         families = (
             ("download", "downloads"),

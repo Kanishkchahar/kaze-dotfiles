@@ -26,7 +26,7 @@ Type=Scalable
 [64x64/places]
 Context=Places
 Size=64
-MinSize=64
+MinSize=32
 MaxSize=512
 Type=Scalable
 
