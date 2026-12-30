@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="page" x1=".2" y1="0" x2=".45" y2="1">
+      <stop stop-color="#daf4f0"/><stop offset="1" stop-color="#92cec8"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#page)" d="M24 24q0-12 12-12h38q4 0 7 3l20 20q3 3 3 7v62q0 12-12 12H36q-12 0-12-12Z"/>
+  <path fill="#245454" opacity=".2" d="M77 13v20q0 9 9 9h18v-2Z"/>
+  <path fill="#fff" opacity=".7" d="M77 12.5V31q0 8 8 8h18.5q-.5-2-2.5-4L81 15q-2-2-4-2.5Z"/>
+  <path d="M51 43l-9 8 9 8m26-16 9 8-9 8M68 38l-8 26" fill="none" stroke="#245454" stroke-opacity=".62"
+        stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="34" y="74" width="60" height="28" rx="8" fill="#fff" fill-opacity=".6"/>
+  <g transform="translate(64 88) scale(1) translate(-17.0 -6)"
+     fill="none" stroke="#245454" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M4 0Q0 0 0 6t4 6 4-6-4-6ZM5 9l4 4"/><path transform="translate(13 0)" d="M0 12V0l4 7 4-7v12"/><path transform="translate(26 0)" d="M0 0v12h8"/></g>
+</svg>

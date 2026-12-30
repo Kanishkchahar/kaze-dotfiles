@@ -64,6 +64,10 @@ class IconTheme(unittest.TestCase):
             self.assertEqual((large / "apps" / f"{name}.svg").read_bytes(), launcher)
 
     def test_dolphin_places(self):
+        places = THEME / "64x64/places"
+        special = ("favorites", "folder-network", "folder-locked", "user-trash", "user-trash-full")
+        self.assertEqual(len({(places / f"{name}.svg").read_bytes() for name in special}), len(special))
+        self.assertEqual((places / "folder-favorites.svg").read_bytes(), (places / "favorites.svg").read_bytes())
         families = (
             ("download", "downloads"),
             ("documents",),
