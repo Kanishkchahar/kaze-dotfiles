@@ -226,7 +226,7 @@ info "Checking packages via $PM package manager"
 if [[ "$PM" == "pacman" ]]; then
     packages=(kitty zsh fzf zoxide fontconfig curl git bat eza ripgrep fd yazi btop nvtop amdgpu_top tealdeer git-delta cmatrix neovim helix gcc make tar unzip fastfetch tmux lazygit starship ttf-jetbrains-mono-nerd pacman-contrib grc onefetch lolcat python)
     if "$DOLPHIN"; then
-        packages+=(dolphin breeze breeze-icons pkgconf qt6-base kio kconfig kcoreaddons)
+        packages+=(dolphin breeze breeze-icons pkgconf qt6-base kio kconfig kcoreaddons ki18n)
     fi
     missing_packages=()
     for pkg in "${packages[@]}"; do
@@ -269,7 +269,7 @@ elif [[ "$PM" == "dnf" ]]; then
     packages=(kitty zsh util-linux-user fzf zoxide fontconfig curl git bat eza ripgrep fd-find btop tealdeer git-delta cmatrix neovim helix gcc make tar unzip fastfetch tmux grc lolcat python3 jetbrains-mono-nf-fonts)
     if "$DOLPHIN"; then
         packages+=(dolphin plasma-breeze-qt6 gcc-c++ pkgconf-pkg-config qt6-qtbase-devel
-                   kf6-kio-devel kf6-kcoreaddons-devel kf6-kconfig)
+                   kf6-kio-devel kf6-ki18n-devel kf6-kcoreaddons-devel kf6-kconfig)
     fi
     missing_packages=()
     for pkg in "${packages[@]}"; do
