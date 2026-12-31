@@ -4,19 +4,14 @@
 
 set -uo pipefail
 
-selected="$(
-    if command -v fd >/dev/null 2>&1; then
-        fd --hidden --exclude .git
-    else
-        find . -maxdepth 4 -not -path '*/.git*'
-    fi | fzf --preview '
-        if [ -d {} ]; then
-            eza --tree --level=2 --icons --color=always {} 2>/dev/null || ls -la {}
-        else
-            bat --style=numbers --color=always --line-range :300 {} 2>/dev/null || cat {}
-        fi
-    '
-)" || exit 0
+# Load the same layout as Ctrl+T even when launched outside a shell.
+# shellcheck source=shell/colors.sh
+source "$HOME/.config/kitty-setup/shell/colors.sh" || exit 1
+selected=$(
+    FZF_DEFAULT_COMMAND="$yoru_files_command" \
+    FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS $yoru_files_opts" \
+        fzf --no-multi --footer='↑↓ Move  Ctrl+/ Preview  Enter Open  Esc Back'
+) || exit 0
 
 [ -n "$selected" ] || exit 0
 
@@ -24,5 +19,5 @@ if [ -d "$selected" ]; then
     abs_dir="$(cd "$selected" && pwd)"
     kitten @ launch --type=tab --cwd="$abs_dir" >/dev/null 2>&1 || (cd "$abs_dir" && exec "${SHELL:-sh}")
 else
-    exec nvim "$selected"
+    exec nvim -- "$selected"
 fi

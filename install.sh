@@ -365,6 +365,12 @@ if ! "$DRY_RUN"; then
     refresh_icons
 fi
 
+deploy "$SCRIPT_DIR/lib/yoru/project_picker.py" "$TARGET_HOME/.local/lib/yoru/project_picker.py"
+deploy "$SCRIPT_DIR/lib/yoru/command_picker.py" "$TARGET_HOME/.local/lib/yoru/command_picker.py"
+deploy "$SCRIPT_DIR/lib/yoru/file_picker.py" "$TARGET_HOME/.local/lib/yoru/file_picker.py"
+if [[ "$DISTRO" == arch ]]; then
+    deploy "$SCRIPT_DIR/lib/yoru/update_ui.py" "$TARGET_HOME/.local/lib/yoru/update_ui.py"
+fi
 for file in "$SCRIPT_DIR"/bin/*; do
     [[ -f "$file" ]] || continue
     name="${file##*/}"

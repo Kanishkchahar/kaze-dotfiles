@@ -7,7 +7,7 @@ case "${1:-}" in
     *) echo "Usage: check-updates [--counts]" >&2; exit 2 ;;
 esac
 
-declare -A counts=() details=()
+declare -A counts=()
 incomplete=0
 
 # Only the independent, read-only queries overlap. Reap in display order.
@@ -64,9 +64,6 @@ for source in Arch AUR Flatpak; do
     [[ ! -s "$work/$source.err" ]] || cat "$work/$source.err" >&2
     if (( status == 0 )); then
         counts[$source]=$(awk 'NF {n++} END {print n+0}' "$work/$source")
-        if [[ ${counts[$source]} != 0 ]] && ! "$counts_only"; then
-            details[$source]=$(<"$work/$source")
-        fi
     elif [[ $source == Arch && $status == 2 ]]; then
         counts[$source]=0
     elif [[ $source == AUR && $aur_helper == yay && $status == 1 &&
@@ -80,18 +77,30 @@ for source in Arch AUR Flatpak; do
     fi
 done
 
+results=("${counts[Arch]}" "${counts[AUR]}" "${counts[Flatpak]}")
 if "$counts_only"; then
-    printf '%s %s %s\n' "${counts[Arch]}" "${counts[AUR]}" "${counts[Flatpak]}"
-else
-    printf 'Pending updates: Arch %s · AUR %s · Flatpak %s\n' "${counts[Arch]}" "${counts[AUR]}" "${counts[Flatpak]}"
-    for source in Arch AUR Flatpak; do
-        if [[ -n "${details[$source]:-}" ]]; then
-            printf '\n%s updates\n' "$source"
-            sed 's/^/  /' <<< "${details[$source]}"
-        fi
-    done
-    if (( ! incomplete && ${#details[@]} == 0 )); then
-        echo "No pending updates in the sources checked."
+    printf '%s %s %s\n' "${results[@]}"
+    exit "$incomplete"
+fi
+
+if [[ -t 1 && ${TERM:-dumb} != dumb && -z ${NO_COLOR:-} ]] && command -v python3 >/dev/null; then
+    ui="$(dirname -- "${BASH_SOURCE[0]}")/../lib/yoru/update_ui.py"
+    if [[ -r $ui ]] && python3 -I "$ui" pending "$work" "${results[@]}"; then
+        exit "$incomplete"
     fi
+fi
+
+# Redirected output is also the input to update --list.
+printf 'Pending updates: Arch %s · AUR %s · Flatpak %s\n' "${results[@]}"
+has_updates=false
+for source in Arch AUR Flatpak; do
+    if [[ ${counts[$source]} =~ ^[1-9][0-9]*$ ]]; then
+        has_updates=true
+        printf '\n%s updates\n' "$source"
+        sed 's/^/  /' <<< "$(<"$work/$source")"
+    fi
+done
+if (( ! incomplete )) && ! "$has_updates"; then
+    echo "No pending updates in the sources checked."
 fi
 exit "$incomplete"

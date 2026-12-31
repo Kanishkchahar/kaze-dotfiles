@@ -1,9 +1,11 @@
 # kitty-project supplies an absolute path, including for paths with spaces.
 new_tab
-layout tall
 cd $KITTY_PROJECT_DIR
 launch nvim .
 focus
+
+new_tab Shell
+cd $KITTY_PROJECT_DIR
 launch --env KITTY_SETUP_FASTFETCH=0 zsh --login
 
 # Leave the monitor a full tab so its graphs fit on smaller screens.

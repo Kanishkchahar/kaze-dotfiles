@@ -1,7 +1,7 @@
 # Shared Bash and Zsh colors, loaded before completion.
-c_dir="1;38;2;196;167;231"      # bold iris — directories
-c_exec="1;38;2;156;207;216"      # bold foam — executables
-c_link="1;38;2;235;188;186"      # bold rose — symlinks
+c_dir="1;38;2;121;207;255"      # bold sky — directories
+c_exec="1;38;2;98;243;206"       # bold mint — executables
+c_link="1;38;2;156;207;216"      # bold foam — symlinks
 c_image="38;2;196;167;231"      # iris — images
 c_video="38;2;235;188;186"      # rose — video
 c_audio="38;2;246;193;119"      # gold — audio
@@ -26,7 +26,7 @@ export LS_COLORS="$_ls_colors"
 unset _ls_colors
 
 # Eza (modern ls) colors configuration (Rosé Pine)
-export EZA_COLORS="da=38;2;110;106;134:ur=38;2;235;111;146:uw=38;2;246;193;119:ux=1;38;2;156;207;216:ue=1;38;2;156;207;216:gr=38;2;196;167;231:gw=38;2;246;193;119:gx=38;2;156;207;216:tr=38;2;196;167;231:tw=38;2;246;193;119:tx=38;2;156;207;216:sn=38;2;156;207;216:sb=38;2;196;167;231:df=38;2;196;167;231:ds=1;38;2;196;167;231"
+export EZA_COLORS="da=38;2;110;106;134:ur=38;2;235;111;146:uw=38;2;246;193;119:ux=1;38;2;98;243;206:ue=1;38;2;98;243;206:gr=38;2;196;167;231:gw=38;2;246;193;119:gx=38;2;98;243;206:tr=38;2;196;167;231:tw=38;2;246;193;119:tx=38;2;98;243;206:sn=38;2;156;207;216:sb=38;2;196;167;231:df=38;2;196;167;231:ds=1;38;2;196;167;231"
 
 # Bat syntax highlighter theme & Pager (Rosé Pine)
 export BAT_THEME="rose-pine"
@@ -41,14 +41,40 @@ export LESS_TERMCAP_so=$'\e[38;2;25;23;36;48;2;196;167;231m' # standout bar   �
 export LESS_TERMCAP_ue=$'\e[0m'                         # end underline
 export LESS_TERMCAP_us=$'\e[4;38;2;235;188;186m'        # underline         → rose
 
+# fzf-tab runs independently of FZF_DEFAULT_OPTS. Share just the colors.
+yoru_fzf_colors="bg:-1,bg+:-1,preview-bg:-1,gutter:-1,fg:#e0def4,fg+:#62f3ce:bold"
+yoru_fzf_colors+=",hl:#f6c177,hl+:#f6c177,info:#9ccfd8,prompt:#62f3ce,pointer:#62f3ce"
+yoru_fzf_colors+=",marker:#9ccfd8,spinner:#ebbcba,header:#c4a7e7,border:#908caa,query:#e0def4"
+
 export FZF_DEFAULT_OPTS="\
   --height 50% --layout=reverse --border=rounded \
   --margin=1,4% --padding=1,2 \
   --prompt='   ' --pointer='󰅂 ' --marker='󰄲 ' \
-  --color=fg:#e0def4,bg:-1,hl:#f6c177 \
-  --color=fg+:#e0def4,bg+:#403d52,hl+:#9ccfd8 \
-  --color=info:#9ccfd8,prompt:#9ccfd8,pointer:#c4a7e7 \
-  --color=marker:#9ccfd8,spinner:#ebbcba,header:#c4a7e7,border:#c4a7e7 \
-  --color=query:#e0def4"
-export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always --line-range :300 -- {} 2>/dev/null || eza --tree --level=2 --icons=always --color=always -- {}'"
+  --color=$yoru_fzf_colors"
+
+# Keep fzf's native Bash and Zsh history widgets in charge of insertion.
+export FZF_CTRL_R_OPTS="\
+  --min-height=16 --margin=1,2 --padding=0,1 \
+  --border-label='  Y O R U   /   History  ' --border-label-pos=3 \
+  --prompt='❯  ' --pointer='▸ ' --gutter=' ' --info=inline-right \
+  --separator='─' --wrap --no-hscroll \
+  --footer='↑↓  Ctrl+R Sort  Enter Insert  Esc Cancel' \
+  --color=label:#62f3ce,footer:#9ccfd8,info:#acaac4,separator:#645e80"
+
+# Keep icons in the display field only. Both shortcuts return plain paths.
+yoru_files_command='python3 -I "$HOME/.local/lib/yoru/file_picker.py" list'
+yoru_files_opts="\
+  --ansi --delimiter='\\t' --accept-nth=2 --nth=2 --scheme=path \
+  --height=90% --min-height=16 --margin=1,2 --padding=0,1 --tabstop=3 \
+  --border-label='  Y O R U   /   Files  ' --border-label-pos=3 \
+  --prompt='     Find  ›  ' --pointer='❯' --gutter=' ' --info=inline-right \
+  --separator='─' --bind=ctrl-/:toggle-preview \
+  --preview='python3 -I \"\$HOME/.local/lib/yoru/file_picker.py\" preview {2}' \
+  --preview-window='right:55%:border-left:noinfo:<44(down:55%:border-top:noinfo)' \
+  --color=label:#62f3ce,footer:#9ccfd8,info:#acaac4,separator:#645e80,preview-border:#645e80"
+if [[ -r "$HOME/.local/lib/yoru/file_picker.py" &&
+      ${FZF_CTRL_T_COMMAND-$yoru_files_command} == "$yoru_files_command" ]]; then
+    export FZF_CTRL_T_COMMAND="$yoru_files_command"
+    export FZF_CTRL_T_OPTS="$yoru_files_opts --footer='↑↓ Move  Ctrl+/ Preview  Enter Insert  Esc Back'"
+fi
 export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --icons=always --color=always -- {}'"

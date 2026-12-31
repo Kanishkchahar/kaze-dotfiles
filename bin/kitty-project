@@ -21,6 +21,19 @@ projects() {
     done | sort -zu
 }
 
+picker="$(CDPATH= cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/../lib/yoru/project_picker.py"
+if ! command -v python3 >/dev/null || [[ ! -r $picker ]]; then picker=""; fi
+
+pick_project() {
+    if [[ -n $picker ]]; then
+        python3 -I "$picker" pick
+    else
+        fzf --read0 --print0 --no-multi --prompt='Project > ' \
+            --header='Enter opens a workspace · Esc cancels' \
+            --preview='ls -A -- {} | head -40'
+    fi
+}
+
 if (( $# > 1 )); then
     echo 'Usage: kitty-project [directory]' >&2
     exit 2
@@ -28,9 +41,7 @@ fi
 if (( $# == 0 )); then
     command -v fzf >/dev/null || { echo 'Project search needs fzf.' >&2; exit 1; }
     if ! IFS= read -r -d '' project < <(
-        projects | fzf --read0 --print0 --no-multi --prompt='Project > ' \
-            --header='Enter opens a workspace · Esc cancels' \
-            --preview='ls -A -- {} | head -40'
+        projects | pick_project
     ); then
         exit 0
     fi
@@ -46,4 +57,7 @@ for tool in kitty nvim zsh btop; do
 done
 # Keep arbitrary path characters out of the session syntax.
 export KITTY_PROJECT_DIR="$PWD"
-exec kitty --detach --session "$session"
+kitty --detach --session "$session"
+if [[ -n $picker && -e .git && ${YORU_PROJECT_HISTORY:-1} != 0 ]]; then
+    python3 -I "$picker" remember "$PWD" || true
+fi

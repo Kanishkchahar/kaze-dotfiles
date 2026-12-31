@@ -74,9 +74,8 @@ def folder_name(cwd):
 
 def build_badges(tab):
     win_badge = f' 󰖲{tab.num_windows}' if tab.num_windows > 1 else ''
-    layout_badge = ' 󰖯' if tab.layout_name == 'stack' else ''
     alert_badge = ' ' if tab.needs_attention else (' ●' if tab.has_activity_since_last_focus else '')
-    return f'{win_badge}{layout_badge}{alert_badge}'
+    return f'{win_badge}{alert_badge}'
 
 
 def get_foreground_cmdline(tab_obj):

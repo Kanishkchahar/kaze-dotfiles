@@ -4,11 +4,11 @@
 
 ## Kitty
 
-Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. Each pane has 20 pt of padding on the left and right. Kitty draws dividers only between split panes, leaving the outer corners and outline to the desktop compositor.
+Kitty uses a neutral charcoal background (`#121212`) at 92% opacity, bright text (`#f5f5f5`), and Rosé Pine accents. Each tab shows one terminal at a time with 20 pt of padding on the left and right.
 
 Press `Ctrl+Shift+A`, release it, then press `M` or `L` to adjust opacity, `D` to restore 92%, or `1` for a solid background.
 
-New Kitty windows start at 150 columns × 37 rows. The Arch and Fedora installers provide **JetBrainsMono Nerd Font Mono**, configured at 13 pt with normal line spacing and a slashed zero. Starship uses a warm rose/gold prompt.
+Kitty remembers the last window size and whether it was maximized. With no saved size, it starts at 150 columns × 37 rows. The Arch and Fedora installers provide **JetBrainsMono Nerd Font Mono**, configured at 13 pt with normal line spacing and a slashed zero. Starship uses a warm rose/gold prompt.
 
 The centered tab bar stays visible even with one tab. Shell tabs show the current folder, and tools like Codex show the app and folder together (`codex · aurora`). Open a second tab to see tab numbers. The active tab stays pink. Inactive tabs cycle through six colors by position, alternating lighter and darker shades to make the arrows easier to see. Press `Ctrl+Shift+Alt+T` to set a custom name or clear it to restore automatic naming.
 
@@ -16,11 +16,7 @@ The centered tab bar stays visible even with one tab. Shell tabs show the curren
 | --- | --- |
 | `Alt+P` | Search projects at the Bash or Zsh prompt |
 | `Alt+S` | Search commands and shortcuts |
-| `Ctrl+Shift+Enter` | Horizontal split |
-| `Ctrl+Shift+-` | Vertical split |
-| `Ctrl+Shift+H/J/K/L` | Move between panes |
-| `Ctrl+Shift+Z` | Toggle stacked layout for the current pane |
-| `Ctrl+Shift+Alt+Z` | Cycle layouts |
+| `Ctrl+R` | Search commands you previously ran in Bash or Zsh |
 | `Ctrl+Shift+T` | New tab |
 | `Ctrl+Shift+Alt+T` | Rename the current tab |
 | `Ctrl+Shift+W` | Close tab |
@@ -30,11 +26,49 @@ The centered tab bar stays visible even with one tab. Shell tabs show the curren
 | `Ctrl+Shift+F5` | Reload Kitty config |
 | `Ctrl+Shift+S` / `Ctrl+Shift+F8` | Open terminal scrollback in Neovim (press `q` to exit) |
 | `Ctrl+Shift+F10` | Open the theme switcher |
-| `Ctrl+Shift+F` | Aesthetic floating FZF file finder overlay |
+| `Ctrl+Shift+F` | Open a file in Neovim or a folder in a new Kitty tab |
+| `Ctrl+T` | Insert selected paths at the Bash or Zsh prompt |
 | `Ctrl+Shift+Alt+G` | Show last command output in a pager |
 | `Ctrl+Shift+U` | Pick a URL from terminal output |
 | `Ctrl+Shift+E` | Pick a path and open it in Neovim |
 | `Ctrl+Shift+A > M/L` | Increase / decrease background opacity |
+
+### Project picker
+
+Press **Alt+P** in Bash or Zsh and type part of a project name or parent folder. The mint arrow marks the current project. Clock icons mark recent projects. The list and preview use Kitty’s current background, even when you adjust opacity while browsing.
+
+Use **↑** and **↓** to preview a project’s Git status, latest commit and files. On narrow screens the preview moves below the list. **Ctrl+/** hides or shows the preview. **Enter** opens the workspace and **Esc** cancels.
+
+The launcher stores up to ten recent Git project paths locally in `~/.local/state/yoru/projects` under the default state directory. Only projects inside the current search roots appear. Set `export YORU_PROJECT_HISTORY=0` to disable history.
+
+### Command search
+
+Press **Alt+S** in Bash or Zsh. Type a command, category or part of a description and use **↑** or **↓** to browse. The preview shows usage help and examples for common commands. Sample output is illustrative. Browsing never runs the highlighted command.
+
+| Key | Action |
+| --- | --- |
+| `Ctrl+F` | Star or unstar the selected item |
+| `Ctrl+/` | Toggle the preview |
+| `Enter` | Insert the command for editing or display a shortcut reminder |
+| `Esc` | Return to the original command line |
+
+The initial favorites are `gs`, `tree` and `rg`. Favorites appear first, followed by up to ten recent selections. The picker stores names locally in `~/.local/state/yoru/commands/` by default. Set `export YORU_COMMAND_HISTORY=0` to turn off recent selections while keeping favorites.
+
+### File finder
+
+Press **Ctrl+Shift+F** to open a file or folder, or **Ctrl+T** to insert its path. Type to filter, use **↑** and **↓** to browse and press **Enter** to select. **Ctrl+/** toggles the preview. Press **Esc** to cancel.
+
+The preview moves below the list in narrow windows. It shows two levels of a folder or up to 300 lines of text from the first MiB of a file. Binary files show a size summary. Paths with control characters or trailing whitespace are omitted to avoid inserting an incorrect path.
+
+### Shell history
+
+Press **Ctrl+R** at the prompt and type part of a previous command. Gold highlights show matches and the mint arrow marks the selection. Use **↑** and **↓** to browse. Press **Ctrl+R** again to switch between ranked matches and history order.
+
+**Enter** puts the command on the prompt for editing. Press **Enter** again to run it. **Esc** returns to your original line.
+
+### tmux windows
+
+Press `Ctrl+A` then `c` to create a window in the current directory. Switch windows with `Ctrl+A` then `n` or `p`. Split shortcuts are disabled. Split requests from the tmux menu or scripts open a separate window.
 
 ### Scrolling
 
@@ -70,20 +104,49 @@ Run `ff` to let [the shell helper](shell/common.sh) choose a layout. To force a 
 
 ## Terminal motion
 
-The rose cursor trail fades within 320 ms. The cursor fades in and out while idle and stops blinking after 12 seconds. The silent bell fades over 180 ms. For an optional pane highlight and smoother cursor trail, install `shader-slang` on Arch, uncomment `custom_shaders kaze-motion` in `~/.config/kitty/kitty.conf` and press `Ctrl+Shift+F5`.
+The rose cursor trail fades within 320 ms. The cursor fades in and out while idle and stops blinking after 12 seconds. The silent bell fades over 180 ms. For an optional focus highlight and smoother cursor trail, install `shader-slang` on Arch, uncomment `custom_shaders kaze-motion` in `~/.config/kitty/kitty.conf` and press `Ctrl+Shift+F5`.
 
 ## Arch updates
 
 | Command | Action |
 | --- | --- |
 | `update` | Open the menu. Use arrows or `j` and `k`, press Enter to select, or `q` to quit |
+| `check-updates` | Show pending packages and available versions in a read-only terminal report |
+| `check-updates --counts` | Print three values in Arch, AUR and Flatpak order for scripts |
 | `update --list` | Check Arch, AUR and Flatpak together without installing packages |
 | `update --full --dry-run --yes` | Preview maintenance steps without applying updates |
 | `update --no-animation` | Turn off updater motion for this run |
 
-The menu wave rests after three seconds. During background checks and maintenance, a wave and timer show activity. Kitty’s progress bar counts completed steps. Set `ANIMATIONS=false` in `~/.config/update-system.conf` to keep the updater static.
+Run `check-updates` for a quick report. Flatpak lists application IDs with **Update ready**. An **unknown** count means the check failed and the total covers only successful checks. An **unavailable** source has no installed helper. Narrow windows show packages grouped by source. Redirecting the output or setting `NO_COLOR=1` gives plain text.
+
+The interactive menu checks Arch, AUR and Flatpak in the background. Press **r** to refresh the counts and failed systemd units. **…** means checking, **?** means unknown and **–** means the source is unavailable. You can choose an action while checks run. Dry runs skip the background queries.
+
+During a run, the timeline follows the selected steps and leaves the lower part of the terminal free for package output and prompts. The live messages and saved events share the same timestamps and status labels. The progress bar counts finished steps, including skips and failures. Recognized pacman downloads show a moving bar, speed and ETA. At 100% the clock shows elapsed time. Other formats keep their native details. Live previews show a meter when a command reports a percentage. Installs and upgrades appear in mint and removals in amber.
+
+The summary compares local Arch and AUR versions and active Flatpak commits before and after the package steps. It shows up to three changes. Open `update --logs` for all recorded changes under **PKG**. Cleanup reports the net gain in free space on `/` during that step. Other disk activity can affect this estimate. The reboot hint uses the running kernel’s module directory and firmware update status.
+
+**CPU**, **RAM** and **DISK /** track system-wide CPU utilization, memory usage based on available RAM and root filesystem capacity in use. The completion screen highlights failed steps and warnings, with peak CPU, RAM and incoming network rates sampled during the run. A dash means a reading was unavailable or the run finished too quickly to collect it.
+
+**System RX** charts incoming traffic across all non-loopback interfaces using Linux network counters. Other apps and VPNs can affect this value. Package-specific download details come from the package manager below the dashboard.
+
+The [terminal renderer](lib/yoru/update_ui.py) uses Python 3 and needs at least 64 columns and 20 rows. Resizing during a run returns to regular output to keep prompts visible. Set `ANIMATIONS=false` in `~/.config/update-system.conf` to refresh only on step changes.
 
 Use `NO_COLOR=1 update` for plain output and `update --help` for available actions. The [updater](bin/update) checks sources in parallel and applies package changes in sequence.
+
+### Run history
+
+Press **6** in the menu or run `update --logs` to browse local logs, newest first. The viewer opens in Events. Raw shows the saved command output with terminal escape sequences removed. Interactive package prompts stay in the foreground and are not recorded. Redirecting `update --logs` prints the latest saved file.
+
+| Keys | Action |
+| --- | --- |
+| `[` / `]` | Older / newer run |
+| `↑` / `↓` or `k` / `j` | Scroll one line |
+| `PgUp` / `PgDn` or `g` / `G` | Scroll one page or jump to the first / last line |
+| `w` | Toggle warnings and errors |
+| `r` | Toggle raw output |
+| `/` then `Enter` | Filter the current view by text |
+| `c` | Clear the filter |
+| `q` | Leave history |
 
 ### AMD monitoring
 
@@ -99,7 +162,11 @@ For an icon update alone, run `./install.sh --icons-only`. It keeps the current 
 
 ## Theme & Transparency
 
-The terminal uses a charcoal background and Rosé Pine accents. Applications handle their backgrounds and syntax colors separately.
+Kitty uses a charcoal background at 92% opacity. Its ANSI palette uses mint for success, gold for warnings, red for errors, sky blue for information, lavender for branches and aqua for links.
+
+* **cmatrix** uses mint rain and white highlights. Try `cmatrix -C blue` for sky blue or `cmatrix -r` for multiple colors. Keep `color0` equal to `background` in `kitty/theme.conf` so tools that paint black cells blend into the window.
+* **Bash and Zsh** share file colors and transparent fzf previews in `shell/colors.sh`. Directories are blue, executables are mint and symlinks are aqua.
+* **update** and its log viewer use the terminal background between highlighted rows and panels.
 
 * **OpenCode** uses the [system theme](https://opencode.ai/docs/themes/) in `~/.config/opencode/cli.json`. It uses the terminal palette when OpenCode can read it.
 * **tmux** uses `bg=default` for its status bar, matching the terminal background while accent pills stay colored.
@@ -128,14 +195,14 @@ The installer preserves existing Codex and Claude preferences. These custom pale
 * **Neovim Scrollback Pager**: Press `Ctrl+Shift+S` to dump terminal history directly into Neovim with full colors, search (`/`), and visual selection (`q` exits).
 * **Smart Tab Bar**: Rosé Pine tabs use short app/folder names; editor tabs show the current project folder. The bar stays visible with one tab and shows numbers when you open a second tab.
 * **Seamless Remote SSH (`kssh`)**: Use `kssh user@host` (or `kitten ssh`) to automatically sync Kitty terminfo and enable clipboard forwarding on remote machines.
-* **Smart Fastfetch Dashboard (`ff` / `ffw`)**: Shell launch and `ff` adapt to [terminal width](#fastfetch-layouts). In Zsh, `ffw` opens a live-updating Fastfetch split while keeping keyboard focus in your current shell; Bash uses Fastfetch's live watch mode.
+* **Smart Fastfetch Dashboard (`ff` / `ffw`)**: Shell launch and `ff` adapt to [terminal width](#fastfetch-layouts). In Zsh with Kitty remote control, `ffw` opens live Fastfetch in a new tab. Bash uses Fastfetch’s live watch mode.
 * **Command search** — Press `Alt+S` and choose `tree` or `tree -a` to paste it at the prompt. Press Enter to run it.
 * **Files and editors** — Run `yazi` to browse files in the terminal. If Zed is installed, `zed .` opens the current folder and `zed notes.txt` opens a file. The terminal editor remains Neovim.
 * **Monitoring** — Use `btop` to see system activity and `nvtop` to check which processes use the GPUs.
 * **Directory trees** — `tree` shows two levels with icons. `tree -a` shows three levels, including hidden files. To view another folder, use `tree Downloads` or `tree -a Downloads`. Both Bash and Zsh use `eza` for these commands.
 * **Colorful CLI & Repo Tools** — `cat` (`bat -pp`) and `catp` (`bat`) syntax-highlight files, `ls`/`ll`/`la` use `eza` with icons, `grep`/`diff`/`ip` enable color by default, `grc` colorizes system commands (`df`, `free`, `ps`, `ping`, etc.), `of` runs `onefetch` for git repo summaries, and `lolcat` adds rainbow output.
 * **Inline Image & Media Rendering**: Use `icat <image>` or `img <image>` to render high-res images directly in the terminal, or click any image link to preview in an overlay.
-* **Project workspaces** — Press `Alt+P` to choose a Git checkout or run `dev` in any directory. The [session](kitty/sessions/dev.session) opens Neovim and Zsh together, with btop on the second tab. See [project search settings](README.md#project-workspaces) to customize where the picker looks.
+* **Project workspaces** — Press `Alt+P` to choose a Git checkout or run `dev` in any directory. The [session](kitty/sessions/dev.session) opens Neovim, Zsh and btop in tabs 1, 2 and 3 respectively. See [project search settings](README.md#project-workspaces) to customize where the picker looks.
 * **Extra Kittens**: `kgrep <pattern>` runs ripgrep with clickable links (`kitten hyperlinked_grep`), and `kclip <file>` copies text or images to the system clipboard (`kitten clipboard`).
 
 ## Helix Editor (`hx`)

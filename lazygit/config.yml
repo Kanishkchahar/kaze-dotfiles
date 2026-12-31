@@ -4,14 +4,14 @@
 gui:
   theme:
     activeBorderColor:
-      - '#c4a7e7' # purple
+      - '#62f3ce' # mint
       - bold
     inactiveBorderColor:
       - '#6e6a86' # selection gray
     optionsTextColor:
       - '#9ccfd8' # aqua
     selectedLineBgColor:
-      - '#403d52' # bright black / charcoal
+      - '#403d52' # selection
     cherryPickedCommitBgColor:
       - '#26233a'
     cherryPickedCommitFgColor:

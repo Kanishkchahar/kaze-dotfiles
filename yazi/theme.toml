@@ -14,7 +14,7 @@ active = { fg = "#121212", bg = "#ebbcba", bold = true }
 inactive = { fg = "#c4a7e7", bg = "#26233a" }
 
 [indicator]
-current = { fg = "#f5f5f5", bg = "#403d52", bold = true }
+current = { fg = "#62f3ce", bg = "#403d52", bold = true }
 parent = { fg = "#c4a7e7", bg = "#26233a" }
 preview = { underline = true }
 
@@ -29,11 +29,11 @@ unset_alt = { fg = "#eb6f92", bg = "#26233a" }
 [status]
 perm_read = { fg = "#f6c177" }
 perm_write = { fg = "#eb6f92" }
-perm_exec = { fg = "#9ccfd8" }
-progress_normal = { fg = "#9ccfd8", bg = "#26233a" }
+perm_exec = { fg = "#62f3ce" }
+progress_normal = { fg = "#62f3ce", bg = "#26233a" }
 progress_error = { fg = "#eb6f92", bg = "#26233a" }
 
 [notify]
-title_info = { fg = "#9ccfd8" }
+title_info = { fg = "#79cfff" }
 title_warn = { fg = "#f6c177" }
 title_error = { fg = "#eb6f92" }

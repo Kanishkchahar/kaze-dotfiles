@@ -39,6 +39,7 @@ for file in [root / 'starship.toml', root / 'yazi/theme.toml', *root.glob('helix
             raise ValueError(f'{file}: move UI styles above [palette]')
 plistlib.loads((root / 'bat/themes/rose-pine.tmTheme').read_bytes())
 for file in [root / 'kitty/tab_bar.py', root / 'fastfetch/media.py', root / 'codex/scroll.py',
+             root / 'lib/yoru/update_ui.py', root / 'lib/yoru/project_picker.py', root / 'lib/yoru/command_picker.py', root / 'lib/yoru/file_picker.py',
              *root.glob('dolphin/*.py'), *root.glob('shell/*.py')]:
     compile(file.read_bytes(), str(file), 'exec')
 PY
@@ -56,12 +57,13 @@ project = "/tmp/project with spaces"
 session, = parse_session((base / "sessions/dev.session").read_text(), opts, {"KITTY_PROJECT_DIR":project})
 commands = []
 for tab in session.tabs:
-    for win in tab.windows:
-        spec = win.launch_spec
-        if spec.opts.cwd != project:
-            raise ValueError("Workspace directory not preserved")
-        commands.append(spec.args[0])
-if commands != ["nvim", "zsh", "btop"] or len(session.tabs) != 2:
+    if tab.layout != "stack" or len(tab.windows) != 1:
+        raise ValueError("Expected a single terminal per tab")
+    spec = tab.windows[0].launch_spec
+    if spec.opts.cwd != project:
+        raise ValueError("Workspace directory not preserved")
+    commands.append(spec.args[0])
+if commands != ["nvim", "zsh", "btop"] or session.active_tab_idx != 0:
     raise ValueError(commands)
 '
 if ! "$repo_only"; then
@@ -71,11 +73,11 @@ if ! "$repo_only"; then
     if command -v fc-match >/dev/null; then
         [[ $(fc-match -f '%{family}' 'JetBrainsMono Nerd Font Mono') == *'JetBrainsMono Nerd Font Mono'* ]] || fail 'JetBrainsMono Nerd Font Mono is missing'
     fi
-    for file in .bashrc .zshrc shell/{common.sh,colors.sh,install-tools.bash} kitty/{kitty.conf,theme.conf,keybindings.conf,tab_bar.py,sessions/dev.session} bin/kitty-project; do
+    for file in .bashrc .zshrc shell/{common.sh,colors.sh,install-tools.bash} kitty/{kitty.conf,theme.conf,keybindings.conf,tab_bar.py,sessions/dev.session} bin/kitty-project bin/kitty-finder lib/yoru/{project,command,file}_picker.py; do
         case "$file" in
             kitty/*) dst="$HOME/.config/$file" ;;
             shell/*) dst="$HOME/.config/kitty-setup/$file" ;;
-            bin/*) dst="$HOME/.local/$file" ;;
+            bin/*|lib/*) dst="$HOME/.local/$file" ;;
             *) dst="$HOME/$file" ;;
         esac
         if [[ ! -f "$dst" ]]; then

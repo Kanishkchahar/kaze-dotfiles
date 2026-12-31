@@ -23,9 +23,17 @@ class TabBar(unittest.TestCase):
         from kitty.tab_bar import TabBarData
 
         config = load_config("kitty/kitty.conf")
+        self.assertEqual(list(config.enabled_layouts), ["stack"])
         self.assertTrue(config.draw_minimal_borders)
         self.assertFalse(config.draw_window_borders_for_single_window)
         self.assertEqual(config.background_blur, 0)
+        # Curses tools like cmatrix request ANSI black across the whole screen.
+        self.assertEqual(config.color0, config.background)
+        self.assertEqual(config.color2.as_sharp, "#62f3ce")
+        palette = {getattr(config, f"color{i}").as_sharp for i in range(16)}
+        self.assertEqual(len(palette), 16)
+        surfaces = {c.as_sharp for c, alpha in config.transparent_background_colors if alpha == -1}
+        self.assertTrue({"#26233a", "#403d52", "#171f2e"} <= surfaces)
         self.assertEqual(config.tab_bar_min_tabs, 1)
         data = SimpleNamespace(max_tab_title_length=config.tab_title_max_length)
         obj = Mock()
@@ -62,6 +70,7 @@ class TabBar(unittest.TestCase):
         active = TabBarData("codex", is_active=True)
         inactive = active._replace(is_active=False)
         single = render(active)
+        self.assertEqual(single, render(active._replace(layout_name="stack")))
         self.assertIn("aurora", single)
         self.assertNotIn("codex", single)
         self.assertNotIn("1 ", single)

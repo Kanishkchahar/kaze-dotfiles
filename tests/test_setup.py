@@ -1,4 +1,5 @@
 """Offline installer and project-launch tests. No network or system package changes."""
+import json
 import os
 import shutil
 import subprocess
@@ -39,7 +40,7 @@ class Setup(unittest.TestCase):
         self.repo.mkdir()
         for name in ("install.sh", "uninstall.sh", ".gitconfig", ".bashrc", ".zshrc"):
             shutil.copy(ROOT / name, self.repo)
-        for name in ("bin", "shell", "dolphin", "kitty", "bat", "claude", "codex", "lazygit", "yazi"):
+        for name in ("bin", "lib", "shell", "dolphin", "kitty", "bat", "claude", "codex", "lazygit", "yazi"):
             shutil.copytree(ROOT / name, self.repo / name)
         relative = Path("icons/Yoru-Line/index.theme")
         (self.repo / relative).parent.mkdir(parents=True)
@@ -235,6 +236,13 @@ class Setup(unittest.TestCase):
         log = Path(self.env["LOG"]).read_text()
         self.assertIn("sudo " + pm, log)
         self.assertEqual((self.home / ".local/bin/update").exists(), pm == "pacman")
+        self.assertEqual((self.home / ".local/lib/yoru/update_ui.py").exists(), pm == "pacman")
+        picker = self.home / ".local/lib/yoru/project_picker.py"
+        self.assertEqual(picker.read_bytes(), (ROOT / "lib/yoru/project_picker.py").read_bytes())
+        commands = self.home / ".local/lib/yoru/command_picker.py"
+        self.assertEqual(commands.read_bytes(), (ROOT / "lib/yoru/command_picker.py").read_bytes())
+        files = self.home / ".local/lib/yoru/file_picker.py"
+        self.assertEqual(files.read_bytes(), (ROOT / "lib/yoru/file_picker.py").read_bytes())
         icons = self.home / ".local/share/icons"
         self.assertEqual([p.name for p in icons.iterdir()], ["Yoru-Line"])
         self.assertIn("Name=Yoru Line", (icons / "Yoru-Line/index.theme").read_text())
@@ -256,6 +264,8 @@ class Setup(unittest.TestCase):
         theme.write_text("custom")
         self.invoke("uninstall.sh", "--yes")
         self.assertFalse(launcher.exists())
+        self.assertFalse(picker.exists())
+        self.assertFalse(commands.exists())
         self.assertEqual(theme.read_text(), "custom")
         self.assertEqual(bashrc.read_text(), "original\n")
         self.assertTrue(zshrc.is_symlink())
@@ -278,6 +288,137 @@ class Setup(unittest.TestCase):
         self.invoke("bin/kitty-project")
         self.assertFalse(log.exists())
 
+    def test_recent_projects_and_transparent_picker(self):
+        session = self.home / ".config/kitty/sessions/dev.session"
+        session.parent.mkdir(parents=True)
+        session.touch()
+        root = self.home / "projects"
+        first = root / "a-project"
+        recent = root / "z-project 'quoted'\t&\n$HOME"
+        for directory in (first, recent):
+            directory.mkdir(parents=True)
+            (directory / ".git").touch()
+        self.stub("fzf", 'printf "%s\\n" "$@" > "$HOME/options"\nhead -n1')
+        log = Path(self.env["LOG"])
+        state = self.home / ".local/state/yoru/projects"
+        self.invoke("bin/kitty-project", str(recent))
+        self.assertEqual(state.read_bytes(), os.fsencode(recent) + b"\0")
+        self.assertEqual(state.stat().st_mode & 0o077, 0)
+        self.invoke("bin/kitty-project")
+        self.assertEqual(log.read_bytes().split(b"\0")[0], os.fsencode(recent))
+        options = (self.home / "options").read_text()
+        self.assertIn("bg:-1,bg+:-1,preview-bg:-1,gutter:-1", options)
+        self.assertIn("ctrl-/:toggle-preview", options)
+        self.invoke("bin/kitty-project", YORU_PROJECT_HISTORY="0")
+        self.assertEqual(log.read_bytes().split(b"\0")[0], os.fsencode(first))
+        self.assertEqual(state.read_bytes(), os.fsencode(recent) + b"\0")
+        self.invoke("bin/kitty-project", KITTY_PROJECT_ROOTS=str(first))
+        self.assertEqual(log.read_bytes().split(b"\0")[0], os.fsencode(first))
+
+    def test_picker_git_preview(self):
+        worktree = self.home / "sample"
+        worktree.mkdir()
+        (worktree / "pyproject.toml").touch()
+        (worktree / "bad\x1b[2Jname").touch()
+        self.stub("git", r"""
+            case " $* " in
+                *" status "*) printf '## topic...origin/topic\0R  new\0old\0 M file\0?? temp\0UU clash\0' ;;
+                *" log "*) printf 'a123\0yesterday\0Safe subject\033[2J\n' ;;
+            esac
+        """)
+        out = subprocess.check_output(
+            ["python3", "-I", str(self.repo / "lib/yoru/project_picker.py"), "preview",
+             os.fsencode(worktree).hex()], env={**self.env, "FZF_PREVIEW_COLUMNS": "100"},
+            text=True, timeout=5)
+        for text in ("Python", "topic", "1 staged", "1 modified", "1 new",
+                     "1 conflicted", "Safe subject", "pyproject.toml"):
+            self.assertIn(text, out)
+        self.assertNotIn("\x1b[2J", out)
+        self.assertNotIn("\x1b[48;", out)
+
+    def test_command_picker_in_bash_and_zsh(self):
+        helper = self.home / ".local/lib/yoru/command_picker.py"
+        helper.parent.mkdir(parents=True)
+        shutil.copy(ROOT / "lib/yoru/command_picker.py", helper)
+        self.stub("fzf", r"""
+            printf '%s\n' "$@" > "$HOME/options"
+            [[ $CHOICE != cancel ]] || exit 130
+            grep -F "$CHOICE" | head -n1
+        """)
+        script = r"""
+            source "$1/shell/common.sh"
+            _kitty_setup_alias_rows() { printf 'Custom Alias | sayhello | alias echo hello\n'; }
+            _kitty_setup_insert() { captured=$1; }
+            export CHOICE='tree -a'
+            search-cmds "tree"
+            [[ $captured == 'tree -a' ]] || exit 4
+            CHOICE='rg <query>'
+            search-cmds
+            [[ $captured == rg ]] || exit 5
+            CHOICE=sayhello
+            search-cmds
+            [[ $captured == sayhello ]] || exit 6
+            CHOICE='Alt+P'
+            search-cmds
+            [[ $captured == sayhello ]] || exit 7
+            CHOICE=cancel
+            search-cmds
+            [[ $captured == sayhello ]] || exit 8
+        """
+        for shell in ("bash", "zsh"):
+            with self.subTest(shell=shell):
+                result = subprocess.run([shell, "-c", script, shell, str(ROOT)],
+                                        cwd=self.home, env=self.env, text=True,
+                                        capture_output=True, timeout=15)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Kitty Shortcut", result.stdout)
+                self.assertNotIn("Traceback", result.stderr)
+        options = (self.home / "options").read_text()
+        self.assertIn("ctrl-f:reload-sync", options)
+        self.assertIn("bg:-1,bg+:-1,preview-bg:-1,gutter:-1", options)
+        recent = self.home / ".local/state/yoru/commands/recent"
+        self.assertEqual(json.loads(recent.read_text()), ["Alt+P", "sayhello", "rg <query>", "tree -a"])
+        self.assertEqual(recent.stat().st_mode & 0o077, 0)
+
+    def test_command_favorites_and_preview(self):
+        data = self.home / "catalog.json"
+        data.write_text(json.dumps({"gs": ["Git", "git status — Check changes"],
+                                    "demo": ["Custom Alias", "alias touch should-not-run"]}))
+        def run(action, name):
+            return subprocess.check_output(
+                ["python3", "-I", str(self.repo / "lib/yoru/command_picker.py"), action,
+                 name.encode().hex()], cwd=self.home, text=True, timeout=5,
+                env={**self.env, "YORU_COMMANDS": str(data)})
+        out = run("preview", "gs")
+        for word in ("git status", "EXAMPLES", "SAMPLE OUTPUT", "gs -sb"):
+            self.assertIn(word, out)
+        self.assertNotIn("\x1b[48;", out)
+        self.assertIn("touch should-not-run", run("preview", "demo"))
+        self.assertFalse((self.home / "should-not-run").exists())
+        self.assertIn("demo", run("star", "demo").splitlines()[0])
+        favorites = self.home / ".local/state/yoru/commands/favorites"
+        self.assertEqual(json.loads(favorites.read_text())[0], "demo")
+        self.assertNotIn("touch", favorites.read_text())
+        self.assertIn("gs", run("star", "demo").splitlines()[0])
+        self.assertNotIn("demo", json.loads(favorites.read_text()))
+
+    def test_finder_rows_and_preview(self):
+        from lib.yoru.file_picker import file_row
+
+        self.assertEqual(file_row("my app.py").split("\t")[1], "my app.py")
+        self.assertEqual(file_row("-option").split("\t")[1], "./-option")
+        for bad in ("two\nlines", "escape\x1b[31m", "tab\there", "trailing "):
+            self.assertIsNone(file_row(bad))
+        helper = ROOT / "lib/yoru/file_picker.py"
+        sample = self.home / "my app.py"
+        for content, kind in [(b"print(42)\nprint(23)", b"2 lines"),
+                              (b"binary\x00hidden", b"Binary")]:
+            sample.write_bytes(content)
+            out = subprocess.check_output(
+                ["python3", "-I", helper, "preview", sample], env=self.env, timeout=5)
+            self.assertIn(kind, out)
+            self.assertNotIn(b"hidden", out)
+
     def test_shared_shell_commands(self):
         script = '''
             source "$1/shell/colors.sh"
@@ -285,7 +426,10 @@ class Setup(unittest.TestCase):
             kitty-project() { printf '<%s>' "$@"; }
             [[ $(dev) == '<.>' ]] || exit 1
             [[ $(dev "my project") == '<my project>' ]] || exit 2
-            [[ $FZF_DEFAULT_OPTS == *bg:-1* ]] || exit 3
+            [[ $FZF_DEFAULT_OPTS == *bg:-1,bg+:-1,preview-bg:-1,gutter:-1* ]] || exit 3
+            [[ $FZF_CTRL_R_OPTS == *History* && $FZF_CTRL_R_OPTS == *--wrap* ]] || exit 6
+            [[ $FZF_CTRL_R_OPTS == *"Enter Insert"* && $FZF_CTRL_R_OPTS == *"Esc Cancel"* ]] || exit 7
+            [[ $FZF_DEFAULT_OPTS != *History* && $FZF_CTRL_R_OPTS != *--preview* ]] || exit 8
             _kitty_setup_alias_rows() { :; }
             _kitty_setup_insert() { captured=$1; }
             fzf() { grep -F "$choice" | head -n1; }

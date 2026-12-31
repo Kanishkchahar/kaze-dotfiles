@@ -111,6 +111,6 @@ style = "bold #eb6f92"
 
 # ── Prompt Character ─────────────────────────────────────────
 [character]
-success_symbol = "[╰─❯](bold #ebbcba) "
+success_symbol = "[╰─❯](bold #62f3ce) "
 error_symbol   = "[╰─❯](bold #eb6f92) "
 vimcmd_symbol  = "[╰─❮](bold #c4a7e7) "

@@ -184,7 +184,9 @@ for _p in ~/.zsh/fzf-tab/fzf-tab.plugin.zsh \
         zstyle ':completion:*:warnings' format '%F{#eb6f92}No matches for: %d%f'
         zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --icons=always --color=always -- "$realpath" 2>/dev/null'
         zstyle ':fzf-tab:*' switch-group '<' '>'
-        zstyle ':fzf-tab:*' fzf-flags --color=fg:#e0def4,bg:-1,hl:#f6c177,fg+:#e0def4,bg+:#403d52,hl+:#9ccfd8,pointer:#c4a7e7,prompt:#9ccfd8,border:#c4a7e7
+        if [[ -n ${yoru_fzf_colors:-} ]]; then
+            zstyle ':fzf-tab:*' fzf-flags "--color=$yoru_fzf_colors"
+        fi
         break
     fi
 done
@@ -204,12 +206,12 @@ unset _p
 ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
 typeset -A ZSH_HIGHLIGHT_STYLES
 ZSH_HIGHLIGHT_STYLES[default]='fg=#e0def4'                         # Text — base text
-ZSH_HIGHLIGHT_STYLES[command]='fg=#9ccfd8,bold'                    # Foam — valid commands
+ZSH_HIGHLIGHT_STYLES[command]='fg=#62f3ce,bold'                    # Mint — valid commands
 ZSH_HIGHLIGHT_STYLES[builtin]='fg=#9ccfd8,bold'                    # Foam — builtins (cd, echo)
 ZSH_HIGHLIGHT_STYLES[alias]='fg=#ebbcba,bold'                      # Rose — aliases
 ZSH_HIGHLIGHT_STYLES[function]='fg=#c4a7e7,bold'                   # Iris — functions
 ZSH_HIGHLIGHT_STYLES[precommand]='fg=#c4a7e7,bold'                 # Iris — sudo, env, exec
-ZSH_HIGHLIGHT_STYLES[path]='fg=#c4a7e7,bold,underline'             # Iris underline — valid paths
+ZSH_HIGHLIGHT_STYLES[path]='fg=#79cfff,bold,underline'             # Sky underline — valid paths
 ZSH_HIGHLIGHT_STYLES[path_prefix]='fg=#f6c177'                     # Gold — partial paths
 ZSH_HIGHLIGHT_STYLES[path_approx]='fg=#f6c177,italic'              # Gold italic — approximate paths
 ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#f6c177'          # Gold — strings
@@ -269,7 +271,7 @@ ffw() {
     local _ff_bin
     _ff_bin=$(whence -p fastfetch 2>/dev/null) || return 127
     if [[ -n "${KITTY_LISTEN_ON:-}" ]] && command -v kitten >/dev/null 2>&1; then
-        kitten @ launch --type=window --location=vsplit --keep-focus \
+        kitten @ launch --type=tab \
             --title "Fastfetch animation" --cwd=current \
             "$_ff_bin" --dynamic-interval 100 "$@" >/dev/null
     else
@@ -316,7 +318,7 @@ bindkey "^[p" _kitty_project_widget
 
 # ── Smart Auto-run Fastfetch on Shell Launch ──
 if [[ -o interactive ]] && [[ -t 1 ]] && [[ "$TERM" != "dumb" ]] && command -v fastfetch >/dev/null 2>&1; then
-    # Skip running inside tmux sessions to avoid cluttering split panes
+    # Skip the startup dashboard inside tmux sessions
     if [[ -z "$TMUX" ]]; then
         typeset -f _kitty_setup_fastfetch_startup >/dev/null && _kitty_setup_fastfetch_startup
     fi

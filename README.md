@@ -1,12 +1,12 @@
 # ![Yoru Dotfiles for Arch Linux and Fedora](docs/images/yoru.svg)
 
-**A Linux development workspace for Arch and Fedora.** Press **Alt+P** in Bash or Zsh, pick a Git project, and start editing. Neovim and a shell open side by side in the project directory, with btop running in a second tab.
+**A Linux development workspace for Arch and Fedora.** Press **Alt+P** in Bash or Zsh, pick a Git project, and start editing. Neovim, Zsh and btop open in separate tabs in the project directory.
 
 [Install](#install) · [Gallery](#project-workspaces) · [Icons](#yoru-line) · [Dolphin](#yoru-dolphin) · [Shortcuts](#shortcuts) · [Restore](#restore-or-uninstall) · [User guide](USER_GUIDE.md)
 
-![A rounded rose frame surrounds two numbered Kitty tabs. The active Aurora tab shows Neovim beside a Zsh pane with color swatches and passing tests. The second tab is Monitor.](docs/images/workspace.png)
+![Neovim in Kitty with the Aurora sample project](docs/images/nvim.png)
 
-Yoru brings the same charcoal background and Rosé Pine colors to your prompt, editors, file previews, and Git diffs. Kitty and tmux both use H/J/K/L for pane navigation. On KDE Plasma, you can carry the look onto the desktop with Yoru Line icons.
+Yoru brings the same charcoal background and Rosé Pine colors to your prompt, editors, file previews, and Git diffs. Use Kitty tabs or tmux windows to switch between full-size terminals. On KDE Plasma, you can carry the look onto the desktop with Yoru Line icons.
 
 ## Install
 
@@ -54,13 +54,13 @@ Use `./install.sh --yes` only to accept all installer prompts automatically. For
 
 ## Project workspaces
 
-**Alt+P** searches Git checkouts and worktrees. Preview the files, press Enter to launch the [two-tab session](kitty/sessions/dev.session), or press Esc to keep your current command line.
+**Alt+P** searches Git checkouts and worktrees, with recent projects first. The preview shows the branch, changes, latest commit, project type and files. Press **Ctrl+/** to toggle details, **Enter** to launch the [three-tab session](kitty/sessions/dev.session) or **Esc** to keep your current command line. The picker follows Kitty's opacity setting, including the highlighted row.
 
-The centered tab bar shows the current folder even with one tab. When you open more tabs, the numbers match the **Alt+1** through **Alt+9** shortcuts. In the workspace above, **Alt+2** switches to btop and **Alt+1** brings you back to the editor and shell.
+The centered tab bar shows the current folder even with one tab. When you open more tabs, the numbers match the **Alt+1** through **Alt+9** shortcuts. In a project workspace, **Alt+1** selects Neovim, **Alt+2** selects the shell and **Alt+3** selects btop.
 
 | Choose a project · `Alt+P` | Find a file · `Ctrl+Shift+F` |
 | --- | --- |
-| ![Project picker with the Aurora repository selected and its files listed](docs/images/projects.png) | ![File finder showing two palette matches and a syntax-highlighted Python preview](docs/images/finder.png) |
+| ![Project picker with recent projects, Aurora Git status and files](docs/images/projects.png) | ![File finder showing two palette matches and a syntax-highlighted Python preview](docs/images/finder.png) |
 | Run `kitty-project` for the same picker, or `dev ~/Projects/aurora` to open any directory directly. | Open a file in Neovim or a directory in a new Kitty tab. |
 
 By default, the [project picker](bin/kitty-project) searches three directory levels below home when you invoke it. To limit the search, add this line to `~/.bashrc` or `~/.zshrc`.
@@ -71,14 +71,15 @@ export KITTY_PROJECT_ROOTS="$HOME/Projects:$HOME/Setup"
 
 ## Everyday commands
 
-Forgot an alias? Press **Alt+S** and type a task such as `tree`. Enter puts the selected command at your prompt so you can edit it before running it. Selecting a keyboard shortcut shows a reminder.
+Press **Alt+S** to search commands, descriptions, categories and your shell aliases. **Ctrl+F** stars or unstars the highlighted item. **Ctrl+/** toggles the preview. **Enter** inserts the command for editing or shows a shortcut reminder. **Esc** keeps your current input.
 
-![Command search with tree and tree -a results beside usage help](docs/images/commands.png)
+![Command search showing favorites, recent selections and sample Git status output](docs/images/commands.png)
 
-| Bash and Zsh · Starship | tmux · bat |
-| --- | --- |
-| ![Starship shows a Git branch, working tree changes and Python version above a tree of project files](docs/images/shell.png) | ![A tmux session with a directory tree and syntax-highlighted Python tests in adjacent panes](docs/images/tmux.png) |
-| Run `tree` for two levels of files with icons. Use `tree -a` for three levels including hidden files. | Start `tmux`, press `Ctrl+A` then `Enter` to split, and run `catp README.md` to preview a file. |
+![Starship showing a Git branch, working tree changes and Python version above a tree of project files](docs/images/shell.png)
+
+Run `tree` for two levels of files with icons. Use `tree -a` for three levels including hidden files.
+
+In tmux, press `Ctrl+A` then `c` for a new window in the same directory. Run `catp README.md` to preview a file. Use `Ctrl+A` then `n` or `p` to switch windows.
 
 ## Editors
 
@@ -109,9 +110,11 @@ Fastfetch switches from the full dashboard at **110 columns** to a compact layou
 
 ### Arch Linux tools
 
-Run `update` to open the maintenance menu. Use `update --list` to check Arch, AUR and Flatpak updates, or `update --full --dry-run --yes` to preview maintenance without applying it.
+Run `update` to see pending packages, failed systemd units and root disk usage. Press **r** to refresh. Use `update --list` to check Arch, AUR and Flatpak updates, or `update --full --dry-run --yes` to preview maintenance without applying it.
 
-![Arch update menu with full and selective updates, package checks, cleanup, mirrors and logs](docs/images/update.png)
+![Yoru maintenance menu, live update dashboard, package summary and searchable run history](docs/images/update.png)
+
+Press **6** or run `update --logs` to open run history. Press **w** for warnings and errors, **/** to search or **r** to inspect raw output. The preview uses sample data. During an update, the dashboard tracks CPU, RAM, root disk usage and incoming network traffic. The top bar counts finished steps. Package download bars show speed and ETA when available. The summary highlights problems and lists peak readings alongside the step results.
 
 Use `nvtop` to see GPU processes and `amdgpu_top --smi` for a compact AMD view. See the [Arch guide](USER_GUIDE.md#arch-updates) for controls and update options.
 
@@ -139,14 +142,14 @@ For Spacebar media controls, batch image exports, Markdown links, GitHub shortcu
 
 ![Kaze palette with charcoal, rose, iris, foam, gold and love swatches and their hex values](docs/images/palette.svg)
 
-[Kitty](kitty/kitty.conf) uses JetBrainsMono Nerd Font Mono at 13 pt, a **92% opaque** charcoal background and the desktop’s title bar. Panes have 20 pt of side padding and a thin divider between splits. Blur is off to keep rounded corners clean on KDE. See [window controls](USER_GUIDE.md#window-controls) for opacity and movement. Edit the [terminal colors](kitty/theme.conf), [tab labels](kitty/tab_bar.py), [Starship prompt](starship.toml) or [shell colors](shell/colors.sh) independently.
+[Kitty](kitty/kitty.conf) uses JetBrainsMono Nerd Font Mono at 13 pt, a **92% opaque** charcoal background and the desktop’s title bar. Each terminal has 20 pt of side padding. Blur is off to keep rounded corners clean on KDE. See [window controls](USER_GUIDE.md#window-controls) for opacity and movement. Edit the [terminal colors](kitty/theme.conf), [tab labels](kitty/tab_bar.py), [Starship prompt](starship.toml) or [shell colors](shell/colors.sh) independently.
 
 Already use an AI coding tool? Yoru supplies [Codex syntax colors](bat/themes/rose-pine.tmTheme), a [Claude Code theme](claude/themes/kaze-nocturne.json) and [OpenCode system colors](opencode/cli.json). Install the clients separately and follow the [theme selection guide](USER_GUIDE.md#matching-other-terminal-tools).
 
 <details>
 <summary>About the screenshots</summary>
 
-The terminal screenshots use Kitty with the Aurora sample project, 15 pt type and a solid background for readability. The installed defaults are 13 pt and 92% opacity. The pickers use expanded layouts, and the project list shows folder names only. The Fastfetch preview hides the network address. The Yoru Line preview is a mockup rendered from the [theme’s SVG files](icons/Yoru-Line/).
+The terminal screenshots use the Aurora sample project and a solid background for readability. The installed defaults are 13 pt and 92% opacity. The project picker preview is rendered from terminal output with sample Git history. The Fastfetch preview hides the network address. The Yoru Line preview is a mockup rendered from the [theme’s SVG files](icons/Yoru-Line/).
 
 </details>
 
@@ -156,9 +159,6 @@ The terminal screenshots use Kitty with the Aurora sample project, 15 pt type an
 | --- | --- |
 | Search projects or commands | `Alt+P` or `Alt+S` |
 | Find a file or directory | `Ctrl+Shift+F` |
-| Split the current pane | `Ctrl+Shift+Enter` or `Ctrl+Shift+-` |
-| Move between panes | `Ctrl+Shift+H/J/K/L` |
-| Zoom a pane or restore the layout | `Ctrl+Shift+Z` |
 | Open a tab or switch tabs | `Ctrl+Shift+T` or `Alt+1` through `Alt+9` |
 | Reload Kitty or switch themes | `Ctrl+Shift+F5` or `Ctrl+Shift+F10` |
 
