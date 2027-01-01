@@ -132,6 +132,10 @@ Yoru Line and Dolphin share the same pastel file icons. Image and video thumbnai
 
 ## Yoru Dolphin
 
+[Yoru Dolphin](https://github.com/Kanishkchahar/yoru-dolphin) now has its own repository. The [bundled copy](dolphin/) matches [`b2e85d9`](https://github.com/Kanishkchahar/yoru-dolphin/tree/b2e85d946a112ff62fd9735c71fde3daef4bf04d/dolphin) so `--all` and `--dolphin` work without a separate checkout. Both installers share your existing backup record.
+
+Run `python3 dolphin/settings.py` with PySide6 installed to open [Yoru Settings](https://github.com/Kanishkchahar/yoru-dolphin#yoru-settings). Preview colors and panel spacing, adjust icon sizes and choose optional tools before applying.
+
 ![Midnight Lavender in Dolphin with pastel special folders and two columns of file details](docs/images/yoru-dolphin.png)
 
 Run `./dolphin/install.py` for the [Dolphin theme](dolphin/README.md) alone, or `./install.sh --all` for the full setup including the desktop icons. Both panels are opaque and resizable. The theme keeps your folder zoom, bookmarks and window layout. See the [build dependencies and restore instructions](dolphin/README.md#install) before installing.
