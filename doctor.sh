@@ -19,7 +19,7 @@ for tool in bash zsh python3 kitty; do
     command -v "$tool" >/dev/null || fail "Missing command: $tool"
 done
 (( failures == 0 )) || exit 1
-for file in .bashrc .bash_profile install.sh uninstall.sh doctor.sh dolphin/build.sh bin/* shell/*.{sh,bash}; do
+for file in .bashrc .bash_profile install.sh uninstall.sh doctor.sh bin/* shell/*.{sh,bash}; do
     [[ -f $file ]] && bash -n "$file" || fail "Bash syntax: $file"
 done
 for file in .zshrc shell/colors.sh shell/common.sh; do

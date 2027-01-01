@@ -311,6 +311,10 @@ if ! command -v starship >/dev/null 2>&1 && [[ ! -x "$USER_BIN/starship" ]]; the
     fi
 fi
 
+if "$DOLPHIN" && ! "$DRY_RUN"; then
+    python3 "$SCRIPT_DIR/dolphin/install.py" --fetch-only
+fi
+
 info "Installing Zsh plugins"
 plugins=(
     "zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions"

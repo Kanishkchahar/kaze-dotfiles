@@ -154,7 +154,7 @@ Run `amdgpu_top` for the full interface or `amdgpu_top --smi` for a compact view
 
 ## KDE themes
 
-Run `./install.sh --all` in the checkout to install the terminal setup and apply the repository’s KDE themes together. Preview with `./install.sh --all --dry-run`. The [Dolphin style](dolphin/README.md) has opaque, resizable panels. Press **F9** for Places and **F11** for Information. If the installer adds a Qt plugin path, sign out and back in.
+Run `./install.sh --all` in the checkout to install the terminal setup and apply the repository’s KDE themes together. Preview with `./install.sh --all --dry-run`. The [Dolphin installer](dolphin/README.md) downloads and verifies the pinned release once. The preview does not download anything. Run `python3 dolphin/settings.py` with PySide6 to customize the panels. Press **F9** for Places and **F11** for Information. If the installer adds a Qt plugin path, sign out and back in.
 
 The installer deploys **Yoru Line** to `~/.local/share/icons/Yoru-Line`. It includes matching headphone artwork for Bluetooth headset devices such as Cosmobuds.
 
