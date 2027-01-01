@@ -35,7 +35,7 @@ The centered tab bar stays visible even with one tab. Shell tabs show the curren
 
 ### Project picker
 
-Press **Alt+P** in Bash or Zsh and type part of a project name or parent folder. The mint arrow marks the current project. Clock icons mark recent projects. The list and preview use Kitty’s current background, even when you adjust opacity while browsing.
+Press **Alt+P** in Bash or Zsh and type part of a project name or parent folder. The mint arrow and violet bar mark the current project. Clock icons mark recent projects. The preview and other rows follow Kitty’s opacity.
 
 Use **↑** and **↓** to preview a project’s Git status, latest commit and files. On narrow screens the preview moves below the list. **Ctrl+/** hides or shows the preview. **Enter** opens the workspace and **Esc** cancels.
 
@@ -62,7 +62,7 @@ The preview moves below the list in narrow windows. It shows two levels of a fol
 
 ### Shell history
 
-Press **Ctrl+R** at the prompt and type part of a previous command. Gold highlights show matches and the mint arrow marks the selection. Use **↑** and **↓** to browse. Press **Ctrl+R** again to switch between ranked matches and history order.
+Press **Ctrl+R** at the prompt and type part of a previous command. Gold highlights show matches and the violet bar marks the current command. Use **↑** and **↓** to browse. Press **Ctrl+R** again to switch between ranked matches and history order.
 
 **Enter** puts the command on the prompt for editing. Press **Enter** again to run it. **Esc** returns to your original line.
 
@@ -165,7 +165,7 @@ For an icon update alone, run `./install.sh --icons-only`. It keeps the current 
 Kitty uses a charcoal background at 92% opacity. Its ANSI palette uses mint for success, gold for warnings, red for errors, sky blue for information, lavender for branches and aqua for links.
 
 * **cmatrix** uses mint rain and white highlights. Try `cmatrix -C blue` for sky blue or `cmatrix -r` for multiple colors. Keep `color0` equal to `background` in `kitty/theme.conf` so tools that paint black cells blend into the window.
-* **Bash and Zsh** share file colors and transparent fzf previews in `shell/colors.sh`. Directories are blue, executables are mint and symlinks are aqua.
+* **Bash and Zsh** share file colors and fzf highlights in `shell/colors.sh`. Directories are blue, executables are mint and symlinks are aqua. The current picker row has a solid violet background with bold white text and gold matches. Checked items have a mint check mark and, on supported fzf versions, a teal background. Previews stay transparent.
 * **update** and its log viewer use the terminal background between highlighted rows and panels.
 
 * **OpenCode** uses the [system theme](https://opencode.ai/docs/themes/) in `~/.config/opencode/cli.json`. It uses the terminal palette when OpenCode can read it.

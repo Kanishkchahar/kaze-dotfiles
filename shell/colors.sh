@@ -41,22 +41,28 @@ export LESS_TERMCAP_so=$'\e[38;2;25;23;36;48;2;196;167;231m' # standout bar   �
 export LESS_TERMCAP_ue=$'\e[0m'                         # end underline
 export LESS_TERMCAP_us=$'\e[4;38;2;235;188;186m'        # underline         → rose
 
-# fzf-tab runs independently of FZF_DEFAULT_OPTS. Share just the colors.
-yoru_fzf_colors="bg:-1,bg+:-1,preview-bg:-1,gutter:-1,fg:#e0def4,fg+:#62f3ce:bold"
-yoru_fzf_colors+=",hl:#f6c177,hl+:#f6c177,info:#9ccfd8,prompt:#62f3ce,pointer:#62f3ce"
-yoru_fzf_colors+=",marker:#9ccfd8,spinner:#ebbcba,header:#c4a7e7,border:#908caa,query:#e0def4"
+# Keep the list and preview transparent. Give the current row a solid violet bar.
+yoru_fzf_colors="bg:-1,bg+:#514071,preview-bg:-1,gutter:-1,fg:#e0def4,fg+:#ffffff:bold"
+yoru_fzf_colors+=",hl:#f6c177,hl+:#ffda88:bold,info:#9ccfd8,prompt:#62f3ce,pointer:#62f3ce"
+yoru_fzf_colors+=",marker:#62f3ce:bold,spinner:#ebbcba,header:#c4a7e7,border:#908caa,query:#e0def4"
+# Older fzf versions reject selected-* colors. Keep their check mark.
+_yoru_marked="selected-bg:#214740,selected-fg:#b2ffeb:bold,selected-hl:#ffda88:bold"
+if FZF_DEFAULT_OPTS= FZF_DEFAULT_OPTS_FILE= command fzf --color="$_yoru_marked" --version </dev/null >/dev/null 2>&1; then
+    yoru_fzf_colors+=",$_yoru_marked"
+fi
+unset _yoru_marked
 
 export FZF_DEFAULT_OPTS="\
   --height 50% --layout=reverse --border=rounded \
   --margin=1,4% --padding=1,2 \
-  --prompt='   ' --pointer='󰅂 ' --marker='󰄲 ' \
+  --prompt='   ' --highlight-line --pointer='❯' --gutter=' ' --marker='✓ ' \
   --color=$yoru_fzf_colors"
 
 # Keep fzf's native Bash and Zsh history widgets in charge of insertion.
 export FZF_CTRL_R_OPTS="\
   --min-height=16 --margin=1,2 --padding=0,1 \
   --border-label='  Y O R U   /   History  ' --border-label-pos=3 \
-  --prompt='❯  ' --pointer='▸ ' --gutter=' ' --info=inline-right \
+  --prompt='❯  ' --info=inline-right \
   --separator='─' --wrap --no-hscroll \
   --footer='↑↓  Ctrl+R Sort  Enter Insert  Esc Cancel' \
   --color=label:#62f3ce,footer:#9ccfd8,info:#acaac4,separator:#645e80"
@@ -67,7 +73,7 @@ yoru_files_opts="\
   --ansi --delimiter='\\t' --accept-nth=2 --nth=2 --scheme=path \
   --height=90% --min-height=16 --margin=1,2 --padding=0,1 --tabstop=3 \
   --border-label='  Y O R U   /   Files  ' --border-label-pos=3 \
-  --prompt='     Find  ›  ' --pointer='❯' --gutter=' ' --info=inline-right \
+  --prompt='     Find  ›  ' --info=inline-right \
   --separator='─' --bind=ctrl-/:toggle-preview \
   --preview='python3 -I \"\$HOME/.local/lib/yoru/file_picker.py\" preview {2}' \
   --preview-window='right:55%:border-left:noinfo:<44(down:55%:border-top:noinfo)' \

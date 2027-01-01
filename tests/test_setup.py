@@ -270,6 +270,12 @@ class Setup(unittest.TestCase):
         self.assertEqual(bashrc.read_text(), "original\n")
         self.assertTrue(zshrc.is_symlink())
 
+    def assert_picker_highlight(self, options):
+        self.assertIn("--highlight-line", options)
+        self.assertIn("bg:-1,bg+:#514071,preview-bg:-1,gutter:-1", options)
+        self.assertIn("fg+:#ffffff:bold", options)
+        self.assertIn("hl+:#ffda88:bold", options)
+
     def test_workspace(self):
         session = self.home / ".config/kitty/sessions/dev.session"
         session.parent.mkdir(parents=True)
@@ -288,7 +294,7 @@ class Setup(unittest.TestCase):
         self.invoke("bin/kitty-project")
         self.assertFalse(log.exists())
 
-    def test_recent_projects_and_transparent_picker(self):
+    def test_recent_projects_and_highlighted_picker(self):
         session = self.home / ".config/kitty/sessions/dev.session"
         session.parent.mkdir(parents=True)
         session.touch()
@@ -307,7 +313,7 @@ class Setup(unittest.TestCase):
         self.invoke("bin/kitty-project")
         self.assertEqual(log.read_bytes().split(b"\0")[0], os.fsencode(recent))
         options = (self.home / "options").read_text()
-        self.assertIn("bg:-1,bg+:-1,preview-bg:-1,gutter:-1", options)
+        self.assert_picker_highlight(options)
         self.assertIn("ctrl-/:toggle-preview", options)
         self.invoke("bin/kitty-project", YORU_PROJECT_HISTORY="0")
         self.assertEqual(log.read_bytes().split(b"\0")[0], os.fsencode(first))
@@ -375,7 +381,7 @@ class Setup(unittest.TestCase):
                 self.assertNotIn("Traceback", result.stderr)
         options = (self.home / "options").read_text()
         self.assertIn("ctrl-f:reload-sync", options)
-        self.assertIn("bg:-1,bg+:-1,preview-bg:-1,gutter:-1", options)
+        self.assert_picker_highlight(options)
         recent = self.home / ".local/state/yoru/commands/recent"
         self.assertEqual(json.loads(recent.read_text()), ["Alt+P", "sayhello", "rg <query>", "tree -a"])
         self.assertEqual(recent.stat().st_mode & 0o077, 0)
@@ -426,7 +432,7 @@ class Setup(unittest.TestCase):
             kitty-project() { printf '<%s>' "$@"; }
             [[ $(dev) == '<.>' ]] || exit 1
             [[ $(dev "my project") == '<my project>' ]] || exit 2
-            [[ $FZF_DEFAULT_OPTS == *bg:-1,bg+:-1,preview-bg:-1,gutter:-1* ]] || exit 3
+            echo "$FZF_DEFAULT_OPTS" > "$HOME/options"
             [[ $FZF_CTRL_R_OPTS == *History* && $FZF_CTRL_R_OPTS == *--wrap* ]] || exit 6
             [[ $FZF_CTRL_R_OPTS == *"Enter Insert"* && $FZF_CTRL_R_OPTS == *"Esc Cancel"* ]] || exit 7
             [[ $FZF_DEFAULT_OPTS != *History* && $FZF_CTRL_R_OPTS != *--preview* ]] || exit 8
@@ -444,6 +450,7 @@ class Setup(unittest.TestCase):
             with self.subTest(shell=shell):
                 subprocess.run([shell, "-c", script, shell, str(ROOT)], check=True,
                                cwd=self.home, env=self.env, capture_output=True, timeout=10)
+                self.assert_picker_highlight((self.home / "options").read_text())
 
 
 if __name__ == "__main__":

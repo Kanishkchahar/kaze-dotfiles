@@ -185,7 +185,7 @@ for _p in ~/.zsh/fzf-tab/fzf-tab.plugin.zsh \
         zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --icons=always --color=always -- "$realpath" 2>/dev/null'
         zstyle ':fzf-tab:*' switch-group '<' '>'
         if [[ -n ${yoru_fzf_colors:-} ]]; then
-            zstyle ':fzf-tab:*' fzf-flags "--color=$yoru_fzf_colors"
+            zstyle ':fzf-tab:*' fzf-flags "--color=$yoru_fzf_colors" --highlight-line --pointer=❯ "--gutter= " "--marker=✓ "
         fi
         break
     fi

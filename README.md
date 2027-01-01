@@ -54,7 +54,7 @@ Use `./install.sh --yes` only to accept all installer prompts automatically. For
 
 ## Project workspaces
 
-**Alt+P** searches Git checkouts and worktrees, with recent projects first. The preview shows the branch, changes, latest commit, project type and files. Press **Ctrl+/** to toggle details, **Enter** to launch the [three-tab session](kitty/sessions/dev.session) or **Esc** to keep your current command line. The picker follows Kitty's opacity setting, including the highlighted row.
+**Alt+P** searches Git checkouts and worktrees, with recent projects first. The preview shows the branch, changes, latest commit, project type and files. Press **Ctrl+/** to toggle details, **Enter** to launch the [three-tab session](kitty/sessions/dev.session) or **Esc** to keep your current command line. A solid violet bar marks the current row. The rest of the list and the preview follow Kitty’s opacity setting.
 
 The centered tab bar shows the current folder even with one tab. When you open more tabs, the numbers match the **Alt+1** through **Alt+9** shortcuts. In a project workspace, **Alt+1** selects Neovim, **Alt+2** selects the shell and **Alt+3** selects btop.
 

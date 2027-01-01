@@ -214,6 +214,7 @@ def pick():
         "--border-label=  Y O R U   /   PROJECTS  ",
         "--border-label-pos=3",
         "--prompt=     Find  ›  ",
+        "--highlight-line",
         "--pointer=❯",
         "--gutter= ",
         "--info=inline-right",
@@ -223,13 +224,11 @@ def pick():
         "--bind=ctrl-/:toggle-preview",
         '--preview=python3 -I "$YORU_PREVIEW" preview {1}',
         "--preview-window=right:52%:border-left:noinfo:<44(down:55%:border-top:noinfo)",
-        # Inherit Kitty's background everywhere, including the selected row.
-        # Emphasize it with the cursor and text so opacity changes work live.
         (
-            "--color=bg:-1,bg+:-1,preview-bg:-1,gutter:-1,"
-            "fg:#e0def4,fg+:#62f3ce:bold,prompt:#62f3ce,pointer:#62f3ce,"
+            "--color=bg:-1,bg+:#514071,preview-bg:-1,gutter:-1,"
+            "fg:#e0def4,fg+:#ffffff:bold,prompt:#62f3ce,pointer:#62f3ce,"
             "info:#acaac4,border:#908caa,label:#62f3ce,header:#c4a7e7,"
-            "footer:#9ccfd8,separator:#645e80,hl:#f6c177,hl+:#f6c177"
+            "footer:#9ccfd8,separator:#645e80,hl:#f6c177,hl+:#ffda88:bold"
         ),
     ]
     proc = subprocess.run(

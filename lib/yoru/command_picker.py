@@ -262,6 +262,7 @@ def pick(commands, query):
         "--border-label=  Y O R U   /   COMMANDS     Alt+S  ",
         "--border-label-pos=3",
         "--prompt=     Find  ›  ",
+        "--highlight-line",
         "--pointer=❯",
         "--gutter= ",
         "--info=inline-right",
@@ -277,9 +278,9 @@ def pick(commands, query):
         f"--preview={helper} preview {{1}}",
         "--preview-window=right:50%:border-left:noinfo:<44(down:55%:border-top:noinfo)",
         (
-            "--color=bg:-1,bg+:-1,preview-bg:-1,gutter:-1,fg:#e0def4,fg+:#62f3ce:bold,"
+            "--color=bg:-1,bg+:#514071,preview-bg:-1,gutter:-1,fg:#e0def4,fg+:#ffffff:bold,"
             "prompt:#62f3ce,pointer:#62f3ce,info:#acaac4,border:#908caa,label:#62f3ce,"
-            "header:#c4a7e7,footer:#9ccfd8,separator:#645e80,hl:#f6c177,hl+:#f6c177"
+            "header:#c4a7e7,footer:#9ccfd8,separator:#645e80,hl:#f6c177,hl+:#ffda88:bold"
         ),
         "--query=" + query,
     ]
