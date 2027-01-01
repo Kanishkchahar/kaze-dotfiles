@@ -63,6 +63,13 @@ class IconTheme(unittest.TestCase):
         for name in ("dolphin", "dolphin-root", "system-file-manager"):
             self.assertEqual((large / "apps" / f"{name}.svg").read_bytes(), launcher)
 
+    def test_dolphin_folder_color_choices(self):
+        places = THEME / "64x64/places"
+        colors = ("violet", "green", "cyan", "red", "orange", "yellow")
+        icons = [(places / f"folder-{color}.svg").read_bytes() for color in colors]
+        self.assertEqual(len(set(icons)), len(colors))
+        self.assertEqual(icons[0], (places / "folder.svg").read_bytes())
+
     def test_dolphin_places(self):
         places = THEME / "64x64/places"
         for name, tint in (("folder", "#c6b6fa"), ("folder-download", "#a6ebcf"),

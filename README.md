@@ -132,13 +132,13 @@ Yoru Line and Dolphin share the same pastel file icons. Image and video thumbnai
 
 ## Yoru Dolphin
 
-The `--all` and `--dolphin` options install [Yoru Dolphin v1.0.0](https://github.com/Kanishkchahar/yoru-dolphin/releases/tag/v1.0.0). The first run downloads the release and checks its SHA-256 against [the pinned checksum](dolphin/release.sha256). Later runs verify and reuse the cached archive. No separate checkout is required.
+The `--all` and `--dolphin` options install [Yoru Dolphin v1.1.0](https://github.com/Kanishkchahar/yoru-dolphin/releases/tag/v1.1.0). The first run downloads the release and checks its SHA-256 against [the pinned checksum](dolphin/release.sha256). Later runs verify and reuse the cached archive. No separate checkout is required.
 
 ![Midnight Lavender in Dolphin with pastel special folders and two columns of file details](docs/images/yoru-dolphin.png)
 
-For Dolphin alone, check the [build dependencies](https://github.com/Kanishkchahar/yoru-dolphin/blob/v1.0.0/dolphin/README.md#install) and run `./dolphin/install.py`. Existing installs retain the same backup record, zoom, bookmarks and window layout. With PySide6 installed, run `python3 dolphin/settings.py` to open [Yoru Settings](https://github.com/Kanishkchahar/yoru-dolphin#yoru-settings).
+For Dolphin alone, check the [build dependencies](https://github.com/Kanishkchahar/yoru-dolphin/blob/v1.1.0/dolphin/README.md#install) and run `./dolphin/install.py`. Existing installs retain the same backup record, zoom, bookmarks and window layout. With PySide6 installed, run `python3 dolphin/settings.py` to open [Yoru Settings](https://github.com/Kanishkchahar/yoru-dolphin#yoru-settings).
 
-For Quick Look, VS Code file comparison, image exports, Git badges and folder size charts, see [optional tools](https://github.com/Kanishkchahar/yoru-dolphin/blob/v1.0.0/dolphin/README.md#optional-tools). Run `./dolphin/install.py --features all` after installing their dependencies, or choose individual features.
+For Quick Look, Git status, project bookmarks, duplicate review, folder colors, media exports and folder size charts, see [optional tools](https://github.com/Kanishkchahar/yoru-dolphin/blob/v1.1.0/dolphin/README.md#optional-tools). Run `./dolphin/install.py --features all` after installing their dependencies, or choose individual features.
 
 To prepare for offline use, run `./dolphin/install.py --fetch-only` while connected. [Cache and update details](dolphin/README.md) cover offline installation, removal and switching releases.
 
