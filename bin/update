@@ -97,12 +97,6 @@ upgrade_installed() {
     if command -v gh >/dev/null && [[ -d $data/gh/extensions ]]; then
         upgrade_step gh extension upgrade --all
     fi
-    if [[ -x $HOME/.local/bin/codex && $HOME/.local/bin/codex -ef $HOME/.codex/packages/standalone/current/bin/codex ]]; then
-        upgrade_step "$HOME/.local/bin/codex" update
-    fi
-    if [[ -x $HOME/.local/bin/claude && -d $data/claude/versions ]]; then
-        upgrade_step "$HOME/.local/bin/claude" update
-    fi
     if command -v code >/dev/null; then upgrade_step code --update-extensions; fi
     if command -v nvim >/dev/null && [[ -d $data/nvim/lazy ]]; then
         upgrade_step nvim --headless "+Lazy! update" +qa
