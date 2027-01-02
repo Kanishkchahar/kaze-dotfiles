@@ -110,12 +110,18 @@ The rose cursor trail fades within 320 ms. The cursor fades in and out while idl
 
 | Command | Action |
 | --- | --- |
-| `update` | Open the menu. Use arrows or `j` and `k`, press Enter to select, or `q` to quit |
+| `update` | Upgrade packages, apps, tools and plugins in the terminal |
+| `update --dry-run` | Preview the detected commands without running them |
+| `update --menu` | Open the menu. Use arrows or `j` and `k`, press Enter to select, or `q` to quit |
 | `check-updates` | Show pending packages and available versions in a read-only terminal report |
 | `check-updates --counts` | Print three values in Arch, AUR and Flatpak order for scripts |
 | `update --list` | Check Arch, AUR and Flatpak together without installing packages |
 | `update --full --dry-run --yes` | Preview maintenance steps without applying updates |
 | `update --no-animation` | Turn off updater motion for this run |
+
+Plain `update` uses `yay` or `paru` when present and falls back to `sudo pacman -Syu`. A failed system upgrade stops the run. Later failures are collected and reported at the end with a nonzero exit status.
+
+The command checks for Flatpak, Snap, uv, pipx, global npm and pnpm packages, rustup, cargo-update, GitHub CLI extensions, standalone Codex and Claude, VS Code extensions, Lazy and Mason in Neovim, and the six Zsh plugins installed by Yoru. It uses fast-forward pulls for those plugins. On AC power, fwupd checks for firmware and asks before installation. Project dependencies, cleanup and reboots are outside this command. Use `update --full` for the separate maintenance workflow.
 
 Run `check-updates` for a quick report. Flatpak lists application IDs with **Update ready**. An **unknown** count means the check failed and the total covers only successful checks. An **unavailable** source has no installed helper. Narrow windows show packages grouped by source. Redirecting the output or setting `NO_COLOR=1` gives plain text.
 
@@ -131,7 +137,7 @@ The summary compares local Arch and AUR versions and active Flatpak commits befo
 
 The [terminal renderer](lib/yoru/update_ui.py) uses Python 3 and needs at least 64 columns and 20 rows. Resizing during a run returns to regular output to keep prompts visible. Set `ANIMATIONS=false` in `~/.config/update-system.conf` to refresh only on step changes.
 
-Use `NO_COLOR=1 update` for plain output and `update --help` for available actions. The [updater](bin/update) checks sources in parallel and applies package changes in sequence.
+Use `NO_COLOR=1 update --menu` for plain output and `update --help` for available actions. The [updater](bin/update) checks sources in parallel and applies package changes in sequence.
 
 ### Run history
 
@@ -166,7 +172,7 @@ Kitty uses a charcoal background at 92% opacity. Its ANSI palette uses mint for 
 
 * **cmatrix** uses mint rain and white highlights. Try `cmatrix -C blue` for sky blue or `cmatrix -r` for multiple colors. Keep `color0` equal to `background` in `kitty/theme.conf` so tools that paint black cells blend into the window.
 * **Bash and Zsh** share file colors and fzf highlights in `shell/colors.sh`. Directories are blue, executables are mint and symlinks are aqua. The current picker row has a solid violet background with bold white text and gold matches. Checked items have a mint check mark and, on supported fzf versions, a teal background. Previews stay transparent.
-* **update** and its log viewer use the terminal background between highlighted rows and panels.
+* **update --menu** and its log viewer use the terminal background between highlighted rows and panels.
 
 * **OpenCode** uses the [system theme](https://opencode.ai/docs/themes/) in `~/.config/opencode/cli.json`. It uses the terminal palette when OpenCode can read it.
 * **tmux** uses `bg=default` for its status bar, matching the terminal background while accent pills stay colored.

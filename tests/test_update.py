@@ -70,6 +70,40 @@ class Updater(unittest.TestCase):
         self.assertEqual(result.returncode, status, result.stdout[-600:] + result.stderr)
         return result.stdout
 
+    def test_plain_update_stops_on_system_failure(self):
+        self.stub("yay", 'echo "$@"; exit 17')
+        out, _ = self.invoke("update", status=17)
+        self.assertIn(b"yay -Syu", out)
+        self.assertFalse((self.home / ".local").exists())
+
+    def test_plain_update_pacman_fallback(self):
+        (self.tools / "yay").unlink()
+        self.stub("sudo", 'echo "$@" > "$HOME/system"')
+        self.stub("flatpak", '[[ $* == update ]]')
+        self.invoke("update")
+        self.assertEqual((self.home / "system").read_text(), "pacman -Syu\n")
+
+    def test_plain_update_preview(self):
+        out, _ = self.invoke("update", "--dry-run")
+        self.assertIn(b"yay -Syu", out)
+        self.assertIn(b"flatpak update", out)
+        self.assertFalse((self.home / ".local").exists())
+
+    def test_plain_update_tools_and_partial_failure(self):
+        for name in ("yay", "pipx", "npm", "uv", "code", "nvim", "git", "rustup", "gh"):
+            self.stub(name, f'echo "{name} $*" >> "$HOME/log"')
+        for directory in ("nvim/lazy", "gh/extensions"):
+            (self.home / ".local/share" / directory).mkdir(parents=True)
+        (self.home / ".zsh/fzf-tab/.git").mkdir(parents=True)
+        self.stub("flatpak", "exit 9")
+        _, err = self.invoke("update", status=1)
+        self.assertIn(b"flatpak update (exit 9)", err)
+        self.assertEqual((self.home / "log").read_text().splitlines(), [
+            "yay -Syu", "uv tool upgrade --all", "pipx upgrade-all", "npm update --global",
+            "rustup update", "gh extension upgrade --all", "code --update-extensions",
+            "nvim --headless +Lazy! update +qa", f"git -C {self.home}/.zsh/fzf-tab pull --ff-only",
+        ])
+
     def test_history_controls_and_escape_safety(self):
         state = self.home / ".local/state/update-system"
         state.mkdir(parents=True)
@@ -172,7 +206,7 @@ class Updater(unittest.TestCase):
     def test_empty_history_returns_to_menu(self):
         for cmd in ("checkupdates", "yay", "flatpak"):
             self.stub(cmd, "exit 0")
-        out = self.interactive(keys=b"6qq", cols=80)
+        out = self.interactive("--menu", keys=b"6qq", cols=80)
         for text in (b"PENDING", b"ROOT /", b"HEALTH", b"No maintenance logs yet"):
             self.assertIn(text, out)
         self.assertGreaterEqual(out.count(b"Full Update"), 2)
@@ -242,7 +276,7 @@ class Updater(unittest.TestCase):
             self.assertIn(version, joined)
 
     def test_menu_to_selective_and_cancel(self):
-        out = self.interactive("--dry-run", keys=b"j\n jq")
+        out = self.interactive("--menu", "--dry-run", keys=b"j\n jq")
         self.assertIn(b"Full Update", out)
         self.assertIn(b"Select components   4/7", out)
         self.assertIn(b"Select components   3/7", out)

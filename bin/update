@@ -1,6 +1,140 @@
 #!/usr/bin/env bash
-# update - Interactive & Scriptable System Update & Maintenance Tool for Arch Linux
 set -uo pipefail
+
+# Check if AC power is online (returns 0 if online or unknown, 1 if on battery)
+is_ac_online() {
+    local found_mains=false
+    for ps in /sys/class/power_supply/*; do
+        [ -d "$ps" ] || continue
+        if [ -f "$ps/type" ] && [ "$(cat "$ps/type" 2>/dev/null)" = "Mains" ]; then
+            found_mains=true
+            if [ -f "$ps/online" ] && [ "$(head -n1 "$ps/online" 2>/dev/null)" = "1" ]; then
+                return 0
+            fi
+        fi
+    done
+    # If no Mains supply exists (desktop), treat as AC online
+    [ "$found_mains" = false ] && return 0
+    return 1
+}
+
+# Run the usual upgrades in the foreground so each tool retains its prompts.
+upgrade_step() {
+    local label="$*"
+    if [[ $1 == nvim && ${3:-} == +MasonUpdate ]]; then
+        label="Neovim: refresh Mason and upgrade outdated tools"
+    fi
+    printf '\n› %s\n' "$label"
+    if "$preview"; then return 0; fi
+    local rc=0
+    "$@" || rc=$?
+    case $rc in
+        0) return 0 ;;
+        130|143) exit "$rc" ;;
+        *) failed+=("$label (exit $rc)") ;;
+    esac
+    return "$rc"
+}
+
+upgrade_firmware() {
+    if "$preview"; then
+        echo "Firmware: check for updates, then ask before installing on AC power."
+        return
+    fi
+    if ! is_ac_online; then
+        echo "Skipping firmware while on battery."
+        return
+    fi
+    local rc=0 answer
+    fwupdmgr refresh || rc=$?
+    # fwupd returns 2 when there is nothing to do.
+    if (( rc != 0 && rc != 2 )); then failed+=("fwupdmgr refresh (exit $rc)"); fi
+    rc=0
+    fwupdmgr get-updates || rc=$?
+    case $rc in
+        0)
+            if [[ -t 0 ]] && read -r -p "Install firmware updates now? [y/N] " answer &&
+                [[ $answer == [yY] ]]; then
+                upgrade_step fwupdmgr update --no-reboot-check
+            else
+                echo "Firmware installation skipped."
+            fi ;;
+        2) return 0 ;;
+        *) failed+=("fwupdmgr get-updates (exit $rc)") ;;
+    esac
+}
+
+upgrade_installed() {
+    local preview=$1 tool plugin dir
+    cd -- "$HOME" || return 1
+    local data=${XDG_DATA_HOME:-$HOME/.local/share} config=${XDG_CONFIG_HOME:-$HOME/.config}
+    local -a failed=() manager=(sudo pacman)
+    if "$preview"; then echo "Preview only. No changes will be made."; fi
+    for tool in "${AUR_HELPER:-}" yay paru; do
+        if [[ -n $tool ]] && command -v "$tool" >/dev/null; then
+            manager=("$tool")
+            break
+        fi
+    done
+    if [[ ${manager[0]} == sudo ]]; then echo "No AUR helper found. Updating repository packages only."; fi
+    upgrade_step "${manager[@]}" -Syu || return $?
+
+    if command -v flatpak >/dev/null; then upgrade_step flatpak update; fi
+    if command -v snap >/dev/null; then upgrade_step sudo snap refresh; fi
+    if command -v uv >/dev/null; then
+        if [[ -f $config/uv/uv-receipt.json && $(command -v uv) == "$HOME/.local/bin/uv" ]]; then
+            upgrade_step uv self update
+        fi
+        upgrade_step uv tool upgrade --all
+    fi
+    if command -v pipx >/dev/null; then upgrade_step pipx upgrade-all; fi
+    if command -v npm >/dev/null; then upgrade_step npm update --global; fi
+    if command -v pnpm >/dev/null && [[ -d ${PNPM_HOME:-$data/pnpm}/global ]]; then
+        upgrade_step pnpm update --global
+    fi
+    if command -v rustup >/dev/null; then upgrade_step rustup update; fi
+    if command -v cargo-install-update >/dev/null; then upgrade_step cargo install-update -a; fi
+    if command -v gh >/dev/null && [[ -d $data/gh/extensions ]]; then
+        upgrade_step gh extension upgrade --all
+    fi
+    if [[ -x $HOME/.local/bin/codex && $HOME/.local/bin/codex -ef $HOME/.codex/packages/standalone/current/bin/codex ]]; then
+        upgrade_step "$HOME/.local/bin/codex" update
+    fi
+    if [[ -x $HOME/.local/bin/claude && -d $data/claude/versions ]]; then
+        upgrade_step "$HOME/.local/bin/claude" update
+    fi
+    if command -v code >/dev/null; then upgrade_step code --update-extensions; fi
+    if command -v nvim >/dev/null && [[ -d $data/nvim/lazy ]]; then
+        upgrade_step nvim --headless "+Lazy! update" +qa
+        if [[ -d $data/nvim/lazy/mason.nvim && -d $data/nvim/mason/packages ]]; then
+            upgrade_step nvim --headless +MasonUpdate '+lua local names = {}
+                for _, pkg in ipairs(require("mason-registry").get_installed_packages()) do
+                    local latest = pkg:get_latest_version()
+                    if latest and latest ~= pkg:get_installed_version() and pkg:is_installable({version=latest}) then
+                        table.insert(names, pkg.name)
+                    end
+                end
+                if #names > 0 then vim.cmd("MasonInstall " .. table.concat(names, " ")) end' +qa
+        fi
+    fi
+    for plugin in zsh-autosuggestions zsh-syntax-highlighting zsh-completions \
+                  zsh-history-substring-search zsh-you-should-use fzf-tab; do
+        dir="$HOME/.zsh/$plugin"
+        if [[ -d $dir/.git ]]; then upgrade_step git -C "$dir" pull --ff-only; fi
+    done
+    if command -v fwupdmgr >/dev/null; then upgrade_firmware; fi
+    if (( ${#failed[@]} )); then
+        printf '\nUpdates that failed:\n' >&2
+        printf '  %s\n' "${failed[@]}" >&2
+        return 1
+    fi
+    return 0
+}
+
+if [[ ${0##*/} == update ]]; then
+    if (( $# == 0 )); then upgrade_installed false; exit $?; fi
+    if (( $# == 1 )) && [[ $1 == --dry-run || $1 == -n ]]; then upgrade_installed true; exit $?; fi
+fi
 
 # Defaults (can be overridden in ~/.config/update-system.conf)
 AUR_HELPER="${AUR_HELPER:-}"
@@ -1231,23 +1365,6 @@ do_neovim() {
     fi
 }
 
-# Check if AC power is online (returns 0 if online or unknown, 1 if on battery)
-is_ac_online() {
-    local found_mains=false
-    for ps in /sys/class/power_supply/*; do
-        [ -d "$ps" ] || continue
-        if [ -f "$ps/type" ] && [ "$(cat "$ps/type" 2>/dev/null)" = "Mains" ]; then
-            found_mains=true
-            if [ -f "$ps/online" ] && [ "$(head -n1 "$ps/online" 2>/dev/null)" = "1" ]; then
-                return 0
-            fi
-        fi
-    done
-    # If no Mains supply exists (desktop), treat as AC online
-    [ "$found_mains" = false ] && return 0
-    return 1
-}
-
 # 9. Hardware Firmware Updates (fwupd / LVFS)
 do_firmware() {
     if command -v fwupdmgr &>/dev/null; then
@@ -1896,6 +2013,7 @@ show_help() {
     echo ""
     print_gradient_rule "$RULE_W" "─"
     echo -e "  ${BOLD}${WHITE}Options${NC}"
+    echo -e "    ${MINT}    --menu${NC}       Open the maintenance dashboard"
     echo -e "    ${MINT}-f${NC}, ${MINT}--full${NC}       ${DIM}Full update (all components)${NC}"
     echo -e "    ${MINT}-s${NC}, ${MINT}--selective${NC}  ${DIM}Choose which steps to run${NC}"
     echo -e "    ${MINT}-c${NC}, ${MINT}--clean${NC}      ${DIM}Prune caches, journal logs & orphans${NC}"
@@ -1908,7 +2026,7 @@ show_help() {
     echo -e "    ${MINT}-h${NC}, ${MINT}--help${NC}       ${DIM}Show this help${NC}"
     echo ""
     echo -e "  ${BOLD}${WHITE}Examples${NC}"
-    echo -e "    ${DIM}${prog}${NC}              ${SLATE}Interactive dashboard${NC}"
+    echo -e "    ${DIM}${prog}${NC}              ${SLATE}Upgrade system, apps, tools, plugins and check firmware${NC}"
     echo -e "    ${DIM}${prog} -f -y${NC}        ${SLATE}Unattended full update${NC}"
     echo -e "    ${DIM}${prog} -s${NC}           ${SLATE}Pick components interactively${NC}"
     echo -e "    ${DIM}${prog} -n${NC}           ${SLATE}Preview without changes${NC}"
@@ -1917,7 +2035,7 @@ show_help() {
     echo -e "  ${SLATE}Config   ${NC}${DIM}${CONFIG_FILE}${NC}"
     echo -e "  ${SLATE}Logs     ${NC}${DIM}${STATE_DIR}${NC}"
     echo -e "  ${SLATE}Tips     ${NC}${DIM}Set ANIMATIONS=false in config to disable effects.${NC}"
-    echo -e "  ${SLATE}         ${NC}${DIM}No args opens the menu; 'update-all' maps to --full.${NC}"
+    echo -e "  ${SLATE}         ${NC}${DIM}Use --menu for maintenance. 'update-all' maps to --full.${NC}"
     echo ""
 }
 
@@ -1926,6 +2044,7 @@ ORIG_ARGS=("$@")
 ACTION=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
+        --menu)          ACTION="menu" ;;
         -f|--full|--all) ACTION="full" ;;
         -s|--selective)  ACTION="selective" ;;
         -c|--clean|--cleanup) ACTION="clean" ;;

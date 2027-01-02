@@ -37,7 +37,7 @@ Both distributions get Kitty, Bash and Zsh configs, Starship, tmux, Neovim, Heli
 | --- | --- | --- |
 | Lazygit | Package | Optional COPR install |
 | Yazi | Package and theme | Theme only |
-| `nvtop`, `amdgpu_top` and the `update` menu | Included | Skipped |
+| `nvtop`, `amdgpu_top` and the `update` command | Included | Skipped |
 
 <details>
 <summary>Existing installations and personal settings</summary>
@@ -108,7 +108,9 @@ Fastfetch switches from the full dashboard at **110 columns** to a compact layou
 
 ### Arch Linux tools
 
-Run `update` to see pending packages, failed systemd units and root disk usage. Press **r** to refresh. Use `update --list` to check Arch, AUR and Flatpak updates, or `update --full --dry-run --yes` to preview maintenance without applying it.
+Run `update` to upgrade Arch and AUR packages, apps, developer tools and plugins with normal terminal prompts. Firmware installation requires confirmation. Preview the detected steps with `update --dry-run`.
+
+Run `update --menu` to see pending packages, failed systemd units and root disk usage. Press **r** to refresh. Use `update --list` to check Arch, AUR and Flatpak updates, or `update --full --dry-run --yes` to preview maintenance without applying it.
 
 ![Yoru maintenance menu, live update dashboard, package summary and searchable run history](docs/images/update.png)
 
