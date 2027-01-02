@@ -3,7 +3,7 @@ set -uo pipefail
 
 # Check if AC power is online (returns 0 if online or unknown, 1 if on battery)
 is_ac_online() {
-    local found_mains=false
+    local found_mains=false ps
     for ps in /sys/class/power_supply/*; do
         [ -d "$ps" ] || continue
         if [ -f "$ps/type" ] && [ "$(cat "$ps/type" 2>/dev/null)" = "Mains" ]; then
@@ -18,68 +18,104 @@ is_ac_online() {
     return 1
 }
 
-# Run the usual upgrades in the foreground so each tool retains its prompts.
-upgrade_step() {
-    local label="$*"
-    if [[ $1 == nvim && ${3:-} == +MasonUpdate ]]; then
-        label="Neovim: refresh Mason and upgrade outdated tools"
-    fi
-    printf '\n› %s\n' "$label"
-    if "$preview"; then return 0; fi
-    local rc=0
-    "$@" || rc=$?
-    case $rc in
-        0) return 0 ;;
-        130|143) exit "$rc" ;;
-        *) failed+=("$label (exit $rc)") ;;
-    esac
-    return "$rc"
-}
-
-upgrade_firmware() {
-    if "$preview"; then
-        echo "Firmware: check for updates, then ask before installing on AC power."
-        return
-    fi
-    if ! is_ac_online; then
-        echo "Skipping firmware while on battery."
-        return
-    fi
-    local rc=0 answer
-    fwupdmgr refresh || rc=$?
-    # fwupd returns 2 when there is nothing to do.
-    if (( rc != 0 && rc != 2 )); then failed+=("fwupdmgr refresh (exit $rc)"); fi
-    rc=0
-    fwupdmgr get-updates || rc=$?
-    case $rc in
-        0)
-            if [[ -t 0 ]] && read -r -p "Install firmware updates now? [y/N] " answer &&
-                [[ $answer == [yY] ]]; then
-                upgrade_step fwupdmgr update --no-reboot-check
-            else
-                echo "Firmware installation skipped."
-            fi ;;
-        2) return 0 ;;
-        *) failed+=("fwupdmgr get-updates (exit $rc)") ;;
-    esac
-}
-
-upgrade_installed() {
-    local preview=$1 tool plugin dir
-    cd -- "$HOME" || return 1
-    local data=${XDG_DATA_HOME:-$HOME/.local/share} config=${XDG_CONFIG_HOME:-$HOME/.config}
-    local -a failed=() manager=(sudo pacman)
-    if "$preview"; then echo "Preview only. No changes will be made."; fi
+# Both the plain command and maintenance mode use the same package manager.
+select_manager() {
+    local tool
+    MANAGER=(sudo pacman)
     for tool in "${AUR_HELPER:-}" yay paru; do
         if [[ -n $tool ]] && command -v "$tool" >/dev/null; then
-            manager=("$tool")
+            MANAGER=("$tool")
             break
         fi
     done
-    if [[ ${manager[0]} == sudo ]]; then echo "No AUR helper found. Updating repository packages only."; fi
-    upgrade_step "${manager[@]}" -Syu || return $?
+    SYSTEM_UPGRADE=("${MANAGER[@]}" -Syu)
+    if "$AUTO_YES"; then SYSTEM_UPGRADE+=(--noconfirm); fi
+}
 
-    if command -v flatpak >/dev/null; then upgrade_step flatpak update; fi
+# Keep commands in the foreground. History contains only labels and outcomes.
+upgrade_step() {
+    local label="$*" rc=0 start=$EPOCHSECONDS status=ok
+    case $1 in
+        nvim_update)
+            if [[ $2 == plugins ]]; then label="Neovim · Lazy plugins"
+            else label="Neovim · Mason tools"; fi ;;
+        firmware_check) label="Firmware check" ;;
+        git) label="Zsh · ${3##*/}" ;;
+    esac
+    ((++planned))
+    if "$DRY_RUN"; then
+        printf '  %2d  %s\n' "$planned" "$label"
+        return 0
+    fi
+    printf '\n%b› %s%b\n' "$ACCENT" "$label" "$NC"
+    log_line "SECTION: $label"
+    "$@" || rc=$?
+    if (( rc != 0 && rc != 130 && rc != 143 )) && [[ -t 0 && -t 1 ]] &&
+        ! "$AUTO_YES" && [[ $1 != fwupdmgr ]] && ask_yes_no "Exit $rc. Retry this step once?" N; then
+        log_line "INFO: Retrying after exit $rc"
+        rc=0
+        "$@" || rc=$?
+    fi
+    if (( rc == 0 )); then
+        ((++passed))
+    else
+        status=fail
+        failed+=("$label (exit $rc)")
+        log_line "ERROR: $label (exit $rc)"
+    fi
+    log_line "RESULT: $label · $status · $((EPOCHSECONDS - start))s"
+    if (( rc == 130 || rc == 143 )); then exit "$rc"; fi
+    return "$rc"
+}
+
+firmware_check() {
+    local rc=0
+    firmware_available=false
+    fwupdmgr refresh || rc=$?
+    (( rc == 0 || rc == 2 )) || return "$rc"
+    rc=0
+    fwupdmgr get-updates || rc=$?
+    case $rc in
+        0) firmware_available=true ;;
+        2) return 0 ;; # No updates available.
+        *) return "$rc" ;;
+    esac
+}
+
+upgrade_firmware() {
+    local firmware_available=false
+    if ! is_ac_online; then
+        info "Skipping firmware while on battery."
+        return
+    fi
+    upgrade_step firmware_check || return
+    if "$DRY_RUN"; then
+        printf '      Installation requires separate confirmation.\n'
+    elif "$firmware_available"; then
+        if [[ -t 0 ]] && ask_yes_no "Install firmware updates now?" N N; then
+            upgrade_step fwupdmgr update --no-reboot-check
+        else
+            info "Firmware installation skipped."
+        fi
+    fi
+}
+
+nvim_update() {
+    # A failed Lua command can still exit zero with +qa. The helper quits
+    # successfully only after all tasks finish. Fall back to an error exit.
+    YORU_NVIM_STEP=$1 YORU_NVIM_FILE=$NVIM_FILE nvim --headless \
+        '+lua dofile(vim.env.YORU_NVIM_FILE)' +cquit
+}
+
+upgrade_installed() {
+    local plugin dir
+    local data=${XDG_DATA_HOME:-$HOME/.local/share} config=${XDG_CONFIG_HOME:-$HOME/.config}
+    local -a flatpak_args=(update)
+    if "$AUTO_YES"; then flatpak_args+=(-y); fi
+    if [[ ${MANAGER[0]} == sudo ]]; then echo "No AUR helper found. Updating repository packages only."; fi
+    upgrade_step "${SYSTEM_UPGRADE[@]}" || return $?
+
+    if command -v flatpak >/dev/null; then upgrade_step flatpak "${flatpak_args[@]}"; fi
     if command -v snap >/dev/null; then upgrade_step sudo snap refresh; fi
     if command -v uv >/dev/null; then
         if [[ -f $config/uv/uv-receipt.json && $(command -v uv) == "$HOME/.local/bin/uv" ]]; then
@@ -98,16 +134,9 @@ upgrade_installed() {
         upgrade_step gh extension upgrade --all
     fi
     if command -v nvim >/dev/null && [[ -d $data/nvim/lazy ]]; then
-        upgrade_step nvim --headless "+Lazy! update" +qa
+        upgrade_step nvim_update plugins
         if [[ -d $data/nvim/lazy/mason.nvim && -d $data/nvim/mason/packages ]]; then
-            upgrade_step nvim --headless +MasonUpdate '+lua local names = {}
-                for _, pkg in ipairs(require("mason-registry").get_installed_packages()) do
-                    local latest = pkg:get_latest_version()
-                    if latest and latest ~= pkg:get_installed_version() and pkg:is_installable({version=latest}) then
-                        table.insert(names, pkg.name)
-                    end
-                end
-                if #names > 0 then vim.cmd("MasonInstall " .. table.concat(names, " ")) end' +qa
+            upgrade_step nvim_update tools
         fi
     fi
     for plugin in zsh-autosuggestions zsh-syntax-highlighting zsh-completions \
@@ -116,18 +145,35 @@ upgrade_installed() {
         if [[ -d $dir/.git ]]; then upgrade_step git -C "$dir" pull --ff-only; fi
     done
     if command -v fwupdmgr >/dev/null; then upgrade_firmware; fi
-    if (( ${#failed[@]} )); then
-        printf '\nUpdates that failed:\n' >&2
-        printf '  %s\n' "${failed[@]}" >&2
-        return 1
-    fi
     return 0
 }
 
-if [[ ${0##*/} == update ]]; then
-    if (( $# == 0 )); then upgrade_installed false; exit $?; fi
-    if (( $# == 1 )) && [[ $1 == --dry-run || $1 == -n ]]; then upgrade_installed true; exit $?; fi
-fi
+run_plain_update() {
+    local planned=0 passed=0 rc=0 summary
+    local -a failed=()
+    cd -- "$HOME" || return 1
+    if "$DRY_RUN"; then
+        echo "Preview only. No changes will be made."
+    else
+        acquire_lock
+        init_logging
+    fi
+    upgrade_installed || rc=$?
+    if "$DRY_RUN"; then
+        printf '\n%d steps planned.\n' "$planned"
+        return 0
+    fi
+    if (( rc )); then err "System upgrade failed. Stopped before updating other tools."; fi
+    summary="$passed passed · ${#failed[@]} failed · $(format_duration "$((EPOCHSECONDS - RUN_START_TS))")"
+    log_line "INFO: $summary"
+    printf '\n%s\n' "$summary"
+    if (( ${#failed[@]} )); then
+        printf '  %s\n' "${failed[@]}" >&2
+        if (( ! rc )); then rc=1; fi
+    fi
+    if [[ -n $LOG_FILE ]]; then printf 'View history with update --logs\n'; fi
+    return "$rc"
+}
 
 # Defaults (can be overridden in ~/.config/update-system.conf)
 AUR_HELPER="${AUR_HELPER:-}"
@@ -217,6 +263,8 @@ fi
 # The dashboard receives only structured events. The package manager keeps
 # the original stdin and stderr for passwords and interactive questions.
 UI_FILE="$(dirname -- "${BASH_SOURCE[0]}")/../lib/yoru/update_ui.py"
+NVIM_FILE="${UI_FILE%/*}/update_nvim.lua"
+if [[ $NVIM_FILE != /* ]]; then NVIM_FILE="$PWD/$NVIM_FILE"; fi
 UI_STATE=off
 UI_RECORD=false
 
@@ -675,6 +723,7 @@ init_logging() {
     RUN_START_TS=$EPOCHSECONDS
     LOG_FILE=""
 
+    if "$DRY_RUN"; then return 0; fi
     local keep="${LOG_RETENTION:-10}"
     [[ "$keep" =~ ^[0-9]+$ ]] || keep=10
     (( keep < 1 )) && keep=1
@@ -728,15 +777,8 @@ print_header() {
         ts=$(grep -F "starting full system upgrade" /var/log/pacman.log 2>/dev/null | tail -n1 | sed -n 's/^\[\([^T]*\)T\([0-9:]*\).*/\1 \2/p' || true)
         [ -n "$ts" ] && last_sync="$ts"
     fi
-    local root_free helper="pacman"
+    local root_free helper="${MANAGER[-1]}"
     root_free=$(df -Ph / 2>/dev/null | awk 'NR==2 {print $4}')
-    if [ -n "${AUR_HELPER:-}" ] && command -v "$AUR_HELPER" &>/dev/null; then
-        helper="$AUR_HELPER"
-    elif command -v yay &>/dev/null; then
-        helper="yay"
-    elif command -v paru &>/dev/null; then
-        helper="paru"
-    fi
     local display_helper=${helper##*/}
     if ui_event header "${display_helper//[[:cntrl:]]/}" "${root_free:-unknown}" "$last_sync"; then return; fi
     local mode="$helper"
@@ -911,6 +953,7 @@ stop_sudo_keepalive() {
 }
 
 acquire_lock() {
+    if "$DRY_RUN"; then return 0; fi
     local lock_dir owner=""
     lock_dir=$(dirname "$LOCK_FILE")
     if [ ! -d "$lock_dir" ]; then
@@ -1066,7 +1109,7 @@ check_pacman_lock() {
             return 1
         else
             warn "Found stale pacman lock file: $lck"
-            if ask_yes_no "Remove stale lock file?" "N" "Y"; then
+            if ask_yes_no "Remove stale lock file?" "N" "N"; then
                 if sudo rm -f "$lck"; then
                     success "Stale pacman lock removed."
                 else
@@ -1217,7 +1260,7 @@ run_packages() {
 # 5. System & AUR Packages
 do_system_aur() {
     section "Updating System & AUR Packages..."
-    is_dry_run "Would run full system & AUR upgrade via ${AUR_HELPER:-yay/paru/pacman}" "System & AUR" && return 0
+    is_dry_run "Would run ${SYSTEM_UPGRADE[*]}" "System & AUR" && return 0
     if ! check_pacman_lock; then
         inventory_finish ARCH_DELTA Arch/AUR pacman -Q
         record_step "System & AUR" "fail"
@@ -1225,18 +1268,7 @@ do_system_aur() {
     fi
 
     local status=0
-    local aur_tool="${AUR_HELPER:-}"
-    local extra_flags=()
-    [ "$AUTO_YES" = true ] && extra_flags+=("--noconfirm")
-    if [ -n "$aur_tool" ] && command -v "$aur_tool" &>/dev/null; then
-        run_packages "$aur_tool" -Syu "${extra_flags[@]}" || status=$?
-    elif command -v yay &>/dev/null; then
-        run_packages yay -Syu "${extra_flags[@]}" || status=$?
-    elif command -v paru &>/dev/null; then
-        run_packages paru -Syu "${extra_flags[@]}" || status=$?
-    else
-        run_packages sudo pacman -Syu "${extra_flags[@]}" || status=$?
-    fi
+    run_packages "${SYSTEM_UPGRADE[@]}" || status=$?
 
     inventory_finish ARCH_DELTA Arch/AUR pacman -Q
     if [ "$status" -eq 0 ]; then
@@ -1347,8 +1379,8 @@ do_dev_tools() {
 do_neovim() {
     if command -v nvim &>/dev/null && [ -d "$HOME/.local/share/nvim/lazy" ]; then
         section "Updating Neovim Plugins (lazy.nvim)..."
-        is_dry_run "Would run 'nvim --headless \"+Lazy! sync\" +qa'" "Neovim plugins" && return 0
-        if spin "Syncing Neovim plugins (lazy.nvim)..." nvim --headless "+Lazy! sync" +qa; then
+        is_dry_run "Would update Lazy plugins" "Neovim plugins" && return 0
+        if spin "Updating Neovim plugins (lazy.nvim)..." nvim_update plugins; then
             success "Neovim plugins updated."
             record_step "Neovim plugins" "ok"
         else
@@ -2014,7 +2046,7 @@ show_help() {
     echo -e "    ${MINT}    --logs${NC}       Browse run history, search and filter issues"
     echo -e "    ${MINT}-m${NC}, ${MINT}--mirrors${NC}    ${DIM}Rank & update mirrorlist (reflector)${NC}"
     echo -e "    ${MINT}-n${NC}, ${MINT}--dry-run${NC}    ${DIM}Preview steps without making changes${NC}"
-    echo -e "    ${MINT}-y${NC}, ${MINT}--yes${NC}        ${DIM}Confirm safe prompts; risky opt-ins stay off${NC}"
+    echo -e "    ${MINT}-y${NC}, ${MINT}--yes${NC}        ${DIM}Auto-confirm packages, skip optional firmware installs${NC}"
     echo -e "        ${MINT}--no-animation${NC} ${DIM}Disable motion for this run${NC}"
     echo -e "    ${MINT}-h${NC}, ${MINT}--help${NC}       ${DIM}Show this help${NC}"
     echo ""
@@ -2060,6 +2092,12 @@ done
 # Default update-all symlink to full update when no action was given
 if [ -z "$ACTION" ] && [[ "$(basename "$0")" == "update-all" ]]; then
     ACTION="full"
+fi
+
+select_manager
+if [[ -z $ACTION ]]; then
+    run_plain_update
+    exit $?
 fi
 
 [[ $ACTION == list ]] || ui_start

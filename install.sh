@@ -347,6 +347,7 @@ deploy "$SCRIPT_DIR/lib/yoru/project_picker.py" "$TARGET_HOME/.local/lib/yoru/pr
 deploy "$SCRIPT_DIR/lib/yoru/command_picker.py" "$TARGET_HOME/.local/lib/yoru/command_picker.py"
 deploy "$SCRIPT_DIR/lib/yoru/file_picker.py" "$TARGET_HOME/.local/lib/yoru/file_picker.py"
 if [[ "$DISTRO" == arch ]]; then
+    deploy "$SCRIPT_DIR/lib/yoru/update_nvim.lua" "$TARGET_HOME/.local/lib/yoru/update_nvim.lua"
     deploy "$SCRIPT_DIR/lib/yoru/update_ui.py" "$TARGET_HOME/.local/lib/yoru/update_ui.py"
 fi
 for file in "$SCRIPT_DIR"/bin/*; do
@@ -355,6 +356,15 @@ for file in "$SCRIPT_DIR"/bin/*; do
     if [[ "$DISTRO" == "fedora" && ( "$name" == update || "$name" == check-updates ) ]]; then
         info "Skipping Arch-only command: $name"
         continue
+    fi
+    # Older Yoru installs share this file between the update and update-all aliases.
+    # Never follow an arbitrary symlink or replace another user's updater.
+    if [[ $name == update && -L $USER_BIN/update && -f $USER_BIN/update-system &&
+          ! -L $USER_BIN/update-system && -O $USER_BIN/update-system &&
+          $(realpath -- "$USER_BIN/update") == "$USER_BIN/update-system" ]] &&
+       grep -Fq 'update-system.conf' "$USER_BIN/update-system" &&
+       grep -Fq 'lib/yoru/update_ui.py' "$USER_BIN/update-system"; then
+        name=update-system
     fi
     deploy "$file" "$USER_BIN/$name" 0755
 done

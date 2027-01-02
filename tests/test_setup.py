@@ -210,6 +210,22 @@ class Setup(unittest.TestCase):
         self.invoke("install.sh", "--yes")
         self.assertEqual(config.read_text(), "gui: {scrollHeight: 2}\n")
 
+    def test_legacy_update_symlink(self):
+        self.stub("pacman", "exit 1")
+        folder = self.home / ".local/bin"
+        folder.mkdir(parents=True)
+        target = folder / "update-system"
+        alias = folder / "update"
+        alias.symlink_to(target)
+        target.write_text("personal script")
+        self.invoke("install.sh", "--yes")
+        self.assertEqual(target.read_text(), "personal script")
+        target.write_text("# update-system.conf and lib/yoru/update_ui.py")
+        self.invoke("install.sh", "--yes")
+        self.assertTrue(alias.is_symlink())
+        self.assertEqual(alias.read_bytes(), (ROOT / "bin/update").read_bytes())
+        self.assertTrue(os.access(alias, os.X_OK))
+
     def test_fedora(self):
         self.stub("dnf", "exit 1")
         self.stub("rpm", "exit 1")
@@ -225,6 +241,7 @@ class Setup(unittest.TestCase):
         self.assertIn("sudo " + pm, log)
         self.assertEqual((self.home / ".local/bin/update").exists(), pm == "pacman")
         self.assertEqual((self.home / ".local/lib/yoru/update_ui.py").exists(), pm == "pacman")
+        self.assertEqual((self.home / ".local/lib/yoru/update_nvim.lua").exists(), pm == "pacman")
         picker = self.home / ".local/lib/yoru/project_picker.py"
         self.assertEqual(picker.read_bytes(), (ROOT / "lib/yoru/project_picker.py").read_bytes())
         commands = self.home / ".local/lib/yoru/command_picker.py"

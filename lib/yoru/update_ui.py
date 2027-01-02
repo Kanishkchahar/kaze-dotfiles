@@ -1143,6 +1143,12 @@ class Dashboard:
             self.release()
             return
         size = os.get_terminal_size(3)
+        # A full redraw after reflow can erase a package manager's active prompt.
+        # Give the foreground process the terminal until this run ends.
+        if self.mode == "run" and self.height and size != self.size:
+            self.release()
+            self.mode = "small"
+            return
         if self.mode == "small" or size.columns < 64 or size.lines < 20:
             self.release()
             self.mode = "small"

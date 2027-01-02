@@ -112,6 +112,8 @@ The rose cursor trail fades within 320 ms. The cursor fades in and out while idl
 | --- | --- |
 | `update` | Upgrade packages, apps, tools and plugins in the terminal |
 | `update --dry-run` | Preview the detected commands without running them |
+| `update --yes` | Auto-confirm Arch, AUR and Flatpak updates. Skip retry prompts and firmware installation |
+| `update --logs` | Review step results, durations and errors from past runs |
 | `update --menu` | Open the menu. Use arrows or `j` and `k`, press Enter to select, or `q` to quit |
 | `check-updates` | Show pending packages and available versions in a read-only terminal report |
 | `check-updates --counts` | Print three values in Arch, AUR and Flatpak order for scripts |
@@ -119,7 +121,9 @@ The rose cursor trail fades within 320 ms. The cursor fades in and out while idl
 | `update --full --dry-run --yes` | Preview maintenance steps without applying updates |
 | `update --no-animation` | Turn off updater motion for this run |
 
-Plain `update` uses `yay` or `paru` when present and falls back to `sudo pacman -Syu`. A failed system upgrade stops the run. Later failures are collected and reported at the end with a nonzero exit status.
+Plain `update` uses `yay` or `paru` when present and falls back to `sudo pacman -Syu`. Set `AUR_HELPER=paru` in `~/.config/update-system.conf` to prefer paru. Only one update or maintenance run can modify packages at a time. Previews can run alongside updates and leave history unchanged.
+
+In an interactive terminal, a failed step offers one retry, except during firmware installation. A failed system upgrade stops the run. Later failures are collected and reported at the end with a nonzero exit status. The summary shows successful and failed step counts and elapsed time. Plain runs log step names, timings and outcomes without capturing terminal output. Set `LOG_RETENTION=10` in the same file to keep the ten most recent logs.
 
 The command checks for Flatpak, Snap, uv, pipx, global npm and pnpm packages, rustup, cargo-update, GitHub CLI extensions, Lazy and Mason in Neovim, and the six Zsh plugins installed by Yoru. It uses fast-forward pulls for those plugins. On AC power, fwupd checks for firmware and asks before installation. Project dependencies, cleanup and reboots are outside this command. Use `update --full` for the separate maintenance workflow.
 

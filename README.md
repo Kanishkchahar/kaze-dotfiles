@@ -21,7 +21,7 @@ cd yoru-dotfiles
 ```
 
 > [!IMPORTANT]
-> The [installer](install.sh) copies files into your home directory, including `.bashrc`, `.bash_profile` and `.zshrc`. It backs up replaced files under `~/.config/kitty-setup-backups/` and skips existing symlinks. Review the preview before continuing.
+> The [installer](install.sh) copies files into your home directory, including `.bashrc`, `.bash_profile` and `.zshrc`. It backs up replaced files under `~/.config/kitty-setup-backups/` and skips existing symlinks. For a recognized older `update` link, it refreshes the local Yoru `update-system` script and keeps the link. Review the preview before continuing.
 
 ```sh
 ./install.sh --all
@@ -108,7 +108,7 @@ Fastfetch switches from the full dashboard at **110 columns** to a compact layou
 
 ### Arch Linux tools
 
-Run `update` to upgrade Arch and AUR packages, apps, developer tools and plugins with normal terminal prompts. Firmware installation requires confirmation. Preview the detected steps with `update --dry-run`.
+Run `update` to upgrade Arch and AUR packages, apps, developer tools and plugins with normal terminal prompts. Firmware installation requires confirmation. Preview the detected steps with `update --dry-run`. If a command fails, you can retry that step once. The final summary lists failures and elapsed time. Run `update --logs` for earlier results.
 
 Run `update --menu` to see pending packages, failed systemd units and root disk usage. Press **r** to refresh. Use `update --list` to check Arch, AUR and Flatpak updates, or `update --full --dry-run --yes` to preview maintenance without applying it.
 

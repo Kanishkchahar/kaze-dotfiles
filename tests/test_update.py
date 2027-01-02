@@ -1,4 +1,5 @@
 """Offline tests for the Arch updater. Only stubs can act as package managers."""
+import fcntl
 import os
 import re
 import shlex
@@ -74,7 +75,9 @@ class Updater(unittest.TestCase):
         self.stub("yay", 'echo "$@"; exit 17')
         out, _ = self.invoke("update", status=17)
         self.assertIn(b"yay -Syu", out)
-        self.assertFalse((self.home / ".local").exists())
+        self.assertIn(b"0 passed", out)
+        history, _ = self.invoke("update", "--logs")
+        self.assertIn(b"ERROR: yay -Syu (exit 17)", history)
 
     def test_plain_update_pacman_fallback(self):
         (self.tools / "yay").unlink()
@@ -101,8 +104,91 @@ class Updater(unittest.TestCase):
         self.assertEqual((self.home / "log").read_text().splitlines(), [
             "yay -Syu", "uv tool upgrade --all", "pipx upgrade-all", "npm update --global",
             "rustup update", "gh extension upgrade --all",
-            "nvim --headless +Lazy! update +qa", f"git -C {self.home}/.zsh/fzf-tab pull --ff-only",
+            "nvim --headless +lua dofile(vim.env.YORU_NVIM_FILE) +cquit", f"git -C {self.home}/.zsh/fzf-tab pull --ff-only",
         ])
+
+    @unittest.skipUnless(shutil.which("nvim"), "needs Neovim")
+    def test_headless_editor_reports_plugin_and_registry_failures(self):
+        # Load a local fixture instead of the user's editor or any network clients.
+        fixture = self.home / "init.lua"
+        fixture.write_text("""
+            local failure = vim.env.FAIL_STEP
+            vim.api.nvim_create_user_command("Lazy", function() end, {bang=true, nargs=1})
+            local task = {has_errors=function() return failure == "plugins" end}
+            package.loaded["lazy.core.config"] = {plugins={example={_={tasks={task}}}}}
+            package.loaded["lazy"] = {load=function() end}
+            package.loaded["mason-registry"] = {
+              update=function(cb) vim.schedule(function() cb(failure ~= "tools") end) end,
+              get_installed_packages=function()
+                return {{name="sample", get_latest_version=function() return "2" end,
+                         get_installed_version=function() return "1" end,
+                         is_installable=function() return true end}}
+              end
+            }
+            vim.api.nvim_create_user_command("MasonInstall", function(opts)
+              print("Upgrading " .. opts.args)
+            end, {nargs=1})
+        """)
+        self.stub("yay", "exit 0")
+        self.stub("flatpak", "exit 0")
+        self.stub("nvim", f'exec {shlex.quote(shutil.which("nvim"))} -i NONE -u "$HOME/init.lua" "$@"')
+        for name in ("lazy/mason.nvim", "mason/packages"):
+            (self.home / ".local/share/nvim" / name).mkdir(parents=True)
+        for fail in ("", "plugins", "tools"):
+            with self.subTest(fail=fail):
+                out, err = self.invoke("update", FAIL_STEP=fail, status=int(bool(fail)))
+                if fail:
+                    label = "Lazy plugins" if fail == "plugins" else "Mason tools"
+                    self.assertIn(f"Neovim · {label} (exit 1)".encode(), err)
+                else:
+                    self.assertIn(b"4 passed", out)
+                if fail != "tools":
+                    self.assertIn(b"Upgrading sample", out + err)
+
+    def test_plain_options_and_config(self):
+        config = self.home / ".config/update-system.conf"
+        config.parent.mkdir()
+        config.write_text("AUR_HELPER=paru\n")
+        self.stub("paru", '[[ $* == "-Syu --noconfirm" ]] || exit 5')
+        self.stub("flatpak", '[[ $* == "update -y" ]] || exit 5')
+        opts = ("update", "--no-animation", "--yes")
+        preview, _ = self.invoke(*opts, "--dry-run")
+        self.assertIn(b"paru -Syu --noconfirm", preview)
+        self.assertIn(b"flatpak update -y", preview)
+        self.assertFalse((self.home / ".local").exists())
+        out, _ = self.invoke(*opts)
+        self.assertIn(b"2 passed", out)
+        history, _ = self.invoke("update", "--logs")
+        self.assertIn(b"RESULT: paru -Syu --noconfirm", history)
+        self.assertIn(b"0 failed", history)
+
+    def test_lock_covers_plain_and_full(self):
+        lock = self.home / f"update-system-{os.getuid()}.lock"
+        with lock.open("w") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            for args in ((), ("--full",)):
+                out, err = self.invoke("update", *args, status=1, XDG_RUNTIME_DIR=str(self.home))
+                self.assertIn(b"already running", out + err)
+            self.invoke("update", "--dry-run", XDG_RUNTIME_DIR=str(self.home))
+
+    def test_retry_only_failed_command(self):
+        self.stub("yay", 'echo upgrade >> "$HOME/calls"')
+        self.stub("flatpak", 'echo flatpak >> "$HOME/calls"; [[ -f $HOME/once ]] || { : > "$HOME/once"; exit 5; }')
+        out = self.interactive(keys=b"y\n")
+        self.assertIn(b"Retry this step", out)
+        self.assertIn(b"2 passed", out)
+        self.assertEqual((self.home / "calls").read_text().splitlines(), ["upgrade", "flatpak", "flatpak"])
+
+    def test_dashboard_resize_retains_prompt(self):
+        ui = update_ui.Dashboard(False, True)
+        ui.mode = "run"
+        ui.height = 8
+        ui.size = os.terminal_size((120, 30))
+        with patch("os.get_terminal_size", return_value=os.terminal_size((100, 29))), patch("os.write") as write:
+            ui.draw()
+        self.assertEqual(ui.mode, "small")
+        self.assertEqual(ui.height, 0)
+        write.assert_called_once_with(3, b"\0337\033[r\0338")
 
     def test_history_controls_and_escape_safety(self):
         state = self.home / ".local/state/update-system"
@@ -284,15 +370,14 @@ class Updater(unittest.TestCase):
         self.assertIn(b"\x1b[?25h", out)
 
     def test_dashboard_dry_run(self):
-        out = self.interactive("--dry-run", "--yes", keys=b"1")
+        out = self.interactive("--menu", "--dry-run", "--yes", keys=b"1")
         for name in [b"CPU", b"RAM", b"DISK /", b"SYSTEM RX", b"RUN STATISTICS"]:
             self.assertIn(name, out)
         self.assertIn(b"7/7 steps finished", out)
         self.assertIn(b"DRY RUN   /   SUMMARY", out)
         self.assertIn(b"No update steps were applied", out)
         self.assertIn(b"\x1b[r", out)
-        log, = (self.home / ".local/state/update-system").glob("update-*.log")
-        self.assertNotIn(b"\x1b", log.read_bytes())
+        self.assertFalse((self.home / ".local/state/update-system").exists())
 
     def test_no_color_uses_normal_output(self):
         out = self.interactive("--full", "--yes", "--dry-run", NO_COLOR="1")
@@ -483,7 +568,7 @@ class Updater(unittest.TestCase):
             self.assertNotIn(b"Checking Arch", out)
             self.assertIn(b"Arch 0", out)
 
-    def test_health_audit_groups_crash_reporters_and_logs_each_unit(self):
+    def test_health_audit_groups_crash_reporters_in_preview(self):
         self.stub("systemctl", """
             [[ $1 == --user ]] && exit 0
             for id in 32 33; do
@@ -496,8 +581,7 @@ class Updater(unittest.TestCase):
         self.assertNotIn(b"drkonqi-coredump-processor@", out)
         self.assertIn(b"example.service", out)
         self.assertRegex(out, rb"Health audit +\S+ +WARN")
-        log, = (self.home / ".local/state/update-system").glob("update-*.log")
-        self.assertEqual(log.read_text().count("FAILED UNIT: drkonqi-coredump-processor@"), 2)
+        self.assertFalse((self.home / ".local/state/update-system").exists())
 
     def test_full_dry_run(self):
         args = ("update", "--full", "--dry-run", "--yes")
