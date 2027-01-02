@@ -18,7 +18,7 @@ except ImportError:
 
 ICON_MAP = {
     'zsh': '󰉋', 'bash': '󰉋', 'fish': '󰉋', 'sh': '󰉋',
-    'nvim': '', 'vim': '', 'helix': '󰈺', 'hx': '󰈺',
+    'nvim': '', 'vim': '',
     'nano': '󰏫', 'micro': '󰏫', 'emacs': '',
     'git': '󰊢', 'lazygit': '󰊢', 'gh': '󰊢', 'tig': '󰊢',
     'btop': '󰄯', 'htop': '󰄯', 'top': '󰄯', 'nvtop': '󰄯',
@@ -35,7 +35,7 @@ ICON_MAP = {
 
 HOME = os.path.expanduser('~')
 SHELLS = frozenset(('zsh', 'bash', 'fish', 'sh', 'dash', 'ksh', 'nu', 'elvish'))
-EDITORS = frozenset(('nvim', 'vim', 'helix', 'hx', 'nano', 'micro', 'emacs'))
+EDITORS = frozenset(('nvim', 'vim', 'nano', 'micro', 'emacs'))
 WRAPPERS = frozenset(('sudo', 'doas', 'env', 'time', 'nice', 'nohup', 'watch'))
 RUNNERS = frozenset(('node', 'bun', 'deno', 'python', 'npx', 'uv'))
 AGENT_TOOLS = frozenset(('codex', 'opencode', 'claude', 'gemini', 'agy'))

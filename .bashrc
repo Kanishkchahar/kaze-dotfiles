@@ -82,7 +82,6 @@ if [ -r "$HOME/.config/kitty-setup/shell/common.sh" ]; then
     . "$HOME/.config/kitty-setup/shell/common.sh"
 fi
 alias reload='source ~/.bashrc'
-command -v helix >/dev/null 2>&1 && alias hx='helix'
 [[ -s /etc/grc.bashrc ]] && source /etc/grc.bashrc
 alias ffw='command fastfetch --watch 1'
 
@@ -113,20 +112,14 @@ if [ -d ~/.bashrc.d ]; then
         fi
     done
 fi
+# Per-user settings live outside the checkout and survive reinstalls.
+if [ -r "$HOME/.config/yoru/local.bash" ]; then
+    . "$HOME/.config/yoru/local.bash"
+fi
+
 # ── Smart Auto-run Fastfetch on Shell Launch ──
 if [[ $- == *i* ]] && [[ -t 1 ]] && [[ "$TERM" != "dumb" ]] && command -v fastfetch >/dev/null 2>&1; then
     if [[ -z "$TMUX" ]]; then
         typeset -f _kitty_setup_fastfetch_startup >/dev/null && _kitty_setup_fastfetch_startup
     fi
-fi
-# Generated for envman. Do not edit.
-[ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
-
-
-
-export PATH=$PATH:$HOME/go/bin
-
-# Preserve the optional SLSsteam command path when it is installed.
-if [ -d "$HOME/.local/share/SLSsteam/path" ]; then
-    export PATH="$HOME/.local/share/SLSsteam/path:$PATH"
 fi

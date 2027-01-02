@@ -40,7 +40,7 @@ class Setup(unittest.TestCase):
         self.repo.mkdir()
         for name in ("install.sh", "uninstall.sh", ".gitconfig", ".bashrc", ".zshrc"):
             shutil.copy(ROOT / name, self.repo)
-        for name in ("bin", "lib", "shell", "kitty", "bat", "claude", "codex", "lazygit", "yazi"):
+        for name in ("bin", "lib", "shell", "kitty", "bat", "claude", "codex", "lazygit", "yazi", "fastfetch"):
             shutil.copytree(ROOT / name, self.repo / name)
         relative = Path("icons/Yoru-Line/index.theme")
         (self.repo / relative).parent.mkdir(parents=True)
@@ -232,6 +232,10 @@ class Setup(unittest.TestCase):
         self.lifecycle("dnf")
 
     def lifecycle(self, pm):
+        local = self.home / ".config/yoru"
+        local.mkdir(parents=True)
+        for shell in ("bash", "zsh"):
+            (local / f"local.{shell}").write_text("export KITTY_SETUP_FASTFETCH=0\n")
         bashrc = self.home / ".bashrc"
         bashrc.write_text("original\n")
         zshrc = self.home / ".zshrc"
@@ -262,6 +266,11 @@ class Setup(unittest.TestCase):
         self.assertTrue(os.access(launcher, os.X_OK))
         self.assertEqual(bashrc.read_bytes(), (ROOT / ".bashrc").read_bytes())
         self.invoke("install.sh", "--yes")
+        for shell in ("bash", "zsh"):
+            self.assertEqual((local / f"local.{shell}").read_text(), "export KITTY_SETUP_FASTFETCH=0\n")
+        for name in ("config.jsonc", "narrow.py", "config-full.jsonc", "config-compact.jsonc"):
+            installed = self.home / ".config/fastfetch" / name
+            self.assertEqual(installed.read_bytes(), (ROOT / "fastfetch" / name).read_bytes())
         self.assertEqual((self.home / ".gitconfig").read_text().count("kitty-setup.gitconfig"), 1)
         self.invoke("uninstall.sh", "--restore-latest")
         self.assertEqual(bashrc.read_text(), "original\n")

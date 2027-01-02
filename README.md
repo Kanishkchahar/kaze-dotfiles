@@ -6,16 +6,16 @@
 
 ![Neovim in Kitty with the Aurora sample project](docs/images/nvim.png)
 
-Yoru brings the same charcoal background and Rosé Pine colors to your prompt, editors, file previews, and Git diffs. Use Kitty tabs or tmux windows to switch between full-size terminals. On KDE Plasma, you can carry the look onto the desktop with Yoru Line icons.
+Yoru brings the same charcoal background and Rosé Pine colors to your prompt, Neovim, file previews, and Git diffs. Use Kitty tabs or tmux windows to switch between full-size terminals. On KDE Plasma, you can carry the look onto the desktop with Yoru Line icons.
 
 ## Install
 
 On Arch or Fedora with KDE Plasma 6, run **`./install.sh --all`** from this checkout as your regular user. This installs the terminal and editor setup and selects Yoru Line as the desktop icon theme. It uses the components and dependencies listed in this repository. It leaves your Plasma layout, wallpaper and desktop effects alone.
 
-To get a fresh copy and preview the full setup, run
+Use a shallow clone to download just the latest version and preview the setup before installing.
 
 ```sh
-git clone https://github.com/Kanishkchahar/yoru-dotfiles.git
+git clone --depth 1 https://github.com/Kanishkchahar/yoru-dotfiles.git
 cd yoru-dotfiles
 ./install.sh --all --dry-run
 ```
@@ -31,7 +31,7 @@ Use `./install.sh --icons-only` to refresh Yoru Line alone. Use `./install.sh` f
 
 The installer asks before using `sudo` for packages and before changing your login shell to Zsh. Open a new Kitty window and press **Alt+S** to explore commands, or run `dev .` from the checkout to try the workspace.
 
-Both distributions get Kitty, Bash and Zsh configs, Starship, tmux, Neovim, Helix, Fastfetch, btop, bat and delta. A few tools differ by distribution.
+Both distributions get Kitty, Bash and Zsh configs, Starship, tmux, Neovim, Fastfetch, btop, bat and delta. A few tools differ by distribution.
 
 | Tool | Arch Linux | Fedora |
 | --- | --- | --- |
@@ -79,12 +79,11 @@ Run `tree` for two levels of files with icons. Use `tree -a` for three levels in
 
 In tmux, press `Ctrl+A` then `c` for a new window in the same directory. Run `catp README.md` to preview a file. Use `Ctrl+A` then `n` or `p` to switch windows.
 
-## Editors
+## Neovim
 
-| [Neovim](nvim/) · LazyVim | [Helix](helix/) · Rosé Pine Glass |
-| --- | --- |
-| ![Neovim showing inline color swatches for hex values in a Python file](docs/images/nvim.png) | ![Helix showing the same Python file with relative line numbers and two buffer tabs](docs/images/helix.png) |
-| Inspect hex colors inline, jump between files and search terminal scrollback with `Ctrl+Shift+S` in Kitty. | Press `Space` then `f` to find a file, `Space /` to search across the project, or `Ctrl+S` to save. |
+The [LazyVim setup](nvim/) shows hex colors inline. In Kitty, press `Ctrl+Shift+S` to search terminal scrollback in Neovim.
+
+![Neovim showing inline color swatches for hex values in a Python file](docs/images/nvim.png)
 
 ## Git and files
 
@@ -97,14 +96,28 @@ Run `yazi` to move between directories and preview files without opening an edit
 
 ![Yazi showing adjacent projects, the Aurora directory and a Markdown preview](docs/images/files.png)
 
+## Local settings
+
+Keep personal aliases and machine-specific paths outside the checkout in `~/.config/yoru/local.zsh` or `~/.config/yoru/local.bash`. The matching shell reads this optional file before showing Fastfetch. The installer leaves both files untouched. Keep credentials in your usual credential manager.
+
 ## Fastfetch
 
-| Optional full dashboard | Live monitoring · `btop` |
-| --- | --- |
-| ![Fastfetch in Kitty with a gradient Arch logo and System, Hardware and Workspace panels](docs/images/fastfetch.png) | ![btop showing CPU and GPU activity, memory usage and disk space in the Rosé Pine Glass theme](docs/images/monitor.png) |
-| Run `ff -c ~/.config/fastfetch/config-full.jsonc` for the detailed view. | Watch CPU, GPU, memory and disk usage from the Monitor tab while a build runs. |
+Bash and Zsh show the same [summary](fastfetch/config.jsonc) as `fastfetch` and `ff` once per interactive terminal outside tmux. The box shrinks in narrow panes. This example uses sample data.
 
-Bash and Zsh show the same [minimal layout](fastfetch/config.jsonc) as `fastfetch` and `ff` once per interactive terminal outside tmux. To skip the startup display, add `export KITTY_SETUP_FASTFETCH=0` near the top of your shell config.
+```text
+╭─ demo@workstation ───────────────────╮
+│                                      │
+│  OS        Fedora Linux              │
+│  Kernel    6.12.0                    │
+│  Shell     zsh 5.9                   │
+│  Uptime    2h 15m                    │
+│  Memory    4.0 GiB / 16.0 GiB   25%  │
+│  Storage 128.0 GiB / 512.0 GiB  25%  │
+│                                      │
+╰──────────────────────────────────────╯
+```
+
+The title uses your local username and hostname. To skip the startup display, add `export KITTY_SETUP_FASTFETCH=0` to [your local shell settings](#local-settings). Run `ff -c ~/.config/fastfetch/config-full.jsonc` for a detailed view or `btop` for live monitoring.
 
 ### Arch Linux tools
 
@@ -141,7 +154,7 @@ Already use an AI coding tool? Yoru supplies [Codex syntax colors](bat/themes/ro
 <details>
 <summary>About the screenshots</summary>
 
-The terminal screenshots use the Aurora sample project and a solid background for readability. The installed defaults are 13 pt and 92% opacity. The project picker preview is rendered from terminal output with sample Git history. The Fastfetch preview hides the network address. The Yoru Line preview is a mockup rendered from the [theme’s SVG files](icons/Yoru-Line/).
+The terminal screenshots use the Aurora sample project and a solid background for readability. The installed defaults are 13 pt and 92% opacity. The project picker preview is rendered from terminal output with sample Git history. The Yoru Line preview is a mockup rendered from the [theme’s SVG files](icons/Yoru-Line/).
 
 </details>
 
@@ -154,7 +167,7 @@ The terminal screenshots use the Aurora sample project and a solid background fo
 | Open a tab or switch tabs | `Ctrl+Shift+T` or `Alt+1` through `Alt+9` |
 | Reload Kitty or switch themes | `Ctrl+Shift+F5` or `Ctrl+Shift+F10` |
 
-[Full keyboard guide](USER_GUIDE.md#kitty) · [Kitty bindings](kitty/keybindings.conf) · [tmux bindings](.tmux.conf) · [Helix bindings](helix/config.toml)
+[Full keyboard guide](USER_GUIDE.md#kitty) · [Kitty bindings](kitty/keybindings.conf) · [tmux bindings](.tmux.conf)
 
 ## Health checks
 

@@ -221,7 +221,7 @@ export PATH="$USER_BIN:$PATH"
 
 info "Checking packages via $PM package manager"
 if [[ "$PM" == "pacman" ]]; then
-    packages=(kitty zsh fzf zoxide fontconfig curl git bat eza ripgrep fd yazi btop nvtop amdgpu_top tealdeer git-delta cmatrix neovim helix gcc make tar unzip fastfetch tmux lazygit starship ttf-jetbrains-mono-nerd pacman-contrib grc onefetch lolcat python)
+    packages=(kitty zsh fzf zoxide fontconfig curl git bat eza ripgrep fd yazi btop nvtop amdgpu_top tealdeer git-delta cmatrix neovim gcc make tar unzip fastfetch tmux lazygit starship ttf-jetbrains-mono-nerd pacman-contrib grc onefetch lolcat python)
     missing_packages=()
     for pkg in "${packages[@]}"; do
         if [[ "$pkg" == amdgpu_top && -x "$TARGET_HOME/.local/lib/kitty-setup/amdgpu_top" ]]; then
@@ -260,7 +260,7 @@ if [[ "$PM" == "pacman" ]]; then
         fi
     fi
 elif [[ "$PM" == "dnf" ]]; then
-    packages=(kitty zsh util-linux-user fzf zoxide fontconfig curl git bat eza ripgrep fd-find btop tealdeer git-delta cmatrix neovim helix gcc make tar unzip fastfetch tmux grc lolcat python3 jetbrains-mono-nf-fonts)
+    packages=(kitty zsh util-linux-user fzf zoxide fontconfig curl git bat eza ripgrep fd-find btop tealdeer git-delta cmatrix neovim gcc make tar unzip fastfetch tmux grc lolcat python3 jetbrains-mono-nf-fonts)
     missing_packages=()
     for pkg in "${packages[@]}"; do
         if ! rpm -q "$pkg" >/dev/null 2>&1; then
@@ -449,13 +449,6 @@ if [[ -d "$SCRIPT_DIR/nvim" ]]; then
         rel="${file#"$SCRIPT_DIR/nvim/"}"
         deploy "$file" "$TARGET_HOME/.config/nvim/$rel"
     done < <(find "$SCRIPT_DIR/nvim" -type f -print0)
-fi
-
-if [[ -d "$SCRIPT_DIR/helix" ]]; then
-    while IFS= read -r -d '' file; do
-        rel="${file#"$SCRIPT_DIR/helix/"}"
-        deploy "$file" "$TARGET_HOME/.config/helix/$rel"
-    done < <(find "$SCRIPT_DIR/helix" -type f -print0)
 fi
 
 zsh_path="$(command -v zsh || true)"

@@ -79,7 +79,7 @@ Apps that handle mouse input have their own settings. Restart an open app to pic
 | App | Default |
 | --- | --- |
 | tmux | Six lines in both copy modes. Apps inside a pane still receive their own mouse events. |
-| Neovim, Helix and Lazygit | Six lines vertically via `mousescroll`, `scroll-lines` and `scrollHeight`, respectively. |
+| Neovim and Lazygit | Both scroll six lines vertically. Neovim uses `mousescroll` and Lazygit uses `scrollHeight`. |
 | Codex | `mouse_scroll_speed = 3.0` under `[tui]` in `~/.codex/config.toml`. The installer checks for the CLI or an existing config and keeps any explicit speed. If you install Codex later, add the setting or rerun the installer. |
 | Claude Code | Bash and Zsh default `CLAUDE_CODE_SCROLL_SPEED` to `3` unless already set. Open a new shell to load it. |
 | OpenCode | `scroll.speed` is `3` with acceleration disabled in `~/.config/opencode/cli.json`. |
@@ -94,7 +94,7 @@ For a permanent opacity change, edit `background_opacity` and press `Ctrl+Shift+
 
 ## Fastfetch layouts
 
-Opening an interactive Bash or Zsh terminal outside tmux shows the same [Rosé Pine summary](fastfetch/config.jsonc) as `fastfetch` or `ff`. Set `export KITTY_SETUP_FASTFETCH=0` near the top of your shell config to skip the greeting.
+Opening an interactive Bash or Zsh terminal outside tmux shows the same [Rosé Pine summary](fastfetch/config.jsonc) as `fastfetch` or `ff`. Set `export KITTY_SETUP_FASTFETCH=0` in [your local shell settings](README.md#local-settings) to skip the greeting.
 
 Memory and root filesystem usage turn amber at 70% and red at 90%. Below 70% the percentages are green. The box fits 40 columns and [shrinks in narrower panes](fastfetch/narrow.py). Below 28 columns, the usage rows show only percentages. Run `ff` after resizing to redraw the box. Explicit Fastfetch options bypass the automatic layout.
 
@@ -184,7 +184,7 @@ Kitty uses a charcoal background at 92% opacity. Its ANSI palette uses mint for 
 * **OpenCode** uses the [system theme](https://opencode.ai/docs/themes/) in `~/.config/opencode/cli.json`. It uses the terminal palette when OpenCode can read it.
 * **tmux** uses `bg=default` for its status bar, matching the terminal background while accent pills stay colored.
 * **btop** runs with truecolor enabled, `theme_background = false`, and the local `rose-pine-glass` palette (`~/.config/btop/themes/rose-pine-glass.theme`).
-* **Helix** uses the custom transparent `rose_pine_glass` theme (inheriting official `rose_pine`); **Neovim** uses `rose-pine` with transparent sidebars and floats.
+* **Neovim** uses `rose-pine` with transparent sidebars and floats.
 * **bat** uses the official `rose-pine` theme for `cat`/`catp` and pages, matching the shell syntax colors.
 * **git/delta** uses the `rose-pine` syntax theme with transparent diff lines and Rosé Pine accents.
 * **Fastfetch** shows the system summary in a rounded box with Rosé Pine accents.
@@ -217,36 +217,6 @@ The installer preserves existing Codex and Claude preferences. These custom pale
 * **Inline Image & Media Rendering**: Use `icat <image>` or `img <image>` to render high-res images directly in the terminal, or click any image link to preview in an overlay.
 * **Project workspaces** — Press `Alt+P` to choose a Git checkout or run `dev` in any directory. The [session](kitty/sessions/dev.session) opens Neovim, Zsh and btop in tabs 1, 2 and 3 respectively. See [project search settings](README.md#project-workspaces) to customize where the picker looks.
 * **Extra Kittens**: `kgrep <pattern>` runs ripgrep with clickable links (`kitten hyperlinked_grep`), and `kclip <file>` copies text or images to the system clipboard (`kitten clipboard`).
-
-## Helix Editor (`hx`)
-
-Launch `helix` or `hx`, depending on your distribution. The editor inherits Kitty’s background and shows relative line numbers and Git changes in the gutter.
-
-| Shortcut | Action |
-| --- | --- |
-| `Tab` / `Shift+Tab` | Next / previous buffer tab |
-| `Ctrl+S` | Quick save (Normal, Insert, Select modes) |
-| `Ctrl+Q` | Quick quit (`:q`) |
-| `Esc` | Clear multiple cursors & collapse selection |
-| `Space + w` | Save current file |
-| `Space + q` | Quit |
-| `Space + x` | Close current buffer tab (`:buffer-close`) |
-| `Space + f` | Fuzzy file search across project |
-| `Space + /` | Global regex search across all files |
-| `Space + b` | Interactive open buffer picker |
-| `Space + y` / `Space + p` | Copy to / paste from system clipboard |
-| `Space + g` | Launch floating **Lazygit** inside Kitty |
-| `Space + r` | Reload current buffer from disk |
-| `Ctrl+H/J/K/L` | Jump directly between split windows |
-| `Alt+J` / `Alt+K` | Move line or selected block down / up |
-| `j` / `k` | Move by visual line (smooth on wrapped text) |
-| `n` / `N` | Next / previous search match (auto-centered) |
-| `Ctrl+/` | Toggle line comment |
-
-* **Inline Diagnostics**: Warnings and errors appear in dim italics directly next to your cursor line.
-* **Instant System Clipboard**: `<space>y` copies selection to Wayland clipboard; `<space>p` pastes.
-* **Auto-centered Search**: Searching automatically aligns matches in the vertical center of your screen.
-* **Smart Tab Bar**: Buffer tabs appear cleanly when 2+ files are open.
 
 ## Backups
 

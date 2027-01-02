@@ -316,20 +316,15 @@ _kitty_project_widget() {
 zle -N _kitty_project_widget
 bindkey "^[p" _kitty_project_widget
 
+# Per-user settings live outside the checkout and survive reinstalls.
+if [ -r "$HOME/.config/yoru/local.zsh" ]; then
+    . "$HOME/.config/yoru/local.zsh"
+fi
+
 # ── Smart Auto-run Fastfetch on Shell Launch ──
 if [[ -o interactive ]] && [[ -t 1 ]] && [[ "$TERM" != "dumb" ]] && command -v fastfetch >/dev/null 2>&1; then
     # Skip the startup dashboard inside tmux sessions
     if [[ -z "$TMUX" ]]; then
         typeset -f _kitty_setup_fastfetch_startup >/dev/null && _kitty_setup_fastfetch_startup
     fi
-fi
-
-# Generated for envman. Do not edit.
-[ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
-
-export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
-
-# Preserve the optional SLSsteam command path when it is installed.
-if [[ -d "$HOME/.local/share/SLSsteam/path" ]]; then
-    export PATH="$HOME/.local/share/SLSsteam/path:$PATH"
 fi

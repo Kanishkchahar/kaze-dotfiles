@@ -3,3 +3,33 @@ __pycache__/
 *$py.class
 .DS_Store
 
+# Keep workstation data and raw terminal captures out of published dotfiles.
+/terminal_screenshot*.png
+/docs/images/fastfetch.png
+/docs/images/monitor.png
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+.ssh/
+id_rsa
+id_ed25519
+.gnupg/
+.aws/
+.netrc
+.git-credentials
+.bash_history
+.zsh_history*
+.zcompdump*
+*.backup-*
+/.local/
+/.config/
+/.freebuff/
+/.codex/
+/.agents/
+/.claude/
+/.ruff_cache/

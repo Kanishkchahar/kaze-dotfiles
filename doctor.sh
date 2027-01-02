@@ -31,12 +31,8 @@ import json, pathlib, plistlib, tomllib
 root = pathlib.Path('.')
 for file in [*root.glob('fastfetch/*.jsonc'), root / 'opencode/cli.json', root / 'claude/themes/kaze-nocturne.json']:
     json.loads(file.read_text())
-for file in [root / 'starship.toml', root / 'yazi/theme.toml', *root.glob('helix/**/*.toml')]:
-    config = tomllib.loads(file.read_text())
-    if file.parent == root / 'helix/themes':
-        # A [palette] header above the UI styles silently nests them in the palette.
-        if any(key.startswith('ui.') for key in config.get('palette', {})):
-            raise ValueError(f'{file}: move UI styles above [palette]')
+for file in [root / 'starship.toml', root / 'yazi/theme.toml']:
+    tomllib.loads(file.read_text())
 plistlib.loads((root / 'bat/themes/rose-pine.tmTheme').read_bytes())
 for file in [root / 'kitty/tab_bar.py', *root.glob('fastfetch/*.py'), root / 'codex/scroll.py',
              root / 'lib/yoru/update_ui.py', root / 'lib/yoru/project_picker.py', root / 'lib/yoru/command_picker.py', root / 'lib/yoru/file_picker.py',
