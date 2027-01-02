@@ -121,7 +121,7 @@ The rose cursor trail fades within 320 ms. The cursor fades in and out while idl
 
 Plain `update` uses `yay` or `paru` when present and falls back to `sudo pacman -Syu`. A failed system upgrade stops the run. Later failures are collected and reported at the end with a nonzero exit status.
 
-The command checks for Flatpak, Snap, uv, pipx, global npm and pnpm packages, rustup, cargo-update, GitHub CLI extensions, VS Code extensions, Lazy and Mason in Neovim, and the six Zsh plugins installed by Yoru. It uses fast-forward pulls for those plugins. On AC power, fwupd checks for firmware and asks before installation. Project dependencies, cleanup and reboots are outside this command. Use `update --full` for the separate maintenance workflow.
+The command checks for Flatpak, Snap, uv, pipx, global npm and pnpm packages, rustup, cargo-update, GitHub CLI extensions, Lazy and Mason in Neovim, and the six Zsh plugins installed by Yoru. It uses fast-forward pulls for those plugins. On AC power, fwupd checks for firmware and asks before installation. Project dependencies, cleanup and reboots are outside this command. Use `update --full` for the separate maintenance workflow.
 
 Run `check-updates` for a quick report. Flatpak lists application IDs with **Update ready**. An **unknown** count means the check failed and the total covers only successful checks. An **unavailable** source has no installed helper. Narrow windows show packages grouped by source. Redirecting the output or setting `NO_COLOR=1` gives plain text.
 

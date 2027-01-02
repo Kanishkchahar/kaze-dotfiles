@@ -100,7 +100,7 @@ class Updater(unittest.TestCase):
         self.assertIn(b"flatpak update (exit 9)", err)
         self.assertEqual((self.home / "log").read_text().splitlines(), [
             "yay -Syu", "uv tool upgrade --all", "pipx upgrade-all", "npm update --global",
-            "rustup update", "gh extension upgrade --all", "code --update-extensions",
+            "rustup update", "gh extension upgrade --all",
             "nvim --headless +Lazy! update +qa", f"git -C {self.home}/.zsh/fzf-tab pull --ff-only",
         ])
 

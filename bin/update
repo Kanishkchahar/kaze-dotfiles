@@ -97,7 +97,6 @@ upgrade_installed() {
     if command -v gh >/dev/null && [[ -d $data/gh/extensions ]]; then
         upgrade_step gh extension upgrade --all
     fi
-    if command -v code >/dev/null; then upgrade_step code --update-extensions; fi
     if command -v nvim >/dev/null && [[ -d $data/nvim/lazy ]]; then
         upgrade_step nvim --headless "+Lazy! update" +qa
         if [[ -d $data/nvim/lazy/mason.nvim && -d $data/nvim/mason/packages ]]; then
