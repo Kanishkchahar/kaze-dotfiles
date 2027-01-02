@@ -1143,17 +1143,12 @@ class Dashboard:
             self.release()
             return
         size = os.get_terminal_size(3)
-        if self.mode == "run" and self.height and size != self.size:
-            # Never paint over a question after a terminal reflow.
-            self.release()
-            self.mode = "small"
-            return
         if self.mode == "small" or size.columns < 64 or size.lines < 20:
             self.release()
             self.mode = "small"
             return
         if size != self.size:
-            self.rows = []
+            self.release()
         self.size = size
         rows = self.lines(*size)
         if self.mode in ("summary", "header"):
