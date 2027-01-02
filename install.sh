@@ -5,16 +5,14 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 TIMESTAMP="$(date +%Y%m%d_%H%M%S_%N)"
 
 AUTO_YES=false
-DOLPHIN=false
 ALL=false
 ICONS_ONLY=false
 DRY_RUN=false
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) AUTO_YES=true ;;
-        --dolphin) DOLPHIN=true ;;
         --icons-only) ICONS_ONLY=true ;;
-        --all) ALL=true; DOLPHIN=true ;;
+        --all) ALL=true ;;
         -n|--dry-run) DRY_RUN=true ;;
         -h|--help)
             cat <<EOF
@@ -26,22 +24,21 @@ Options:
   -n, --dry-run  Preview changes without installing or modifying files
   -y, --yes    Proceed without interactive confirmation prompts
       --icons-only  Sync Yoru Line and refresh Plasma without changing the selected theme
-      --all      Set up the dotfiles and apply Yoru Line and Yoru Dolphin
-      --dolphin  Also build and apply the optional KDE Dolphin theme
+      --all      Set up the dotfiles and apply Yoru Line
   -h, --help   Show this help message
 EOF
             exit 0
             ;;
         *)
             echo "Unknown option: $arg" >&2
-            echo "Usage: ./install.sh [-n|--dry-run] [-y|--yes] [--icons-only|--dolphin|--all]" >&2
+            echo "Usage: ./install.sh [-n|--dry-run] [-y|--yes] [--icons-only|--all]" >&2
             exit 2
             ;;
     esac
 done
 
-if "$ICONS_ONLY" && "$DOLPHIN"; then
-    echo "Use --icons-only on its own or select --dolphin or --all." >&2
+if "$ICONS_ONLY" && "$ALL"; then
+    echo "Use --icons-only on its own or select --all." >&2
     exit 2
 fi
 
@@ -225,9 +222,6 @@ export PATH="$USER_BIN:$PATH"
 info "Checking packages via $PM package manager"
 if [[ "$PM" == "pacman" ]]; then
     packages=(kitty zsh fzf zoxide fontconfig curl git bat eza ripgrep fd yazi btop nvtop amdgpu_top tealdeer git-delta cmatrix neovim helix gcc make tar unzip fastfetch tmux lazygit starship ttf-jetbrains-mono-nerd pacman-contrib grc onefetch lolcat python)
-    if "$DOLPHIN"; then
-        packages+=(dolphin breeze breeze-icons pkgconf qt6-base kio kconfig kcoreaddons ki18n)
-    fi
     missing_packages=()
     for pkg in "${packages[@]}"; do
         if [[ "$pkg" == amdgpu_top && -x "$TARGET_HOME/.local/lib/kitty-setup/amdgpu_top" ]]; then
@@ -267,10 +261,6 @@ if [[ "$PM" == "pacman" ]]; then
     fi
 elif [[ "$PM" == "dnf" ]]; then
     packages=(kitty zsh util-linux-user fzf zoxide fontconfig curl git bat eza ripgrep fd-find btop tealdeer git-delta cmatrix neovim helix gcc make tar unzip fastfetch tmux grc lolcat python3 jetbrains-mono-nf-fonts)
-    if "$DOLPHIN"; then
-        packages+=(dolphin plasma-breeze-qt6 gcc-c++ pkgconf-pkg-config qt6-qtbase-devel
-                   kf6-kio-devel kf6-ki18n-devel kf6-kcoreaddons-devel kf6-kconfig)
-    fi
     missing_packages=()
     for pkg in "${packages[@]}"; do
         if ! rpm -q "$pkg" >/dev/null 2>&1; then
@@ -311,10 +301,6 @@ if ! command -v starship >/dev/null 2>&1 && [[ ! -x "$USER_BIN/starship" ]]; the
     fi
 fi
 
-if "$DOLPHIN" && ! "$DRY_RUN"; then
-    python3 "$SCRIPT_DIR/dolphin/install.py" --fetch-only
-fi
-
 info "Installing Zsh plugins"
 plugins=(
     "zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions"
@@ -342,18 +328,6 @@ while IFS= read -r -d '' file; do
 done < <(find "$SCRIPT_DIR/kitty" -type f ! -path '*/backup-*' ! -path '*/__pycache__/*' -print0)
 
 sync_icons
-
-if "$DOLPHIN"; then
-    dolphin_args=()
-    if "$DRY_RUN"; then dolphin_args+=(--dry-run); fi
-    dolphin_record="${XDG_STATE_HOME:-$TARGET_HOME/.local/state}/yoru-dolphin/installed.json"
-    new_dolphin=false
-    if [[ ! -f "$dolphin_record" ]]; then new_dolphin=true; fi
-    python3 "$SCRIPT_DIR/dolphin/install.py" "${dolphin_args[@]}"
-    if "$ALL" && ! "$DRY_RUN" && "$new_dolphin"; then
-        touch "$STATE_ROOT/dolphin"
-    fi
-fi
 
 if "$ALL"; then
     if "$DRY_RUN"; then

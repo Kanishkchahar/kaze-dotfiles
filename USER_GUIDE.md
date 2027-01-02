@@ -152,9 +152,9 @@ Press **6** in the menu or run `update --logs` to browse local logs, newest firs
 
 Run `amdgpu_top` for the full interface or `amdgpu_top --smi` for a compact view. The [launcher](bin/amdgpu_top) defaults to dark mode and respects `--light` and `--dark`. Press `T` in the full interface to switch modes. The launcher prefers `/usr/bin/amdgpu_top` and also accepts `~/.local/lib/kitty-setup/amdgpu_top`. Update a user-local binary separately.
 
-## KDE themes
+## KDE icons
 
-Run `./install.sh --all` in the checkout to install the terminal setup and apply the repository’s KDE themes together. Preview with `./install.sh --all --dry-run`. The [Dolphin installer](dolphin/README.md) downloads and verifies the pinned release once. The preview does not download anything. Run `python3 dolphin/settings.py` with PySide6 to customize the panels. Press **F9** for Places and **F11** for Information. If the installer adds a Qt plugin path, sign out and back in.
+Run `./install.sh --all` to install the terminal setup and select Yoru Line in Plasma. Preview with `./install.sh --all --dry-run`.
 
 The installer deploys **Yoru Line** to `~/.local/share/icons/Yoru-Line`. It includes matching headphone artwork for Bluetooth headset devices such as Cosmobuds.
 

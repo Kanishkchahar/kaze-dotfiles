@@ -40,7 +40,7 @@ for file in [root / 'starship.toml', root / 'yazi/theme.toml', *root.glob('helix
 plistlib.loads((root / 'bat/themes/rose-pine.tmTheme').read_bytes())
 for file in [root / 'kitty/tab_bar.py', root / 'fastfetch/media.py', root / 'codex/scroll.py',
              root / 'lib/yoru/update_ui.py', root / 'lib/yoru/project_picker.py', root / 'lib/yoru/command_picker.py', root / 'lib/yoru/file_picker.py',
-             *root.glob('dolphin/*.py'), *root.glob('shell/*.py')]:
+             *root.glob('shell/*.py')]:
     compile(file.read_bytes(), str(file), 'exec')
 PY
 

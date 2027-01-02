@@ -7,7 +7,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 AUTO_YES=false
-DOLPHIN=false
 RESTORE_BACKUP=false
 
 TARGET_HOME="${HOME:?HOME is not set}"
@@ -75,7 +74,6 @@ ${c_bold}Usage:${c_reset} ./uninstall.sh [options]
 
 ${c_bold}Options:${c_reset}
   -y, --yes           Auto-confirm uninstall without prompting
-  --dolphin           Also restore the previous Dolphin theme
   --restore-latest    Restore configurations from the newest backup archive
   -h, --help          Show this help message
 EOF
@@ -85,7 +83,6 @@ EOF
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) AUTO_YES=true ;;
-        --dolphin) DOLPHIN=true ;;
         --restore-latest) RESTORE_BACKUP=true ;;
         -h|--help) usage; exit 0 ;;
         *) fail "Unknown option: $arg"; usage; exit 2 ;;
@@ -123,15 +120,11 @@ main() {
 
     section "Cleaning Managed Configuration Files"
 
-    if [[ ! -d "$STATE_ROOT" ]] && ! "$DOLPHIN"; then
+    if [[ ! -d "$STATE_ROOT" ]]; then
         info "No installation record found. Existing files were preserved."
         return
     fi
     lock_install_state
-    if "$DOLPHIN" || [[ -f "$STATE_ROOT/dolphin" ]]; then
-        python3 "$SCRIPT_DIR/dolphin/install.py" --remove
-        rm -f -- "$STATE_ROOT/dolphin"
-    fi
     if [[ -f "$STATE_ROOT/previous-icons" ]]; then
         configure_icons remove
     fi

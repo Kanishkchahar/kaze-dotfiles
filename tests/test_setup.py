@@ -1,17 +1,12 @@
 """Offline installer and project-launch tests. No network or system package changes."""
-import hashlib
-import io
 import json
 import os
-import runpy
 import shutil
 import subprocess
-import tarfile
 import tempfile
 import tomllib
 import unittest
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,7 +27,7 @@ class Setup(unittest.TestCase):
             self.assertIsNotNone(executable, f"Missing test dependency: {cmd}")
             (self.bin / cmd).symlink_to(executable)
         self.env = dict(HOME=str(self.home), PATH=str(self.bin), LC_ALL="C",
-                        GIT_CONFIG_NOSYSTEM="1", YORU_DOLPHIN_OFFLINE="1", LOG=str(base / "calls"))
+                        GIT_CONFIG_NOSYSTEM="1", LOG=str(base / "calls"))
         self.stub("git", f'if [[ $1 == config ]]; then exec {shutil.which("git")} "$@"; fi\n'
                          '[[ $1 == clone ]] || exit 1\nmkdir -p "${!#}"')
         self.stub("getent", 'echo "tester:x:1000:1000::/tmp:wrong-shell"')
@@ -45,7 +40,7 @@ class Setup(unittest.TestCase):
         self.repo.mkdir()
         for name in ("install.sh", "uninstall.sh", ".gitconfig", ".bashrc", ".zshrc"):
             shutil.copy(ROOT / name, self.repo)
-        for name in ("bin", "lib", "shell", "dolphin", "kitty", "bat", "claude", "codex", "lazygit", "yazi"):
+        for name in ("bin", "lib", "shell", "kitty", "bat", "claude", "codex", "lazygit", "yazi"):
             shutil.copytree(ROOT / name, self.repo / name)
         relative = Path("icons/Yoru-Line/index.theme")
         (self.repo / relative).parent.mkdir(parents=True)
@@ -67,92 +62,12 @@ class Setup(unittest.TestCase):
         result = self.invoke("install.sh", "--yes", "--dry-run")
         self.assertIn("kitty-project", result)
         self.assertIn("Would ask", result)
-        self.assertNotIn("YoruPlaces", result)
-        self.assertIn("YoruPlaces", self.invoke("install.sh", "--dry-run", "--dolphin"))
         preview = self.invoke("install.sh", "--all", "--dry-run")
-        for item in ("YoruPlaces", "Would select Yoru Line", "breeze-icons"):
-            self.assertIn(item, preview)
+        self.assertIn("Would select Yoru Line", preview)
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertFalse(Path(self.env["LOG"]).exists())
-
-    def cache_dolphin(self):
-        # Exercise the actual release launcher with a tiny, locally pinned archive.
-        self.archive = self.home / ".cache/yoru-dotfiles/yoru-dolphin-1.2.3.tar.gz"
-        self.archive.parent.mkdir(parents=True)
-        with tarfile.open(self.archive, "w:gz") as archive:
-            for script in ("install.py", "settings.py"):
-                content = (
-                    'import os, sys\nfrom pathlib import Path\n'
-                    'with open(os.environ["LOG"], "a") as log:\n'
-                    '    print("dolphin" if __file__.endswith("install.py") else "settings", *sys.argv[1:], file=log)\n'
-                    'record = Path.home() / ".local/state/yoru-dolphin/installed.json"\n'
-                    'if "--remove" in sys.argv:\n    record.unlink(missing_ok=True)\n'
-                    'elif __file__.endswith("install.py"):\n'
-                    '    record.parent.mkdir(parents=True, exist_ok=True)\n    record.touch()\n'
-                ).encode()
-                member = tarfile.TarInfo(f"yoru-dolphin-1.2.3/dolphin/{script}")
-                member.size = len(content)
-                archive.addfile(member, io.BytesIO(content))
-        digest = hashlib.sha256(self.archive.read_bytes()).hexdigest()
-        (self.repo / "dolphin/release.sha256").write_text(f"{digest}  {self.archive.name}\n")
-
-    def test_dolphin_offline(self):
-        self.cache_dolphin()
-        self.invoke("dolphin/install.py", "--features", "preview,menu")
-        self.invoke("dolphin/settings.py")
-        self.invoke("dolphin/install.py", "--remove")
-        self.assertEqual(Path(self.env["LOG"]).read_text().splitlines(),
-                         ["dolphin --features preview,menu", "settings", "dolphin --remove"])
-
-    def test_dolphin_no_download_for_help_preview_or_unused_removal(self):
-        self.assertIn("--fetch-only", self.invoke("dolphin/install.py", "--help"))
-        self.assertIn("--features menu", self.invoke("dolphin/install.py", "--features", "menu", "--dry-run"))
-        self.assertIn("No Yoru Dolphin", self.invoke("dolphin/install.py", "--remove"))
-        self.assertEqual(list(self.home.iterdir()), [])
-
-    def test_dolphin_rejects_unsafe_archive_entries(self):
-        module = runpy.run_path(str(self.repo / "dolphin/install.py"))
-        for name, kind in (("../escape", tarfile.REGTYPE), ("build.sh", tarfile.SYMTYPE)):
-            data = io.BytesIO()
-            with tarfile.open(fileobj=data, mode="w:gz") as archive:
-                entry = tarfile.TarInfo("yoru-dolphin-1.2.3/dolphin/" + name)
-                entry.type = kind
-                archive.addfile(entry)
-            with self.assertRaisesRegex(ValueError, "Unexpected release entry"):
-                module["unpack"](data.getvalue(), "1.2.3", self.home)
-        self.assertFalse((self.home.parent / "escape").exists())
-        self.assertEqual(list(self.home.iterdir()), [])
-
-    def test_dolphin_rejects_corrupt_cache(self):
-        self.cache_dolphin()
-        self.archive.write_bytes(b"damaged")
-        result = subprocess.run([self.repo / "dolphin/install.py"], env=self.env, capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("No verified offline copy", result.stderr)
-        self.assertFalse(Path(self.env["LOG"]).exists())
-
-    def test_dolphin_download_verification(self):
-        self.cache_dolphin()
-        good = self.archive.read_bytes()
-        self.archive.unlink()
-        module = runpy.run_path(str(self.repo / "dolphin/install.py"))
-        with mock.patch.dict(os.environ, self.env, clear=True), mock.patch("urllib.request.urlopen") as fetch:
-            os.environ.pop("YORU_DOLPHIN_OFFLINE")
-            response = fetch.return_value.__enter__.return_value
-            response.geturl.return_value = "https://example.org/archive"
-            response.read.return_value = b"damaged"
-            with self.assertRaisesRegex(ValueError, "SHA-256"):
-                module["main"](["--fetch-only"])
-            self.assertFalse(self.archive.exists())
-            response.read.return_value = good
-            module["main"](["--fetch-only"])
-            self.assertEqual(self.archive.read_bytes(), good)
-            module["main"](["--fetch-only"])
-            self.assertEqual(fetch.call_count, 2)
-            self.assertTrue(fetch.call_args.args[0].endswith("/v1.2.3/" + self.archive.name))
 
     def kde_fixture(self):
-        self.cache_dolphin()
         self.stub("kreadconfig6", '[[ $1 == --file && $4 == Icons && $6 == Theme ]] || exit 1\n'
                   'if [[ -f "$2" ]]; then cat "$2"; else echo "${!#}"; fi')
         self.stub("kwriteconfig6", '[[ $4 == Icons && $6 == Theme && $7 == --notify ]] || exit 1\n'
@@ -174,8 +89,7 @@ class Setup(unittest.TestCase):
                          (icons / "index.theme").read_bytes())
         self.invoke("uninstall.sh", "--yes")
         log = Path(self.env["LOG"]).read_text()
-        self.assertIn("dolphin breeze breeze-icons", log)
-        self.assertIn("dolphin --remove", log)
+        self.assertNotIn("breeze-icons", log)
         self.assertEqual(self.theme.read_text(), "breeze-dark\n")
 
     def test_icons_only_refreshes_plasma(self):
@@ -210,16 +124,12 @@ class Setup(unittest.TestCase):
         self.stub("dnf", "exit 1")
         self.stub("rpm", "exit 1")
         self.kde_fixture()
-        standalone = self.home / ".local/state/yoru-dolphin/installed.json"
-        standalone.parent.mkdir(parents=True)
-        standalone.touch()
         self.invoke("install.sh", "--yes", "--all")
         self.assertEqual(self.theme.read_text(), "Yoru-Line\n")
         self.theme.write_text("custom\n")
         self.invoke("uninstall.sh", "--yes")
         log = Path(self.env["LOG"]).read_text()
-        self.assertIn("kf6-kio-devel", log)
-        self.assertNotIn("dolphin --remove", log)
+        self.assertNotIn("kf6-kio-devel", log)
         self.assertEqual(self.theme.read_text(), "custom\n")
 
     def test_all_restore_inherited_icons(self):

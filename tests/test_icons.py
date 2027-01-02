@@ -50,7 +50,7 @@ class IconTheme(unittest.TestCase):
             self.assertIn(directory, index)
             self.assertEqual(index.getint(directory, "Size"), int(directory.split("x")[0]))
 
-    def test_desktop_folders_and_dolphin_launcher(self):
+    def test_desktop_folders(self):
         index = configparser.ConfigParser(interpolation=None)
         index.read(THEME / "index.theme", encoding="utf-8")
         self.assertLessEqual(index.getint("64x64/places", "MinSize"), 32)
@@ -58,19 +58,15 @@ class IconTheme(unittest.TestCase):
         folder = (large / "places/folder.svg").read_bytes()
         for name in ("folder-blue", "inode-directory"):
             self.assertEqual((large / "places" / f"{name}.svg").read_bytes(), folder)
-        launcher = (large / "apps/org.kde.dolphin.svg").read_bytes()
-        self.assertNotEqual(launcher, folder)
-        for name in ("dolphin", "dolphin-root", "system-file-manager"):
-            self.assertEqual((large / "apps" / f"{name}.svg").read_bytes(), launcher)
 
-    def test_dolphin_folder_color_choices(self):
+    def test_folder_color_choices(self):
         places = THEME / "64x64/places"
         colors = ("violet", "green", "cyan", "red", "orange", "yellow")
         icons = [(places / f"folder-{color}.svg").read_bytes() for color in colors]
         self.assertEqual(len(set(icons)), len(colors))
         self.assertEqual(icons[0], (places / "folder.svg").read_bytes())
 
-    def test_dolphin_places(self):
+    def test_places(self):
         places = THEME / "64x64/places"
         for name, tint in (("folder", "#c6b6fa"), ("folder-download", "#a6ebcf"),
                            ("folder-documents", "#b2d8ff"), ("folder-pictures", "#ffc0d1")):
