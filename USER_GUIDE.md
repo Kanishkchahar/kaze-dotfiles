@@ -94,13 +94,16 @@ For a permanent opacity change, edit `background_opacity` and press `Ctrl+Shift+
 
 ## Fastfetch layouts
 
-Run `ff` to let [the shell helper](shell/common.sh) choose a layout. To force a layout, pass its config file directly.
+Opening an interactive Bash or Zsh terminal outside tmux shows the same [Rosé Pine summary](fastfetch/config.jsonc) as `fastfetch` or `ff`. Set `export KITTY_SETUP_FASTFETCH=0` near the top of your shell config to skip the greeting.
 
-| Columns | Layout | Command |
-| --- | --- | --- |
-| 110 or more | Full | `ff --config ~/.config/fastfetch/config.jsonc` |
-| 60–109 | Compact | `ff --config ~/.config/fastfetch/config-compact.jsonc` |
-| Below 60 | Minimal | `ff --config ~/.config/fastfetch/config-minimal.jsonc` |
+Memory and root filesystem usage turn amber at 70% and red at 90%. Below 70% the percentages are green. The box fits 40 columns and [shrinks in narrower panes](fastfetch/narrow.py). Below 28 columns, the usage rows show only percentages. Run `ff` after resizing to redraw the box. Explicit Fastfetch options bypass the automatic layout.
+
+| Layout | Command |
+| --- | --- |
+| Default | `fastfetch` or `ff` |
+| Full dashboard | `ff -c ~/.config/fastfetch/config-full.jsonc` |
+| Compact dashboard | `ff -c ~/.config/fastfetch/config-compact.jsonc` |
+| Text only | `ff -c ~/.config/fastfetch/config-minimal.jsonc` |
 
 ## Terminal motion
 
@@ -184,7 +187,7 @@ Kitty uses a charcoal background at 92% opacity. Its ANSI palette uses mint for 
 * **Helix** uses the custom transparent `rose_pine_glass` theme (inheriting official `rose_pine`); **Neovim** uses `rose-pine` with transparent sidebars and floats.
 * **bat** uses the official `rose-pine` theme for `cat`/`catp` and pages, matching the shell syntax colors.
 * **git/delta** uses the `rose-pine` syntax theme with transparent diff lines and Rosé Pine accents.
-* **Fastfetch** cards and gradients use Rosé Pine colors for both wide and compact layouts.
+* **Fastfetch** shows the system summary in a rounded box with Rosé Pine accents.
 
 ### Matching other terminal tools
 
@@ -205,7 +208,7 @@ The installer preserves existing Codex and Claude preferences. These custom pale
 * **Neovim Scrollback Pager**: Press `Ctrl+Shift+S` to dump terminal history directly into Neovim with full colors, search (`/`), and visual selection (`q` exits).
 * **Smart Tab Bar**: Rosé Pine tabs use short app/folder names; editor tabs show the current project folder. The bar stays visible with one tab and shows numbers when you open a second tab.
 * **Seamless Remote SSH (`kssh`)**: Use `kssh user@host` (or `kitten ssh`) to automatically sync Kitty terminfo and enable clipboard forwarding on remote machines.
-* **Smart Fastfetch Dashboard (`ff` / `ffw`)**: Shell launch and `ff` adapt to [terminal width](#fastfetch-layouts). In Zsh with Kitty remote control, `ffw` opens live Fastfetch in a new tab. Bash uses Fastfetch’s live watch mode.
+* **[Fastfetch](#fastfetch-layouts)** — Run `ff` to repeat the startup summary. In Zsh with Kitty remote control, `ffw` opens live Fastfetch in a new tab. Bash uses Fastfetch’s live watch mode.
 * **Command search** — Press `Alt+S` and choose `tree` or `tree -a` to paste it at the prompt. Press Enter to run it.
 * **Files and editors** — Run `yazi` to browse files in the terminal. If Zed is installed, `zed .` opens the current folder and `zed notes.txt` opens a file. The terminal editor remains Neovim.
 * **Monitoring** — Use `btop` to see system activity and `nvtop` to check which processes use the GPUs.

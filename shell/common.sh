@@ -1,4 +1,4 @@
-# Shared interactive aliases and Fastfetch layout selection for Bash and Zsh.
+# Shared interactive aliases and Fastfetch startup for Bash and Zsh.
 # This file is installed at ~/.config/kitty-setup/shell/common.sh.
 
 # Claude Code handles wheel events itself in fullscreen mode.
@@ -62,32 +62,24 @@ if command -v nvim >/dev/null 2>&1; then
     export VISUAL='nvim'
 fi
 
-alias fastfetch='command fastfetch'
-
+# Use the standard profile unless the box would wrap. Keep explicit flags intact.
 _kitty_setup_fastfetch() {
-    if [ "$#" -gt 0 ]; then
-        command fastfetch "$@"
-        return
-    fi
-
-    local _kitty_setup_cols _kitty_setup_profile _kitty_setup_dir
-    _kitty_setup_cols=${COLUMNS:-80}
-    case "$_kitty_setup_cols" in
-        ''|*[!0-9]*) _kitty_setup_cols=80 ;;
-    esac
-    _kitty_setup_dir="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
-    if [ "$_kitty_setup_cols" -ge 110 ]; then
-        _kitty_setup_profile=config.jsonc
-    elif [ "$_kitty_setup_cols" -ge 60 ]; then
-        _kitty_setup_profile=config-compact.jsonc
+    local cols=${COLUMNS:-80}
+    local narrow="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/narrow.py"
+    case "$cols" in ''|*[!0-9]*) cols=80 ;; esac
+    if [ "$#" -eq 0 ] && [ "$cols" -gt 0 ] && [ "$cols" -lt 40 ] &&
+        [ -r "$narrow" ] && command -v python3 >/dev/null 2>&1; then
+        [ "$cols" -ge 6 ] || return 0
+        python3 -I "$narrow" "$cols" | command fastfetch --config -
     else
-        _kitty_setup_profile=config-minimal.jsonc
+        command fastfetch "$@"
     fi
-    command fastfetch --config "$_kitty_setup_dir/$_kitty_setup_profile"
-
 }
 
-alias ff='_kitty_setup_fastfetch'
+if command -v fastfetch >/dev/null 2>&1; then
+    alias fastfetch='_kitty_setup_fastfetch'
+    alias ff='_kitty_setup_fastfetch'
+fi
 
 if [ "${TERM:-}" = 'xterm-kitty' ] || [ -n "${KITTY_PID:-}" ]; then
     alias icat='kitten icat'

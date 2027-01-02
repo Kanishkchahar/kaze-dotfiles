@@ -99,12 +99,12 @@ Run `yazi` to move between directories and preview files without opening an edit
 
 ## Fastfetch
 
-| Startup dashboard · `ff` | Live monitoring · `btop` |
+| Optional full dashboard | Live monitoring · `btop` |
 | --- | --- |
 | ![Fastfetch in Kitty with a gradient Arch logo and System, Hardware and Workspace panels](docs/images/fastfetch.png) | ![btop showing CPU and GPU activity, memory usage and disk space in the Rosé Pine Glass theme](docs/images/monitor.png) |
-| Bash and Zsh show the dashboard once per interactive shell outside tmux. Run `ff` again after resizing. | Watch CPU, GPU, memory and disk usage from the Monitor tab while a build runs. |
+| Run `ff -c ~/.config/fastfetch/config-full.jsonc` for the detailed view. | Watch CPU, GPU, memory and disk usage from the Monitor tab while a build runs. |
 
-Fastfetch switches from the full dashboard at **110 columns** to a compact layout at **60–109**. Below **60**, it shows OS, uptime and memory. To skip the startup display, add `export KITTY_SETUP_FASTFETCH=0` near the top of your shell config.
+Bash and Zsh show the same [minimal layout](fastfetch/config.jsonc) as `fastfetch` and `ff` once per interactive terminal outside tmux. To skip the startup display, add `export KITTY_SETUP_FASTFETCH=0` near the top of your shell config.
 
 ### Arch Linux tools
 
