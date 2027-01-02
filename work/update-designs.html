@@ -1,0 +1,270 @@
+<div id="yoru-update-preview" class="viz-carousel viz-dotted-background" aria-label="Arch update menu designs">
+  <section data-variant="Arch overview" aria-label="Arch overview menu">
+    <div class="yr-term overview" aria-label="Arch overview">
+      <div class="yr-home">
+        <div class="yr-top">
+          <pre aria-hidden="true" class="yr-art">         /\
+        /  \
+       /    \
+      /      \
+     /   ,,   \
+    /   |  |   \
+   /_-''    ''-_\</pre>
+          <div class="yr-system">
+            <div><strong>arch</strong>linux <span class="yr-muted">/</span> update</div>
+            <div class="yr-info"><span>Last upgrade</span> <b>31 Dec · 22:35</b>
+            <span>Root free</span> <b>302 GiB</b>
+            <span>Helper</span> <b>yay</b></div>
+          </div>
+        </div>
+        <div class="yr-list"></div>
+      </div>
+    </div>
+  </section>
+  <section data-variant="Quiet prompt" aria-label="Quiet prompt menu">
+    <div class="yr-term quiet" aria-label="Quiet prompt">
+      <div class="yr-home">
+        <div class="yr-prompt"><strong>~</strong> <b>❯</b> update</div>
+        <div class="yr-question"><strong>?</strong> What would you like to do?</div>
+        <div class="yr-list"></div>
+        <div class="yr-note" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <section data-variant="Quick search" aria-label="Quick search menu">
+    <div class="yr-term search" aria-label="Quick search">
+      <div class="yr-home">
+        <div class="yr-heading"><strong>~/update</strong><span class="yr-count"></span></div>
+        <label class="yr-find"><strong>❯</strong><input type="text" autocomplete="off" spellcheck="false" aria-label="Filter update actions" placeholder="Search actions…"></label>
+        <div class="yr-list"></div>
+        <div class="yr-note" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <section data-variant="Amber grid" aria-label="Amber grid menu">
+    <div class="yr-term grid" aria-label="Amber grid">
+      <div class="yr-home">
+        <div class="yr-headgrid">
+          <pre class="yr-art" aria-label="Yoru">█ █ █▀█ █▀█ █ █
+▀█▀ █ █ █▀▄ █ █
+ ▀  ▀▀▀ ▀ ▀ ▀▀▀</pre>
+          <div>ARCH LINUX<br><strong>SYSTEM UPDATE</strong></div>
+        </div>
+        <div class="yr-list"></div>
+        <div class="yr-note" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</div>
+<style>
+#yoru-update-preview .yr-term{
+  --pad:clamp(16px,4.5%,36px);--ink:#e9e7f1;--soft:#aca9bf;--line:#353440;
+  --bg:#121212;--ink2:#121212;--tone:#b6a6ff;
+  background:var(--bg);color:var(--ink);font:14px/1.45 "JetBrainsMono Nerd Font Mono","JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  color-scheme:dark;container-type:inline-size;border-radius:10px;box-sizing:border-box;
+  display:flex;flex-direction:column;min-height:480px;padding:24px var(--pad) 20px;
+}
+#yoru-update-preview .yr-term *{box-sizing:border-box}
+#yoru-update-preview .yr-term [hidden]{display:none}
+#yoru-update-preview .yr-home{margin:auto 0}
+#yoru-update-preview .yr-term strong{color:var(--tone);font-weight:700}
+#yoru-update-preview .yr-muted,#yoru-update-preview .yr-info span{color:var(--soft)}
+#yoru-update-preview .yr-top{display:flex;align-items:center;gap:7%;margin:0 0 18px 2%}
+#yoru-update-preview .yr-art{background:none;padding:0;border:0;margin:0;overflow:visible;white-space:pre;color:var(--tone);font:700 1em/1.12 "JetBrainsMono Nerd Font Mono","JetBrains Mono",monospace}
+#yoru-update-preview .overview .yr-art{background:linear-gradient(#95e5fd,var(--tone) 58%,#f3a3bc);background-clip:text;color:transparent}
+#yoru-update-preview .yr-system{flex:1}
+#yoru-update-preview .yr-system>div:first-child{font-size:1.07em;margin-bottom:8px}
+#yoru-update-preview .yr-info{display:grid;grid-template-columns:max-content 1fr;gap:2px 2.5ch;font-size:.94em}
+#yoru-update-preview .yr-info b{font-weight:400}
+#yoru-update-preview .yr-list{display:grid;gap:2px}
+#yoru-update-preview .yr-term button{font:inherit;text-align:left;border:none;background:transparent;color:inherit;padding:0}
+#yoru-update-preview .yr-term .yr-item{display:flex;align-items:center;min-height:32px;gap:1.5ch;padding:3px 1.4ch;line-height:1.35}
+#yoru-update-preview .yr-item:hover{background:color-mix(in srgb,var(--tone) 11%,var(--bg))}
+#yoru-update-preview .yr-item[aria-pressed="true"]{background:var(--tone);color:var(--ink2);font-weight:bold}
+#yoru-update-preview .yr-item .yr-index{color:var(--tone)}
+#yoru-update-preview .yr-item .yr-action{width:18ch}
+#yoru-update-preview .yr-item .yr-sub{color:var(--soft);font-size:.92em}
+#yoru-update-preview .yr-item[aria-pressed="true"] span{color:inherit}
+#yoru-update-preview .yr-pointer{width:1ch}
+#yoru-update-preview .yr-help{display:flex;flex-wrap:wrap;gap:6px 2.4ch;color:var(--soft);font-size:12px;line-height:1.5;border-top:1px solid var(--line);padding-top:13px;margin-top:17px}
+#yoru-update-preview .yr-help span{white-space:nowrap}
+#yoru-update-preview .yr-term .yr-note{color:var(--soft);font-size:.95em;line-height:1.55;min-height:3.1em;margin-top:16px}
+#yoru-update-preview .yr-term.quiet{--tone:#8fe0bd;--soft:#a9bcb8}
+#yoru-update-preview .quiet .yr-home{margin-left:3%}
+#yoru-update-preview .yr-prompt{margin-bottom:24px;color:var(--ink)}
+#yoru-update-preview .yr-prompt b{color:#dda8e8}
+#yoru-update-preview .yr-question{margin-bottom:12px;font-weight:700}
+#yoru-update-preview .quiet .yr-item{padding-left:0;gap:2ch}
+#yoru-update-preview .quiet .yr-item .yr-index{order:3;color:var(--soft);font-size:.9em}
+#yoru-update-preview .quiet .yr-item[aria-pressed="true"]{color:var(--tone);background:none}
+#yoru-update-preview .quiet .yr-help{border:0;margin:0 0 0 3%;padding-top:4px}
+#yoru-update-preview .quiet .yr-note{padding-left:3ch}
+#yoru-update-preview .yr-term.search{--tone:#ff9abe;--soft:#b9acbb;--line:#493740}
+#yoru-update-preview .search .yr-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+#yoru-update-preview .yr-count{color:var(--soft);font-size:12px}
+#yoru-update-preview .yr-find{display:flex;align-items:center;gap:1.2ch;border-bottom:1px solid var(--tone);padding:7px 1.3ch;margin-bottom:12px;background:color-mix(in srgb,var(--tone) 9%,var(--bg))}
+#yoru-update-preview .yr-find input{background:none;font:inherit;color:var(--ink);width:100%;min-width:0;caret-color:var(--tone);border:0;padding:0}
+#yoru-update-preview .yr-find input::placeholder{color:var(--soft)}
+#yoru-update-preview .search .yr-list{min-height:236px;align-content:start}
+#yoru-update-preview .search .yr-index{order:3;margin-left:auto}
+#yoru-update-preview .search .yr-item[aria-pressed="true"]{background:color-mix(in srgb,var(--tone) 17%,var(--bg));color:var(--tone);box-shadow:inset 3px 0 var(--tone)}
+#yoru-update-preview .search .yr-note{border-top:1px dashed var(--line);padding-top:12px;min-height:4.2em;margin-top:10px}
+#yoru-update-preview .search .yr-help{border:none;margin-top:0}
+#yoru-update-preview .yr-term.grid{--tone:#ffbf63;--soft:#c3b69d;--line:#55452e}
+#yoru-update-preview .yr-headgrid{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 26px}
+#yoru-update-preview .yr-headgrid>div{color:var(--soft);text-align:right;font-size:.95em}
+#yoru-update-preview .yr-headgrid .yr-art{font-size:1.2em;line-height:1}
+#yoru-update-preview .grid .yr-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 1.5ch}
+#yoru-update-preview .grid .yr-item{border:1px solid var(--line);padding:0 1.5ch;min-height:54px;gap:1.8ch}
+#yoru-update-preview .grid .yr-item[aria-pressed="true"]{border-color:var(--tone)}
+#yoru-update-preview .grid .yr-item:last-child{grid-column:1/-1;min-height:32px;border:0}
+#yoru-update-preview .grid .yr-action{width:auto}
+#yoru-update-preview .grid .yr-index{white-space:nowrap}
+#yoru-update-preview .yr-detail{margin:auto 0;display:grid;gap:16px;line-height:1.65}
+#yoru-update-preview .yr-detail .yr-preview{color:var(--tone);font-weight:700}
+#yoru-update-preview .yr-detail .yr-check{display:grid;gap:7px}
+#yoru-update-preview .yr-detail .yr-return{color:var(--ink2);background:var(--tone);justify-self:start;padding:6px 12px}
+@container (max-width:510px){
+  #yoru-update-preview .overview .yr-sub{display:none}
+  #yoru-update-preview .yr-top{gap:4%;margin-left:0}
+  #yoru-update-preview .overview .yr-art{font-size:11px}
+  #yoru-update-preview .yr-term .yr-help{gap:4px 1.5ch}
+  #yoru-update-preview .grid .yr-item{gap:1ch;font-size:13px;padding:0 1ch}
+  #yoru-update-preview .grid .yr-pointer{display:none}
+  #yoru-update-preview .yr-info{gap:3px 1.2ch}
+}
+@container (max-width:380px){
+  #yoru-update-preview .overview .yr-art{display:none}
+  #yoru-update-preview .yr-headgrid .yr-art{font-size:.93em}
+  #yoru-update-preview .yr-headgrid>div{font-size:11px}
+  #yoru-update-preview .grid .yr-list{grid-template-columns:1fr;gap:4px}
+  #yoru-update-preview .grid .yr-item{min-height:34px;gap:1.5ch}
+  #yoru-update-preview .yr-term .yr-headgrid{margin-bottom:16px}
+  #yoru-update-preview .yr-term .yr-item{font-size:13px}
+  #yoru-update-preview .yr-term .yr-question{font-size:13px}
+}
+@media(max-width:480px){#yoru-update-preview .yr-term{min-height:530px}}
+@media(pointer:coarse){
+  #yoru-update-preview .yr-term{min-height:590px}
+  #yoru-update-preview .yr-term .yr-list .yr-item,#yoru-update-preview .yr-term .yr-return{min-height:44px}
+  #yoru-update-preview .yr-find input{font-size:16px}
+  #yoru-update-preview .search .yr-list{min-height:320px}
+}
+</style>
+<script>
+(()=>{
+  const root=document.getElementById('yoru-update-preview');
+  const actions=[
+    ['Full update','Packages, tools and cleanup','Check disk space and Arch news','Update packages and developer tools','Run cleanup and system checks'],
+    ['Selective update','Pick individual components','Choose packages, Flatpak or developer tools','Optionally include firmware or mirrors','Review the selection before updating'],
+    ['List updates','Preview pending packages','Check the Arch repositories','Check AUR and Flatpak','Show pending versions without installing'],
+    ['System cleanup','Free up disk space','Prune old package caches','Trim system journal logs','Review orphan packages'],
+    ['Optimize mirrors','Rank HTTPS mirrors','Check available mirrors','Rank by connection speed','Refresh the pacman mirror list'],
+    ['View last log','Read the last maintenance log','Find the most recent maintenance log','Open it in the configured pager'],
+    ['Exit','Return to the shell','Leave the menu without making changes']
+  ];
+  const keys='1234560';
+  const saved=()=>window.openai?.widgetState?.privateContent?.menus;
+  const menus=Array.from(root.querySelectorAll('.yr-term'));
+  const controllers=[];
+  const save=()=>{
+    if(window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:null,privateContent:{menus:controllers.map(c=>c.state())}}).catch(()=>{});
+  };
+  function add(parent,tag,cls,text){
+    const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n;
+  }
+  menus.forEach((term,idx)=>{
+    const home=term.querySelector('.yr-home'), list=term.querySelector('.yr-list'), note=term.querySelector('.yr-note');
+    const search=term.querySelector('input'), count=term.querySelector('.yr-count');
+    const grid=term.classList.contains('grid');
+    const preview=add(term,'div','yr-detail','');preview.hidden=true;
+    preview.setAttribute('aria-live','polite');
+    const label=add(preview,'div','yr-preview',''), lines=add(preview,'div','yr-check','');
+    const back=add(preview,'button','yr-return cursor-interaction','← Back to menu');
+    const help=add(term,'div','yr-help','');
+    const settings={accent:['#b6a6ff','#8fe0bd','#ff9abe','#ffbf63'][idx],shortcuts:true};
+    let selected=0,shown=[],detail=false;
+    const rows=actions.map(([title,desc],i)=>{
+      const btn=add(list,'button','yr-item cursor-interaction','');
+      btn.type='button';btn.setAttribute('aria-label',title);
+      add(btn,'span','yr-pointer','');
+      add(btn,'span','yr-index',grid?'['+keys[i]+']':keys[i]);
+      add(btn,'span','yr-action',title);
+      if(idx===0)add(btn,'span','yr-sub',desc);
+      btn.addEventListener('click',()=>{selected=i;openAction()});
+      btn.addEventListener('focus',()=>{if(selected!==i){selected=i;draw()}});
+      return btn;
+    });
+    function draw(){
+      const q=(search?.value||'').toLowerCase().trim();
+      shown=actions.map((_,i)=>i).filter(i=>actions[i].join(' ').toLowerCase().includes(q));
+      if(!shown.includes(selected))selected=shown[0]??-1;
+      rows.forEach((btn,i)=>{
+        btn.hidden=!shown.includes(i);
+        btn.setAttribute('aria-pressed',String(selected===i));
+        btn.querySelector('.yr-pointer').textContent=i===selected?'›':'';
+      });
+      if(count)count.textContent=shown.length+' / 7 actions';
+      if(note)note.textContent=selected<0?'No matching actions':actions[selected][1];
+      home.hidden=detail;preview.hidden=!detail;
+      if(detail){
+        label.textContent='PREVIEW  /  '+actions[selected][0];
+        lines.replaceChildren();
+        actions[selected].slice(2).forEach((line,i)=>add(lines,'div','',String(i+1).padStart(2,'0')+'  '+line));
+      }
+      help.replaceChildren();
+      const hints=detail?[['Esc','back']]:[[grid?'←↑↓→':'↑↓','move'],['Enter','preview'],[search?'Esc':'1–6',search?'clear':'select'],['q','quit']];
+      hints.forEach(([key,action])=>{let el=add(help,'span','','');add(el,'strong','',key);el.append(' '+action)});
+    }
+    function openAction(){
+      if(selected<0)return;
+      detail=true;draw();back.focus({preventScroll:true});save();
+    }
+    function goBack(){
+      detail=false;draw();(search||rows[selected]).focus({preventScroll:true});save();
+    }
+    back.addEventListener('click',goBack);
+    search?.addEventListener('input',()=>{draw();save()});
+    term.addEventListener('keydown',e=>{
+      if(e.ctrlKey||e.altKey||e.metaKey)return;
+      if(detail){if(e.key==='Escape'){e.preventDefault();goBack()}return}
+      const typing=e.target===search;
+      if(typing&&e.key==='Escape'){search.value='';draw();save();return}
+      if(typing&&e.key==='Enter'){e.preventDefault();openAction();return}
+      if(!typing&&('1234560q'.includes(e.key))){
+        e.preventDefault();selected=e.key==='q'?6:keys.indexOf(e.key);openAction();return;
+      }
+      const twoCols=grid&&getComputedStyle(list).gridTemplateColumns.split(' ').length===2;
+      const step=twoCols?2:1;
+      const moves={ArrowUp:-step,ArrowDown:step};
+      if(!typing){moves.j=step;moves.k=-step}
+      if(grid){moves.ArrowLeft=-1;moves.ArrowRight=1}
+      if(!shown.length||!Object.hasOwn(moves,e.key))return;
+      e.preventDefault();
+      selected=shown[(shown.indexOf(selected)+moves[e.key]+shown.length)%shown.length];
+      draw();if(!typing)rows[selected].focus({preventScroll:true});save();
+    });
+    function restore(m){
+      if(search)search.value=typeof m?.q==='string'?m.q.slice(0,100):'';
+      selected=Number.isInteger(m?.i)&&actions[m.i]?m.i:0;detail=false;draw();
+      if(m?.open&&selected>=0){detail=true;draw()}
+    }
+    controllers.push({restore,state:()=>({i:selected,q:search?.value.slice(0,100)||'',open:detail})});
+    restore(saved()?.[idx]);
+    function style(){
+      term.style.setProperty('--tone',settings.accent);
+      help.hidden=!settings.shortcuts;
+    }
+    style();
+    if(globalThis.Tweak){
+      const tweak=new Tweak({container:term,onChange:style});
+      tweak.addColorPicker(settings,'accent',{label:'Accent',reference:'--tone'});
+      tweak.addToggle(settings,'shortcuts',{label:'Shortcut hints'});
+    }
+  });
+  window.addEventListener('openai:set_globals',e=>{
+    const m=e.detail?.globals?.widgetState?.privateContent?.menus;
+    if(Array.isArray(m))controllers.forEach((c,i)=>c.restore(m[i]));
+  });
+})();
+</script>

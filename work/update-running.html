@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoru · Update previews</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#202125;color:#f3f3f6;font:15px system-ui,sans-serif}
+main{width:min(1510px,97%);margin:auto;padding:18px 0}
+header,nav,.pair,.cap,.foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,nav{flex-wrap:wrap}
+h1{font-size:19px;letter-spacing:-.5px;margin:0}
+small{font-size:13px;color:#bdbec8}
+nav{gap:5px}
+button{font:inherit;color:#cacbd7;background:transparent;border:1px solid #4c4c55;border-radius:7px;padding:7px 14px;cursor:pointer}
+button:hover{color:white;border-color:#bbb}
+button[aria-pressed=true]{background:#e3e3ee;color:#1a1920}
+#pause{min-width:88px}
+#board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+article{background:#121212;border-radius:10px;overflow:hidden;container-type:inline-size}
+.cap{background:#19191c;color:#c5c6d0;font-size:13px;letter-spacing:.1px;padding:10px 18px}
+.cap b{color:var(--a);margin-right:10px;font:700 13px monospace}
+.cap button{padding:1px 8px;border:none;font-size:13px}
+.term{color:#e6e5ef;font:clamp(13px,2.15cqw,16px)/1.52 "JetBrainsMono Nerd Font Mono","DejaVu Sans Mono",monospace;min-height:22em;padding:1.45em 2em;display:flex;flex-direction:column;justify-content:center;gap:.92em}
+i,em{font-style:normal}
+b,strong{font-weight:bold}
+i,.muted,.foot{color:#acaeba}
+b,.accent,.foot b{color:var(--a)}
+.ok{color:#89d7ae}
+.bad{color:#ff879e}
+.foot{font-size:.91em;flex-wrap:wrap}
+.box{border-top:1px solid #34353c;padding-top:.85em}
+.log{display:grid;gap:.26em}
+.track{display:flex;align-items:center;gap:1.4ch;font-size:.93em}
+.rail{display:flex;gap:3px;flex:1;height:1em}
+.rail span{background:#34343d;flex:1}
+.rail .full{background:var(--a)}
+.arch .rail .full{background:linear-gradient(120deg,#93daef,#bda7ff);background-size:var(--length) 100%;background-position:var(--pos) center}
+.arch .badge{color:#181620;background:var(--a);padding:0 1ch}
+.hero{display:flex;align-items:center;gap:2.5em}
+.hero pre{font:700 .95em/1.05 monospace;margin:0;background:linear-gradient(#98ddff,#c1a8ff,#ffafbf);background-clip:text;color:transparent}
+.hero>div{flex:1}
+.arch .log,.search .log{font-size:.95em}
+.quiet .term{align-items:flex-start;padding-left:6%;gap:1.2em}
+.quiet .trail{border-left:1px solid #424845;margin-left:.5ch;padding-left:2ch;display:grid;gap:.3em}
+.quiet .track{width:min(45ch,100%)}
+.quiet .rail{height:.36em;gap:0}
+.search .live{background:#331f2b;color:#ffa7c7;border-left:3px solid var(--a);padding:.36em 1ch}
+.search .log{gap:.43em}
+.search .stamp{color:#9998aa;margin-right:1.8ch}
+.amber .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.tile{border:1px solid #514431;padding:.5em .8ch;font-size:.89em;white-space:nowrap}
+.tile.active{background:var(--a);color:#191618;border-color:var(--a);font-weight:bold}
+.tile.done{color:var(--a)}
+.tile.wait{color:#a9a6a1}
+.tile.error{border-color:#ff879e;color:#ff879e}
+.amber .rail{height:1.32em;gap:4px}
+.term button{border:1px solid var(--a);color:var(--a);padding:2px 1ch;border-radius:0;font-size:1em;margin-right:1ch}
+.term button:hover{background:var(--a);color:#121212}
+#board.zoom{grid-template-columns:1fr;max-width:980px;margin:20px auto}
+#board.zoom .term{font-size:clamp(14px,2.1cqw,19px);min-height:26em}
+[hidden]{display:none!important}
+@media(max-width:1080px){#board{grid-template-columns:1fr}main{max-width:830px}}
+@media(max-width:560px){main{width:96%}nav button{padding:6px 8px;font-size:13px}.term{padding:1.1em;font-size:12px}.hero pre,.stamp,.optional{display:none}.amber .tiles{grid-template-columns:repeat(2,1fr)}.pair{flex-wrap:wrap}.term .foot{font-size:1em}}
+</style>
+<main>
+<header><div><h1>Yoru / Full update</h1><small>Simulated run · No system changes</small></div>
+<nav aria-label="Preview state">
+<button data-state="confirm">Confirm</button><button data-state="run">Running</button><button data-state="done">Complete</button><button data-state="fail">Error</button><button id="pause">Ⅱ Pause</button>
+</nav></header>
+<div id="board">
+<article class="arch" style="--a:#bea7ff"><div class="cap"><span><b>01</b>Arch overview</span><button>Expand ↗</button></div><div class="term"></div></article>
+<article class="quiet" style="--a:#8fe0bd"><div class="cap"><span><b>02</b>Quiet prompt</span><button>Expand ↗</button></div><div class="term"></div></article>
+<article class="search" style="--a:#ff9abe"><div class="cap"><span><b>03</b>Quick search · Live log</span><button>Expand ↗</button></div><div class="term"></div></article>
+<article class="amber" style="--a:#ffbf63"><div class="cap"><span><b>04</b>Amber grid</span><button>Expand ↗</button></div><div class="term"></div></article>
+</div>
+</main>
+<script>
+const board=document.querySelector('#board'), pause=document.querySelector('#pause');
+const views=[...document.querySelectorAll('.term')],controls=[...document.querySelectorAll('[data-state]')];
+let state='run',playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,frame=0;
+const steps=['Checks','Keyring','Packages','Flatpak','Dev tools','Neovim','Cleanup','Audit'];
+const packages=['libarchive','curl','libgit2','mesa','git','ffmpeg','ripgrep','firefox','neovim','linux','kitty','zsh'];
+const pair=(a,b)=>'<div class="pair"><span>'+a+'</span><span>'+b+'</span></div>';
+const foot=(a,b)=>'<div class="foot box"><span>'+a+'</span><span>'+b+'</span></div>';
+const bar=(value,n=32)=>'<div class="track"><div class="rail" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<span class="'+(i<Math.round(n*value/100)?'full':'')+'" style="--length:'+n+'00%;--pos:'+i*100/(n-1)+'%"></span>').join('')+'</div><b>'+value+'%</b></div>';
+const arch='<pre aria-hidden="true">       /\\\n      /  \\\n     /    \\\n    /  ,,  \\\n   /  |  |  \\\n  /-\'\'    \x27\x27-\\</pre>';
+function render(){
+ const done=state==='done', fail=state==='fail', confirm=state==='confirm', run=state==='run';
+ const progress=(57+Math.floor(frame/2))%100, amount=Math.round(460*progress/100);
+ const current=Math.min(11,Math.floor(progress*12/100)),pkg=packages[current];
+ const spinner=Array.from('⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏')[frame%10];
+ const timer=done?'02:18':fail?'00:52':confirm?'00:14':'00:'+String(14+Math.floor(progress*.42)).padStart(2,'0');
+ const title=done?'Full update complete':fail?'Download failed':confirm?'Proceed with installation?':'Downloading '+pkg;
+ const status=done?'<span class="ok">✓ Complete</span>':fail?'<span class="bad">× Failed</span>':confirm?'<b>? Waiting for input</b>':'<b>'+spinner+' Running</b>';
+ const desc=done?'8 steps passed · 12 packages updated':fail?'Mirror timed out while downloading firefox':confirm?'12 packages · 460 MiB to download':amount+' / 460 MiB · 11.0 MiB/s';
+ const prompt=confirm?'<div><button data-go="run">[Y] Yes</button><button data-go="cancel">[n] No</button></div>':fail?'<div><button data-go="run">Retry</button><button data-go="cancel">Stop</button></div>':'';
+ const next=done?'No warnings or errors':fail?'Update stopped before installation':confirm?'No packages installed yet':'Next · Flatpak';
+ const details=run?bar(progress):prompt||bar(100);
+ const muted=s=>'<i>'+s+'</i>';
+ views[0].innerHTML='<div class="hero">'+arch+'<div>'+pair('<strong><b>arch</b>linux / update</strong>',muted(timer))+'<div style="height:.8em"></div>'+pair('<span class="badge">'+(done?'8/8':'3/8')+'</span> '+(done?'System audit':'Arch &amp; AUR'),status)+'</div></div><div class="box log">'+pair('<strong>'+title+'</strong>',run?muted('pkg '+(current+1)+'/12'):'')+muted(desc)+'</div>'+details+foot('<b>✓</b> '+(done?'All checks passed':'Checks · Keyring'),next);
+ views[1].innerHTML='<div><b>~ ❯</b> update <i>--full</i></div><div><div><b>✓</b> Preflight checks &nbsp; <i>3s</i></div><div><b>✓</b> Arch keyring &nbsp; <i>11s</i></div></div><div><strong>'+status+' &nbsp; '+(done?'System audit':'Arch &amp; AUR')+'</strong><div class="trail"><span>'+title+'</span>'+muted(desc)+'</div></div>'+(done?'':details)+'<i>'+timer+' elapsed · '+next+'</i>';
+ const logs=done?[['00:48','Updated 12 packages'],['01:05','Flatpak up to date'],['01:37','Updated developer tools'],['01:58','Updated Neovim plugins'],['02:14','Cleaned package cache'],['02:18','System audit passed']]:[['00:03','Checked network and disk space'],['00:14','Verified Arch keyring'],['00:14','yay -Syu'],['00:14','Resolved 12 packages']];
+ if(run)for(let i=Math.max(0,current-3);i<current;i++)logs.push(['00:'+String(14+Math.floor((i+1)*3.5)), 'Downloaded '+packages[i]]);
+ if(fail)logs.push(['00:38','Requesting firefox'],['00:52','Mirror connection timed out']);
+ views[2].innerHTML=pair('<strong><b>~/update</b> / full</strong>',status)+'<div class="box log">'+logs.slice(-6).map(([time,msg])=>'<div><span class="stamp">'+time+'</span><b>›</b> '+msg+'</div>').join('')+'</div><div class="live">'+pair(title,run?progress+'%':timer)+'</div>'+pair(muted(desc),run?muted((current+1)+'/12'):'')+prompt;
+ const tiles=steps.map((s,i)=>{let complete=done||i<2,active=!done&&i===2;return '<div class="tile '+(complete?'done':active?fail?'error':'active':'wait')+'">'+(complete?'✓':active?fail?'×':'›':'·')+' '+s+'</div>'}).join('');
+ views[3].innerHTML=pair('<b>▞▞ YORU &nbsp;/&nbsp; FULL UPDATE</b>',muted(timer))+'<div class="tiles">'+tiles+'</div>'+pair('<strong>'+title+'</strong>',status)+(run?bar(progress,24):details)+foot(desc,run?'Package '+(current+1)+' / 12':next);
+ if(state==='cancel') views.forEach(v=>v.innerHTML='<strong>Update cancelled</strong><i>Preview only · No packages changed</i><div><button data-go="confirm">Back to confirmation</button></div>');
+}
+function refresh(){
+ controls.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.state===state)));
+ pause.disabled=state!=='run';pause.style.opacity=pause.disabled?'.4':'1';
+ pause.textContent=playing&&state==='run'?'Ⅱ Pause':'▷ Play';
+ render();
+}
+function show(s){state=s;frame=s==='run'?86:0;refresh()}
+controls.forEach(c=>c.onclick=()=>show(c.dataset.state));
+pause.onclick=()=>{playing=!playing;refresh()};
+board.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){show(b.dataset.go);return}
+ const zoom=board.classList.toggle('zoom');
+ for(const a of board.children)a.hidden=zoom&&a!==b.closest('article');
+ b.textContent=zoom?'Show all ↙':'Expand ↗';
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='Escape'&&board.classList.contains('zoom'))board.querySelector('article:not([hidden]) .cap button').click();
+ if(state==='confirm'&&['y','n'].includes(e.key.toLowerCase()))show(e.key.toLowerCase()==='y'?'run':'cancel')
+});
+refresh();
+setInterval(()=>{if(playing&&state==='run'&&!document.hidden){frame=(frame+1)%200;render()}},210);
+</script>
+</html>

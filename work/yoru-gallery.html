@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoru / Update gallery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f4f4fb;background:#0a0a0f;font:14px system-ui,sans-serif}
+main{margin:auto;width:min(96%,1520px);padding:16px 0}
+header,nav,.row,.tools,.brand,.chips{display:flex;align-items:center;gap:14px}
+header,.row,.tools{justify-content:space-between}
+header{flex-wrap:wrap;margin:0 0 18px}
+.brand{gap:10px;font-size:16px;font-weight:600}
+.brand i{display:block;width:21px;height:21px;background:linear-gradient(135deg,#ffc197,#d079eb);border-radius:50%;box-shadow:inset -7px -4px #0a0a0f}
+.brand small{font-size:12px;font-weight:400;color:#b9b8c9}
+nav{gap:3px;background:#191920;padding:4px;border-radius:9px}
+button{font:inherit;background:none;color:inherit;cursor:pointer;border:none}
+nav button{padding:6px 15px;color:#b6b5c2;font-size:13px;border-radius:6px}
+nav button:hover,nav button[aria-pressed=true]{background:#363544;color:#fff}
+#play{width:82px}
+#board{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{min-width:0;border-radius:14px;overflow:hidden;background:var(--bg);border:1px solid #ffffff12;position:relative;container-type:inline-size}
+#sky{grid-column:1/-1;--bg:#151126;--a:#ffc49c;--dim:#b0a6ce;--t:#f8efff;--hi:#ef9dbb}
+#tree{--bg:#0e191a;--a:#79ebbb;--dim:#91b3ac;--t:#e8fcf4;--hi:#e1d688}
+#scope{--bg:#101524;--a:#86d6ff;--dim:#9caecf;--t:#f1f4ff;--hi:#bf9aff}
+.tools{padding:13px 23px 0;position:relative;color:var(--a);font-size:14px;font-weight:600;z-index:1}
+.tools span{color:var(--dim);font:12px monospace;margin-right:10px}
+.tools button{font-size:12px;font-weight:500;color:var(--dim);padding:5px 0 5px 10px}
+.tools button:hover{color:white}
+.screen{font:clamp(13px,2.06cqw,16px)/1.45 "JetBrainsMono Nerd Font Mono","JetBrains Mono",monospace;color:var(--t);padding:1.4em 1.8em 1.55em;position:relative;display:flex;flex-direction:column;gap:1em;min-height:24em;justify-content:center}
+.screen b{color:var(--a)}
+.screen i{color:var(--dim);font-style:normal}
+.screen strong{color:var(--hi)}
+.screen .error{color:#ff889c}
+.screen .fine{font-size:.9em}
+.screen .tag{letter-spacing:.12em;font-size:.82em;font-weight:700}
+#scene{image-rendering:pixelated;position:absolute;right:0;top:0;width:100%;height:100%}
+#sky .screen{font-size:clamp(13px,1.14cqw,17px);min-height:19em;width:48%;padding:1em 0 1.55em 3.3%;gap:1.45em}
+#sky .tools{padding-left:3.3%;padding-right:2%}
+#sky .tools button{color:#fff;background:#19132fde;border-radius:5px;padding:5px 10px}
+#sky .word{font:700 clamp(12px,1.35cqw,20px)/1 "JetBrainsMono Nerd Font Mono",monospace;white-space:pre;margin:0;background:linear-gradient(180deg,#fff3c6 5%,#ffb599 39%,#f88db6 68%,#b38bff);background-clip:text;color:transparent;letter-spacing:.015em}
+#sky .status{display:grid;gap:.64em}
+#sky .chips{gap:1.3ch;color:var(--dim);flex-wrap:wrap}
+.chips span{background:#35284e;color:#e4d7ff;padding:1px .7ch}
+#sky .beam{height:1em;display:flex;gap:3px}
+.beam span{flex:1;background:#43365c}
+.beam .lit{background:var(--lit)}
+.stephead{border-bottom:1px solid #ffffff21;padding-bottom:.82em}
+.dot{color:var(--a);margin-right:1ch}
+.path{display:grid}
+.entry{display:grid;grid-template-columns:2.8ch 1fr auto;align-items:center;position:relative;min-height:2em}
+.entry>span:first-child{z-index:1;background:var(--bg);width:1.35ch;text-align:center;color:var(--a)}
+.entry:not(:last-child):before{content:'';position:absolute;border-left:1px solid #427867;left:.61ch;top:50%;bottom:-50%}
+.entry.wait>span:first-child{color:var(--dim)}
+.entry.expand{padding:0 0 0 2.8ch;display:block}
+.entry.expand:before{top:0;bottom:0}
+.detail{display:grid;gap:.55em;padding:.75em 1.3ch;margin:.25em 0 .6em;background:#162c2a;border-left:3px solid var(--a)}
+.meter{display:flex;align-items:center;gap:1ch}
+.track{flex:1;height:.55em;background:#26453e;overflow:hidden}
+.track div{height:100%;background:var(--a)}
+.bottom{border-top:1px solid #ffffff21;padding-top:1em}
+.metrics{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px}
+.metrics>div{display:grid;gap:4px}
+.metrics>div+div{border-left:1px solid #38405a;padding-left:1.7ch}
+.metrics b{font-size:1.1em}
+.chart{display:flex;align-items:end;gap:3px;height:6.1em;background:repeating-linear-gradient(to top,#35384a 0px,transparent 1px,transparent 25%);position:relative}
+.chart span{display:block;flex:1;background:linear-gradient(to top,#5141ae 0%,#987bfa 48%,#8adeff 98%);background-size:100% var(--scale);background-position:bottom;border-top:2px solid #a4ddff}
+.chart span:last-child{background:#f2b5fc;border-color:#fff0fe}
+.scopebar{display:grid;gap:9px}
+.scopebar .meter .track{height:.65em;background:#2d324d}
+.scopebar .meter .track div{background:linear-gradient(90deg,#9681ff,#7ee4ff)}
+.menu{display:grid;gap:3px}
+.menu button{display:flex;align-items:center;gap:1.25ch;color:var(--t);text-align:left;padding:.35em 1ch;min-width:0}
+.menu button:hover,.menu .selected{background:var(--a);color:var(--bg);font-weight:bold}
+.menu button:hover b,.menu .selected b{color:inherit}
+#sky .menu{grid-template-columns:1fr 1fr}
+#sky .menu button{padding:.26em .6ch}
+#sky .menu button:last-child{grid-column:1/-1}
+#board.focus{grid-template-columns:1fr;max-width:1250px;margin:7vh auto}
+#board.focus article:not(#sky){max-width:920px;width:100%;margin:auto}
+#board.focus .screen{font-size:clamp(14px,2cqw,18px)}
+#board.focus #sky .screen{font-size:clamp(14px,1.29cqw,17px);min-height:23em}
+article[hidden]{display:none}
+@media(max-width:1080px){#board{grid-template-columns:1fr}main{max-width:910px}#sky .screen{width:54%}.screen{min-height:22em}.tools{padding:12px 18px 0}}
+@media(max-width:790px){#sky .screen,#board.focus #sky .screen{width:100%;padding:1em 5%;min-height:auto;font-size:13px;gap:1em}#sky .tools{padding:12px 5% 0}#scene{height:170px;width:730px;right:-15px;top:0}#sky .tools>div{background:#151126;padding:5px}#sky .word{margin-bottom:45px;font-size:10px}#sky{background:#151126}main{max-width:680px}#sky .status{background:#151126;padding-top:8px}.chips{font-size:12px}#board.focus{margin-top:1em}}
+@media(max-width:540px){nav{width:100%;justify-content:space-between}nav button{font-size:12px;padding:7px 6px}#play{width:auto}.screen,#board.focus .screen{padding:1.3em 1em;font-size:12px}#sky .screen,#board.focus #sky .screen{font-size:12px}.row{gap:6px;flex-wrap:wrap}.metrics{font-size:11px;grid-template-columns:repeat(3,1fr)}.metrics>div+div{padding-left:.8ch}.chart{gap:2px}.optional{display:none}#sky .menu{grid-template-columns:1fr}#sky .word{visibility:hidden}#board{gap:12px}}
+</style>
+<main>
+<header>
+<div class="brand"><i></i>Yoru <small>Update previews · Simulated data</small></div>
+<nav aria-label="Update state"><button data-s="menu">Menu</button><button data-s="run">Running</button><button data-s="done">Complete</button><button data-s="fail">Error</button><button id="play">Ⅱ Pause</button></nav>
+</header>
+<div id="board">
+<article id="sky"><canvas id="scene" width="304" height="80" aria-label="Pixel landscape at sunset with mountains, water, and a torii gate"></canvas><div class="tools"><div><span>01</span>Afterglow</div><button>Expand ↗</button></div><div class="screen"></div></article>
+<article id="tree"><div class="tools"><div><span>02</span>Mint timeline</div><button>Expand ↗</button></div><div class="screen"></div></article>
+<article id="scope"><div class="tools"><div><span>03</span>Night signal</div><button>Expand ↗</button></div><div class="screen"></div></article>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const canvas=$('#scene'),ctx=canvas.getContext('2d');
+let seed=782;
+function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}
+function scene(f){
+ seed=782;
+ const g=ctx.createLinearGradient(0,0,0,79);
+ ['#211a48','#4d347b','#8851a0','#e2789a','#ffb38e','#754390','#432e72','#221a4a'].forEach((c,i)=>g.addColorStop([0,.19,.36,.51,.64,.67,.84,1][i],c));
+ rect(0,0,304,80,g);
+ for(let i=0;i<104;i++){
+  let x=rand()*304,y=rand()*35;
+  ctx.globalAlpha=.27+.42*(1+Math.sin(f*.1+i))*.5;
+  rect(x,y,1,1,'#ffeddd');if(i%19===0){rect(x-1,y,3,1,'#fff');rect(x,y-1,1,3,'#fff')}
+ }ctx.globalAlpha=1;
+ const halo=ctx.createRadialGradient(223,35,6,223,35,43);
+ halo.addColorStop(0,'#ffbd7888');halo.addColorStop(1,'#ff947000');rect(180,0,87,60,halo);
+ for(let y=-13;y<=13;y++){let w=Math.round(Math.sqrt(182-y*y));rect(223-w,35+y,2*w+1,1,y<0?'#fff2c3':y<7?'#ffdda6':'#ffc58e')}
+ for(let i=0;i<25;i++){
+  let x=136+rand()*170+Math.floor(f/38)%5,y=12+rand()*31,l=4+rand()*22;
+  if(x>203&&x<233&&y<34)continue;
+  rect(x,y,l,1,y>29?'#ff9d9a':'#9555a4');rect(x+4,y-1,l*.52,1,y>29?'#f9969f':'#804993');
+ }
+ for(let [x,y] of [[192,23],[198,21],[201,25],[243,30]]){rect(x,y,1,1,'#392859');rect(x-2,y-1,2,1,'#392859');rect(x+1,y-1,2,1,'#392859')}
+ function ridge(profile,color,snow){
+  for(let i=1;i<profile.length;i++){
+   let [x,y]=profile[i-1],[a,b]=profile[i];
+   for(let j=x;j<a;j++){
+    const level=Math.round(y+(b-y)*(j-x)/(a-x)+rand()*1.1);
+    rect(j,level,1,54-level,color);
+    if(snow&&level<32)rect(j,level,1,Math.round((32-level)*(.35+rand()*.7)),j<181?'#bc80b2':'#f6acc0');
+   }
+  }
+ }
+ ridge([[111,46],[147,36],[155,39],[170,33],[181,23],[184,23],[193,32],[208,41],[222,49],[236,42],[255,29],[264,33],[303,31]],'#905298',true);
+ ridge([[115,32],[145,46],[152,42],[172,39],[191,45],[201,48],[207,47],[216,52],[232,50],[244,41],[253,38],[263,42],[287,25],[304,20]],'#583579');
+ ridge([[93,19],[138,30],[161,44],[176,47],[184,51],[205,53],[240,52],[250,50],[263,42],[273,43],[296,28],[304,33]],'#352659');
+ for(let y=54;y<80;y++){
+  const w=(y-53)*.57+4;
+  for(let l=0;l<4;l++)rect(223+(rand()-.5)*2*w+Math.sin(y+f*.15)*2,y,1+rand()*w*.72,1,rand()>.5?'#f599a4':'#fcbd9e');
+  for(let l=0;l<10;l++)rect(140+rand()*164,y,rand()*11,1,rand()>.5?'#754485':'#542d75');
+ }
+ const dark='#151126';
+ function pine(x,y,h){rect(x,y-h,1,h,dark);for(let j=2;j<h-2;j++){let w=Math.floor((j%4===0?.67:1)*j*.25);rect(x-w,y-h+j,w*2+1,1,dark)}}
+ for(let x=115;x<304;x++){
+  let y=x<202?38+(x-115)*.49+Math.sin(x*.23)*2:x>231?75-(x-231)*.25-Math.max(0,x-278)*.46+Math.sin(x/4):82;
+  if(x>242&&x<277)y=Math.min(y,62+Math.sin(x*.2)*1.2);
+  y+=rand()*1.5;
+  if(y<80)rect(x,y,1,81-y,dark);
+  if((x<178||x>278)&&rand()>.69)pine(x,y+2,5+Math.floor(rand()*18));
+ }
+ for(let [x,y,h] of [[171,67,27],[158,61,28],[184,74,17],[294,53,32],[283,59,15],[276,63,12]])pine(x,y,h);
+ for(let x of [249,266]){rect(x,36,3,29,dark);rect(x-1,59,5,5,dark);rect(x,38,1,20,'#562543')}
+ rect(242,33,34,3,dark);rect(239,32,40,2,dark);rect(238,31,4,2,dark);rect(276,31,4,2,dark);rect(244,36,30,1,'#7b324b');rect(244,40,30,2,dark);rect(257,36,4,5,dark);
+ for(let x of [246,271]){rect(x,42,1,3,dark);rect(x-1,45,3,4,'#ff946d');rect(x,45,1,4,'#ffdc8b');rect(x-1,49,3,1,dark)}
+ const fade=ctx.createLinearGradient(85,0,187,0);fade.addColorStop(0,dark);fade.addColorStop(.44,'#151126fa');fade.addColorStop(1,'#15112600');
+ rect(0,0,187,80,fade);
+}
+</script>
+<script>
+const logo='<pre class="word" aria-label="Yoru">█   █  █▀▀▀█  █▀▀▀█  █   █\n▀█▄█▀  █   █  █▄▄▄▀  █   █\n  █    █   █  █  █   █   █\n  ▀    ▀▀▀▀▀  ▀   ▀  ▀▀▀▀▀</pre>';
+const actions=['Full update','Selective update','List updates','System cleanup','Optimize mirrors','View last log','Exit'];
+const packages=['libarchive','curl','libgit2','mesa','git','ffmpeg','ripgrep','firefox','neovim','linux','kitty','zsh'];
+const row=(a,b,c='')=>'<div class="row '+c+'"><span>'+a+'</span><span>'+b+'</span></div>';
+const meter=p=>'<div class="meter"><div class="track"><div style="width:'+p+'%"></div></div><b>'+p+'%</b></div>';
+const sky=$('#sky .screen'),tree=$('#tree .screen'),scope=$('#scope .screen'),play=$('#play');
+let frame=0,mode='run',active=0,motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rate(i){return 12+3*Math.sin(i*.32)+2.4*Math.sin(i*.73)+2*Math.cos(i*.11)+2.4*Math.sin(i*2.305)+3*Math.sin(i*.47)}
+function bars(f,fail){
+ let out='<div class="chart" aria-label="Download speed history">';
+ for(let i=0;i<66;i++){let h=fail&&i>53?2:Math.max(5,Math.round(rate(f-65+i)*4.52));out+='<span style="height:'+h+'%;--scale:'+(10000/h)+'%"></span>'}
+ return out+'</div>'
+}
+function paint(){
+ const menu=mode==='menu',done=mode==='done',failed=mode==='fail',run=mode==='run';
+ const p=done?100:failed?62:(62+Math.floor(frame/3))%100;
+ const f=Math.floor(frame/3),n=Math.min(11,Math.floor(12*p/100)),pkg=packages[n],speed=rate(f).toFixed(1);
+ const time=done?'02:18':failed?'00:48':'00:'+String(12+Math.floor(p*.46)).padStart(2,'0');
+ const main=done?'Update complete':failed?'<span class="error">Mirror timed out</span>':'Downloading <b>'+pkg+'</b>';
+ const status=done?'✓  COMPLETE':failed?'<span class="error">×  FAILED</span>':'●  RUNNING';
+ const size=Math.floor(460*p/100)+' / 460 MiB';
+ const extra=done?'12 packages updated':failed?'Download interrupted':speed+' MiB/s';
+ const tag='<div class="chips fine"><span>ARCH LINUX</span> '+(menu?'yay &nbsp;·&nbsp; 302 GiB free':'FULL UPDATE &nbsp; / &nbsp; '+time)+'</div>';
+ const opts='<div class="menu">'+actions.map((name,i)=>'<button data-i="'+i+'" class="'+(active===i?'selected':'')+'"><b>'+(i===6?0:i+1)+'</b>'+name+'</button>').join('')+'</div>';
+ const tip='<i class="fine">'+['Press 1 to preview a full update','Choose which components to update','Check Arch, AUR and Flatpak packages','Clear caches and review orphan packages','Rank available HTTPS mirrors','Open the most recent maintenance log','Return to the shell'][active]+'</i>';
+ if(menu){
+  sky.innerHTML=logo+opts+tip;
+  tree.innerHTML=row('<b>~ ❯</b> update','<i>arch / yay</i>','stephead')+opts+tip;
+  scope.innerHTML=row('<b>◈ &nbsp; YORU</b> / update','<i>302 GiB free</i>','stephead')+opts+tip;return
+ }
+ const bar='<div class="beam">'+Array.from({length:40},(_,i)=>'<span class="'+(i<Math.round(p*.4)?'lit':'')+'" style="--lit:hsl('+(258+i*3.25)+' 87% 76%)"></span>').join('')+'</div>';
+ sky.innerHTML=logo+tag+'<div class="status">'+row(main,'<b>'+p+'%</b>')+bar+row('<i>'+size+'</i>','<strong>'+extra+'</strong>','fine')+'</div>'+row('<b class="tag">'+status+'</b>','<i>'+(done?'8/8 · All checks passed':failed?'3/8 · Arch &amp; AUR':'3/8 · Arch &amp; AUR')+'</i>','fine');
+ function event(name,txt,kind='ok'){
+  return '<div class="entry '+kind+'"><span>'+(kind==='wait'?'○':kind==='active'?'◉':kind==='error'?'×':'✓')+'</span><span>'+(kind==='wait'?'<i>'+name+'</i>':name)+'</span><i class="fine">'+txt+'</i></div>'
+ }
+ const pending=done?'ok':'wait';
+ const list=event('Preflight checks','03s')+event('Arch keyring','09s')+event('<b>Arch &amp; AUR</b>',done?'47s':failed?'Failed':(n+1)+' of 12',done?'ok':failed?'error':'active')+
+ (done?'':'<div class="entry expand"><div class="detail">'+row(main,'<i>'+extra+'</i>','fine')+meter(p)+'</div></div>')+
+ event('Flatpak',done?'12s':'',pending)+event('Developer tools &amp; Neovim',done?'43s':'',pending)+event('Cleanup &amp; audit',done?'24s':'',pending);
+ tree.innerHTML=row('<b>~ ❯</b> update --full','<i>'+time+'</i>','stephead')+'<div class="path">'+list+'</div>'+row('<b class="tag">'+status+'</b>','<i>'+(done?'All 8 steps passed':failed?'Check the log':'Next · Flatpak')+'</i>','bottom fine');
+ const metric=(a,b)=>'<div><i class="fine">'+a+'</i><b>'+b+'</b></div>';
+ scope.innerHTML=row('<strong>◈ &nbsp; YORU</strong> / '+(done?'Summary':'Network'),'<b class="tag">'+status+'</b>','stephead')+
+ '<div class="metrics">'+metric(done?'Duration':'Speed',done?time:failed?'0 MiB/s':speed+' MiB/s')+metric('Received',Math.floor(p*460/100)+' MiB')+metric(done?'Updated':'Package',(n+1)+' / 12')+'</div>'+
+ '<div>'+bars(f,failed)+row('<i>−30s</i>','<i>'+(done||failed?'End':'Now')+'</i>','fine')+'</div>'+
+ '<div class="scopebar">'+row(main,'<i>'+size+'</i>')+meter(p)+'</div>'+
+ row('<i>'+(done?'All 8 steps passed':'Arch &amp; AUR · yay')+'</i>','<strong>'+(failed?'Retry needed':done?'No warnings':'ETA '+Math.ceil(460*(1-p/100)/speed)+'s')+'</strong>','bottom fine');
+}
+function refresh(){
+ all('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===mode)));
+ play.textContent=motion?'Ⅱ Pause':'▷ Play';
+ scene(frame);paint()
+}
+function switchTo(m){mode=m;frame=0;refresh()}
+all('[data-s]').forEach(b=>b.onclick=()=>switchTo(b.dataset.s));
+play.onclick=()=>{motion=!motion;refresh()};
+const board=$('#board');
+board.onclick=e=>{
+ const button=e.target.closest('button');if(!button)return;
+ if(button.dataset.i!==undefined){
+  active=Number(button.dataset.i);if(active===0)switchTo('run');else paint();return;
+ }
+ const zoom=board.classList.toggle('focus');
+ for(const a of board.children)a.hidden=zoom&&a!==button.closest('article');
+ button.textContent=zoom?'Show all ↙':'Expand ↗'
+};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(board.classList.contains('focus'))$('#board article:not([hidden]) .tools button').click();else switchTo('menu');return}
+ if(mode!=='menu'||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='1'){switchTo('run');return}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();active=(active+(e.key==='ArrowDown'?1:6))%7;paint()}
+ if(e.key==='Enter'&&active===0&&e.target===document.body)switchTo('run')
+});
+refresh();
+setInterval(()=>{if(document.hidden||!motion)return;frame=(frame+1)%300;scene(frame);if(mode==='run'&&frame%3===0)paint()},145);
+</script>
+</html>
